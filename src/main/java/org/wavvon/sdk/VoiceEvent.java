@@ -14,6 +14,7 @@ public sealed interface VoiceEvent
         VoiceEvent.PositionRefused,
         VoiceEvent.TalkGranted,
         VoiceEvent.MoveRequested,
+        VoiceEvent.Kicked,
         VoiceEvent.Rejoining,
         VoiceEvent.KeySkipped,
         VoiceEvent.Unknown,
@@ -117,6 +118,12 @@ public sealed interface VoiceEvent
       String eventId,
       boolean auto)
       implements VoiceEvent {}
+
+  /**
+   * A moderator removed this program from the room. The room is closed and not rejoined; joining
+   * again is allowed at once.
+   */
+  record Kicked() implements VoiceEvent {}
 
   /** The socket dropped, which ended the room on the hub; the SDK joins again with a fresh key. */
   record Rejoining() implements VoiceEvent {}

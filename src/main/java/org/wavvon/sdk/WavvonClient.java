@@ -37,6 +37,7 @@ public final class WavvonClient {
   private final String hubUrl;
   private final Identity identity;
   private final String inviteCode;
+  private final List<JsonNode> certifications;
   private final RetryOptions retry;
   private final HttpClient raw;
   private final SessionHttpClient http;
@@ -52,6 +53,7 @@ public final class WavvonClient {
     this.hubUrl = b.hubUrl.replaceAll("/+$", "");
     this.identity = Objects.requireNonNull(b.identity, "WavvonClient needs a seed or an identity");
     this.inviteCode = b.inviteCode;
+    this.certifications = b.certifications;
     this.retry = b.retry;
     this.raw = b.httpClient != null ? b.httpClient : HttpClient.newHttpClient();
     this.http = new SessionHttpClient(raw, this, retry);
@@ -72,6 +74,7 @@ public final class WavvonClient {
     private final String hubUrl;
     private Identity identity;
     private String inviteCode;
+    private List<JsonNode> certifications;
     private RetryOptions retry = RetryOptions.DEFAULTS;
     private HttpClient httpClient;
     private DhPinStore dhPins;
@@ -113,6 +116,15 @@ public final class WavvonClient {
      */
     public Builder inviteCode(String code) {
       this.inviteCode = code;
+      return this;
+    }
+
+    /**
+     * @param certifications certificates presented at every login; see {@link Auth#authenticate}
+     * @return this
+     */
+    public Builder certifications(List<JsonNode> certifications) {
+      this.certifications = List.copyOf(certifications);
       return this;
     }
 
@@ -211,7 +223,7 @@ public final class WavvonClient {
       if (s != null && !s.token().equals(staleToken)) return s;
       setState(SessionState.AUTHENTICATING);
       try {
-        session = Auth.authenticate(raw, hubUrl, identity, inviteCode, retry);
+        session = Auth.authenticate(raw, hubUrl, identity, inviteCode, certifications, retry);
         setState(SessionState.READY);
         return session;
       } catch (RuntimeException | InterruptedException e) {
