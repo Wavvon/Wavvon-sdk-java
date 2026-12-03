@@ -85,6 +85,7 @@ public final class EventStream implements AutoCloseable {
   private volatile State state = State.CONNECTING;
   private volatile boolean stopped;
   private volatile Long lastSeq;
+  private volatile HubException endedBy;
   private int attempt;
 
   EventStream(
@@ -126,6 +127,15 @@ public final class EventStream implements AutoCloseable {
    */
   public Long lastSeq() {
     return lastSeq;
+  }
+
+  /**
+   * @return why the stream closed on its own: the hub refused a fresh login (401/403), which is
+   *     what a kick, a ban or leaving the hub looks like; null while running and after {@link
+   *     #close()}
+   */
+  public HubException endedBy() {
+    return endedBy;
   }
 
   /**
@@ -358,6 +368,13 @@ public final class EventStream implements AutoCloseable {
               // rules out a dead token.
               try {
                 reauthenticate.run();
+              } catch (HubException e) {
+                // Membership ended: reconnecting would only knock on a closed door.
+                if (e.status() == 401 || e.status() == 403) {
+                  endedBy = e;
+                  close();
+                  return;
+                }
               } catch (Exception ignored) {
                 // the next open retries
               }

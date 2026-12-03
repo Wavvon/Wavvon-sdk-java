@@ -820,6 +820,13 @@ public final class Voice implements AutoCloseable {
             emit(new VoiceEvent.TalkGranted());
           }
         }
+        case "voice_kicked" -> {
+          // The hub already dropped us: no voice_leave, and no rejoin.
+          if (str(raw, "channel_id").equals(channelId)) {
+            emit(new VoiceEvent.Kicked());
+            shutdown();
+          }
+        }
         case "voice_move" ->
             emit(
                 new VoiceEvent.MoveRequested(

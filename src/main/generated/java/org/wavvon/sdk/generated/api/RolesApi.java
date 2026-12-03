@@ -1013,7 +1013,7 @@ public class RolesApi {
 
   /**
    * Reorder every role below the caller in one call (roles.manage)
-   * &#x60;role_ids&#x60; must name exactly the roles the caller may move: every role except the built-ins whose priority is below the caller&#39;s highest. They keep the priorities they held between them, handed out in the new order (equal ones nudged apart), in one transaction. Capability &#x60;roles.order&#x60;.
+   * &#x60;role_ids&#x60; must name exactly the roles the caller may move: every role except &#x60;builtin-owner&#x60; whose priority is below the caller&#39;s highest. &#x60;builtin-everyone&#x60; is movable too (capability &#x60;roles.order.everyone&#x60;), so a role can rank below it; a request that leaves it out keeps it where it is. They keep the priorities they held between them, handed out in the new order (equal ones nudged apart), in one transaction. Capability &#x60;roles.order&#x60;.
    * @param reorderRolesRequest  (required)
    * @return List&lt;Role&gt;
    * @throws ApiException if fails to make API call
@@ -1025,7 +1025,7 @@ public class RolesApi {
 
   /**
    * Reorder every role below the caller in one call (roles.manage)
-   * &#x60;role_ids&#x60; must name exactly the roles the caller may move: every role except the built-ins whose priority is below the caller&#39;s highest. They keep the priorities they held between them, handed out in the new order (equal ones nudged apart), in one transaction. Capability &#x60;roles.order&#x60;.
+   * &#x60;role_ids&#x60; must name exactly the roles the caller may move: every role except &#x60;builtin-owner&#x60; whose priority is below the caller&#39;s highest. &#x60;builtin-everyone&#x60; is movable too (capability &#x60;roles.order.everyone&#x60;), so a role can rank below it; a request that leaves it out keeps it where it is. They keep the priorities they held between them, handed out in the new order (equal ones nudged apart), in one transaction. Capability &#x60;roles.order&#x60;.
    * @param reorderRolesRequest  (required)
    * @return ApiResponse&lt;List&lt;Role&gt;&gt;
    * @throws ApiException if fails to make API call

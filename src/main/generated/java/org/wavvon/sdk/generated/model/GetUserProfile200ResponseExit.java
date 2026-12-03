@@ -30,46 +30,170 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * GetAdminSettingsPow200Response
+ * How the membership ended. Present only for a former member, and only to a caller who may kick or ban.
  */
 @JsonPropertyOrder({
-  GetAdminSettingsPow200Response.JSON_PROPERTY_MIN_POW_LEVEL
+  GetUserProfile200ResponseExit.JSON_PROPERTY_KIND,
+  GetUserProfile200ResponseExit.JSON_PROPERTY_AT,
+  GetUserProfile200ResponseExit.JSON_PROPERTY_BY,
+  GetUserProfile200ResponseExit.JSON_PROPERTY_REASON
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
-public class GetAdminSettingsPow200Response {
-  public static final String JSON_PROPERTY_MIN_POW_LEVEL = "min_pow_level";
-  @jakarta.annotation.Nullable
-  private Integer minPowLevel;
+public class GetUserProfile200ResponseExit {
+  /**
+   * Gets or Sets kind
+   */
+  public enum KindEnum {
+    LEFT(String.valueOf("left")),
+    
+    KICKED(String.valueOf("kicked")),
+    
+    BANNED(String.valueOf("banned"));
 
-  public GetAdminSettingsPow200Response() { 
+    private String value;
+
+    KindEnum(String value) {
+      this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static KindEnum fromValue(String value) {
+      for (KindEnum b : KindEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
   }
 
-  public GetAdminSettingsPow200Response minPowLevel(@jakarta.annotation.Nullable Integer minPowLevel) {
-    this.minPowLevel = minPowLevel;
+  public static final String JSON_PROPERTY_KIND = "kind";
+  @jakarta.annotation.Nullable
+  private KindEnum kind;
+
+  public static final String JSON_PROPERTY_AT = "at";
+  @jakarta.annotation.Nullable
+  private Long at;
+
+  public static final String JSON_PROPERTY_BY = "by";
+  @jakarta.annotation.Nullable
+  private String by;
+
+  public static final String JSON_PROPERTY_REASON = "reason";
+  @jakarta.annotation.Nullable
+  private String reason;
+
+  public GetUserProfile200ResponseExit() { 
+  }
+
+  public GetUserProfile200ResponseExit kind(@jakarta.annotation.Nullable KindEnum kind) {
+    this.kind = kind;
     return this;
   }
 
   /**
-   * Get minPowLevel
-   * @return minPowLevel
+   * Get kind
+   * @return kind
    */
   @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_MIN_POW_LEVEL)
+  @JsonProperty(JSON_PROPERTY_KIND)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Integer getMinPowLevel() {
-    return minPowLevel;
+  public KindEnum getKind() {
+    return kind;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_MIN_POW_LEVEL)
+  @JsonProperty(JSON_PROPERTY_KIND)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMinPowLevel(@jakarta.annotation.Nullable Integer minPowLevel) {
-    this.minPowLevel = minPowLevel;
+  public void setKind(@jakarta.annotation.Nullable KindEnum kind) {
+    this.kind = kind;
+  }
+
+
+  public GetUserProfile200ResponseExit at(@jakarta.annotation.Nullable Long at) {
+    this.at = at;
+    return this;
+  }
+
+  /**
+   * Get at
+   * @return at
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_AT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Long getAt() {
+    return at;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_AT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setAt(@jakarta.annotation.Nullable Long at) {
+    this.at = at;
+  }
+
+
+  public GetUserProfile200ResponseExit by(@jakarta.annotation.Nullable String by) {
+    this.by = by;
+    return this;
+  }
+
+  /**
+   * Get by
+   * @return by
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_BY)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getBy() {
+    return by;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_BY)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setBy(@jakarta.annotation.Nullable String by) {
+    this.by = by;
+  }
+
+
+  public GetUserProfile200ResponseExit reason(@jakarta.annotation.Nullable String reason) {
+    this.reason = reason;
+    return this;
+  }
+
+  /**
+   * The ban reason, while the ban stands
+   * @return reason
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_REASON)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getReason() {
+    return reason;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_REASON)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setReason(@jakarta.annotation.Nullable String reason) {
+    this.reason = reason;
   }
 
 
   /**
-   * Return true if this getAdminSettingsPow_200_response object is equal to o.
+   * Return true if this getUserProfile_200_response_exit object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -79,20 +203,26 @@ public class GetAdminSettingsPow200Response {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    GetAdminSettingsPow200Response getAdminSettingsPow200Response = (GetAdminSettingsPow200Response) o;
-    return Objects.equals(this.minPowLevel, getAdminSettingsPow200Response.minPowLevel);
+    GetUserProfile200ResponseExit getUserProfile200ResponseExit = (GetUserProfile200ResponseExit) o;
+    return Objects.equals(this.kind, getUserProfile200ResponseExit.kind) &&
+        Objects.equals(this.at, getUserProfile200ResponseExit.at) &&
+        Objects.equals(this.by, getUserProfile200ResponseExit.by) &&
+        Objects.equals(this.reason, getUserProfile200ResponseExit.reason);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(minPowLevel);
+    return Objects.hash(kind, at, by, reason);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class GetAdminSettingsPow200Response {\n");
-    sb.append("    minPowLevel: ").append(toIndentedString(minPowLevel)).append("\n");
+    sb.append("class GetUserProfile200ResponseExit {\n");
+    sb.append("    kind: ").append(toIndentedString(kind)).append("\n");
+    sb.append("    at: ").append(toIndentedString(at)).append("\n");
+    sb.append("    by: ").append(toIndentedString(by)).append("\n");
+    sb.append("    reason: ").append(toIndentedString(reason)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -140,9 +270,24 @@ public class GetAdminSettingsPow200Response {
 
     StringJoiner joiner = new StringJoiner("&");
 
-    // add `min_pow_level` to the URL query string
-    if (getMinPowLevel() != null) {
-      joiner.add(String.format("%smin_pow_level%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMinPowLevel()))));
+    // add `kind` to the URL query string
+    if (getKind() != null) {
+      joiner.add(String.format("%skind%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getKind()))));
+    }
+
+    // add `at` to the URL query string
+    if (getAt() != null) {
+      joiner.add(String.format("%sat%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAt()))));
+    }
+
+    // add `by` to the URL query string
+    if (getBy() != null) {
+      joiner.add(String.format("%sby%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getBy()))));
+    }
+
+    // add `reason` to the URL query string
+    if (getReason() != null) {
+      joiner.add(String.format("%sreason%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getReason()))));
     }
 
     return joiner.toString();

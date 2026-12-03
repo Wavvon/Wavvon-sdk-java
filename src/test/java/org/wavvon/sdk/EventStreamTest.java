@@ -156,6 +156,24 @@ class EventStreamTest {
   }
 
   @Test
+  void stopsForGoodWhenTheHubRefusesAFreshLogin() {
+    FakeSockets sockets = new FakeSockets();
+    EventStream stream =
+        new EventStream(
+            () -> "ws://hub/ws",
+            () -> {
+              throw new HubException(403, "banned");
+            },
+            sockets,
+            FAST,
+            null);
+    sockets.await(0).close();
+    waitFor(() -> stream.state() == EventStream.State.CLOSED);
+    assertEquals(403, stream.endedBy().status());
+    assertEquals(1, sockets.all.size());
+  }
+
+  @Test
   void sendsMiniAppHostFrames() {
     FakeSockets sockets = new FakeSockets();
     EventStream stream = new EventStream(() -> "ws://hub/ws", () -> {}, sockets, FAST, null);

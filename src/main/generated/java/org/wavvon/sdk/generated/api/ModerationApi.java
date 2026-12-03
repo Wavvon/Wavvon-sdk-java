@@ -2707,4 +2707,87 @@ public class ModerationApi {
     return localVarRequestBuilder;
   }
 
+  /**
+   * Take a member out of this voice room (voice.kick)
+   * The member leaves the room (WebRTC transport and screen share end) and their sockets get &#x60;voice_kicked&#x60;. Membership is untouched: they stay on the hub and may rejoin at once. Needs &#x60;voice.kick&#x60; in this channel and a higher role than the member. Publishes &#x60;voice.kicked&#x60;. Behind the &#x60;voice.kick&#x60; capability.
+   * @param channelId  (required)
+   * @param pubkey  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void voiceKick(String channelId, String pubkey) throws ApiException {
+    voiceKickWithHttpInfo(channelId, pubkey);
+  }
+
+  /**
+   * Take a member out of this voice room (voice.kick)
+   * The member leaves the room (WebRTC transport and screen share end) and their sockets get &#x60;voice_kicked&#x60;. Membership is untouched: they stay on the hub and may rejoin at once. Needs &#x60;voice.kick&#x60; in this channel and a higher role than the member. Publishes &#x60;voice.kicked&#x60;. Behind the &#x60;voice.kick&#x60; capability.
+   * @param channelId  (required)
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> voiceKickWithHttpInfo(String channelId, String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = voiceKickRequestBuilder(channelId, pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("voiceKick", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder voiceKickRequestBuilder(String channelId, String pubkey) throws ApiException {
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling voiceKick");
+    }
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling voiceKick");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/channels/{channel_id}/voice-kick/{pubkey}"
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
 }

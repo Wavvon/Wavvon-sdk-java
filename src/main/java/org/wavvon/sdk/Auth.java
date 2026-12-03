@@ -10,6 +10,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.time.Duration;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Challenge-response login (wire-format.md, "Auth challenge answer"). */
@@ -68,6 +69,8 @@ public final class Auth {
    * @param hubUrl the hub's base URL
    * @param identity who logs in
    * @param inviteCode admits the identity once on an invite_only hub; may be null
+   * @param certifications certificates to present, from issuers the hub trusts, for its fast lane
+   *     past the lobby and approval; the hub confirms each one with its issuer. May be null
    * @param retry the retry budget
    * @return the session
    * @throws HubException the hub refused the login
@@ -75,7 +78,12 @@ public final class Auth {
    * @throws InterruptedException the thread was interrupted
    */
   public static Session authenticate(
-      HttpClient http, String hubUrl, Identity identity, String inviteCode, RetryOptions retry)
+      HttpClient http,
+      String hubUrl,
+      Identity identity,
+      String inviteCode,
+      List<JsonNode> certifications,
+      RetryOptions retry)
       throws InterruptedException {
     String base = hubUrl.replaceAll("/+$", "");
     String[] serverPubkey = {null};
@@ -109,6 +117,8 @@ public final class Auth {
               verify.put("challenge", challenge);
               verify.put("signature", Bytes.toHex(signature));
               if (inviteCode != null) verify.put("invite_code", inviteCode);
+              if (certifications != null && !certifications.isEmpty())
+                verify.put("certifications", certifications);
               return post(http, base + "/auth/verify", verify, timeout);
             },
             retry);

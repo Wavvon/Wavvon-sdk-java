@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.wavvon.sdk.generated.model.GetUserProfile200ResponseBadgesInner;
+import org.wavvon.sdk.generated.model.GetUserProfile200ResponseExit;
 import org.wavvon.sdk.generated.model.GetUserProfile200ResponseRolesInner;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
@@ -42,7 +43,9 @@ import org.wavvon.sdk.generated.ApiClient;
   GetUserProfile200Response.JSON_PROPERTY_AVATAR,
   GetUserProfile200Response.JSON_PROPERTY_JOINED_AT,
   GetUserProfile200Response.JSON_PROPERTY_ROLES,
-  GetUserProfile200Response.JSON_PROPERTY_BADGES
+  GetUserProfile200Response.JSON_PROPERTY_BADGES,
+  GetUserProfile200Response.JSON_PROPERTY_FORMER_MEMBER,
+  GetUserProfile200Response.JSON_PROPERTY_EXIT
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class GetUserProfile200Response {
@@ -69,6 +72,14 @@ public class GetUserProfile200Response {
   public static final String JSON_PROPERTY_BADGES = "badges";
   @jakarta.annotation.Nullable
   private List<GetUserProfile200ResponseBadgesInner> badges = new ArrayList<>();
+
+  public static final String JSON_PROPERTY_FORMER_MEMBER = "former_member";
+  @jakarta.annotation.Nullable
+  private Boolean formerMember;
+
+  public static final String JSON_PROPERTY_EXIT = "exit";
+  @jakarta.annotation.Nullable
+  private GetUserProfile200ResponseExit exit;
 
   public GetUserProfile200Response() { 
   }
@@ -233,6 +244,54 @@ public class GetUserProfile200Response {
   }
 
 
+  public GetUserProfile200Response formerMember(@jakarta.annotation.Nullable Boolean formerMember) {
+    this.formerMember = formerMember;
+    return this;
+  }
+
+  /**
+   * Left, kicked or banned. Every field but the name is then empty. Behind the &#x60;members.former&#x60; capability.
+   * @return formerMember
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_FORMER_MEMBER)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getFormerMember() {
+    return formerMember;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_FORMER_MEMBER)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setFormerMember(@jakarta.annotation.Nullable Boolean formerMember) {
+    this.formerMember = formerMember;
+  }
+
+
+  public GetUserProfile200Response exit(@jakarta.annotation.Nullable GetUserProfile200ResponseExit exit) {
+    this.exit = exit;
+    return this;
+  }
+
+  /**
+   * Get exit
+   * @return exit
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_EXIT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public GetUserProfile200ResponseExit getExit() {
+    return exit;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_EXIT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setExit(@jakarta.annotation.Nullable GetUserProfile200ResponseExit exit) {
+    this.exit = exit;
+  }
+
+
   /**
    * Return true if this getUserProfile_200_response object is equal to o.
    */
@@ -250,12 +309,14 @@ public class GetUserProfile200Response {
         Objects.equals(this.avatar, getUserProfile200Response.avatar) &&
         Objects.equals(this.joinedAt, getUserProfile200Response.joinedAt) &&
         Objects.equals(this.roles, getUserProfile200Response.roles) &&
-        Objects.equals(this.badges, getUserProfile200Response.badges);
+        Objects.equals(this.badges, getUserProfile200Response.badges) &&
+        Objects.equals(this.formerMember, getUserProfile200Response.formerMember) &&
+        Objects.equals(this.exit, getUserProfile200Response.exit);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(publicKey, displayName, avatar, joinedAt, roles, badges);
+    return Objects.hash(publicKey, displayName, avatar, joinedAt, roles, badges, formerMember, exit);
   }
 
   @Override
@@ -268,6 +329,8 @@ public class GetUserProfile200Response {
     sb.append("    joinedAt: ").append(toIndentedString(joinedAt)).append("\n");
     sb.append("    roles: ").append(toIndentedString(roles)).append("\n");
     sb.append("    badges: ").append(toIndentedString(badges)).append("\n");
+    sb.append("    formerMember: ").append(toIndentedString(formerMember)).append("\n");
+    sb.append("    exit: ").append(toIndentedString(exit)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -353,6 +416,16 @@ public class GetUserProfile200Response {
           "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix))));
         }
       }
+    }
+
+    // add `former_member` to the URL query string
+    if (getFormerMember() != null) {
+      joiner.add(String.format("%sformer_member%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getFormerMember()))));
+    }
+
+    // add `exit` to the URL query string
+    if (getExit() != null) {
+      joiner.add(getExit().toUrlQueryString(prefix + "exit" + suffix));
     }
 
     return joiner.toString();

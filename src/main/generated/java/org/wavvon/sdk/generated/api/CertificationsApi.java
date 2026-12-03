@@ -25,7 +25,6 @@ import org.wavvon.sdk.generated.model.CreateCertTypeRequest;
 import org.wavvon.sdk.generated.model.IssueAdminCertRequest;
 import org.wavvon.sdk.generated.model.ListAdminCerts200ResponseInner;
 import org.wavvon.sdk.generated.model.ListAdminSettingsCerts200Response;
-import org.wavvon.sdk.generated.model.ListCertsRevocations200ResponseInner;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsCertsRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -696,102 +695,8 @@ public class CertificationsApi {
   }
 
   /**
-   * List cert revocations (public, polled by other hubs)
-   * 
-   * @param since Unix timestamp — only revocations at or after this time (optional)
-   * @return List&lt;ListCertsRevocations200ResponseInner&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public List<ListCertsRevocations200ResponseInner> listCertsRevocations(Long since) throws ApiException {
-    ApiResponse<List<ListCertsRevocations200ResponseInner>> localVarResponse = listCertsRevocationsWithHttpInfo(since);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * List cert revocations (public, polled by other hubs)
-   * 
-   * @param since Unix timestamp — only revocations at or after this time (optional)
-   * @return ApiResponse&lt;List&lt;ListCertsRevocations200ResponseInner&gt;&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<List<ListCertsRevocations200ResponseInner>> listCertsRevocationsWithHttpInfo(Long since) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = listCertsRevocationsRequestBuilder(since);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("listCertsRevocations", localVarResponse);
-        }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListCertsRevocations200ResponseInner>>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        localVarResponse.body().close();
-
-        return new ApiResponse<List<ListCertsRevocations200ResponseInner>>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListCertsRevocations200ResponseInner>>() {})
-        );
-      } finally {
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder listCertsRevocationsRequestBuilder(Long since) throws ApiException {
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/certs/revocations";
-
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "since";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("since", since));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
    * List valid certs for a user (public)
-   * Returns non-revoked, non-expired certs this hub issued for the user plus cross-hub certs deposited into the user&#39;s portfolio. Used by receiving hubs to pull certs directly from the issuer.
+   * Returns non-revoked, non-expired certs this hub issued for the user. A receiving hub confirms a presented cert by pulling it from here.
    * @param pubkey  (required)
    * @return List&lt;Certification&gt;
    * @throws ApiException if fails to make API call
@@ -803,7 +708,7 @@ public class CertificationsApi {
 
   /**
    * List valid certs for a user (public)
-   * Returns non-revoked, non-expired certs this hub issued for the user plus cross-hub certs deposited into the user&#39;s portfolio. Used by receiving hubs to pull certs directly from the issuer.
+   * Returns non-revoked, non-expired certs this hub issued for the user. A receiving hub confirms a presented cert by pulling it from here.
    * @param pubkey  (required)
    * @return ApiResponse&lt;List&lt;Certification&gt;&gt;
    * @throws ApiException if fails to make API call
