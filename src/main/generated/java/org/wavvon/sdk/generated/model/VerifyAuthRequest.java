@@ -29,7 +29,6 @@ import java.util.Arrays;
 import java.util.List;
 import org.wavvon.sdk.generated.model.AllianceVoiceGrant;
 import org.wavvon.sdk.generated.model.Certification;
-import org.wavvon.sdk.generated.model.PowProof;
 import org.wavvon.sdk.generated.model.SubkeyCert;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
@@ -45,7 +44,6 @@ import org.wavvon.sdk.generated.ApiClient;
   VerifyAuthRequest.JSON_PROPERTY_INVITE_CODE,
   VerifyAuthRequest.JSON_PROPERTY_SECURITY_NONCE,
   VerifyAuthRequest.JSON_PROPERTY_SECURITY_LEVEL,
-  VerifyAuthRequest.JSON_PROPERTY_POW_PROOF,
   VerifyAuthRequest.JSON_PROPERTY_SUBKEY_CERT,
   VerifyAuthRequest.JSON_PROPERTY_CHALLENGE_TOKEN,
   VerifyAuthRequest.JSON_PROPERTY_IS_HUB,
@@ -77,10 +75,6 @@ public class VerifyAuthRequest {
   public static final String JSON_PROPERTY_SECURITY_LEVEL = "security_level";
   @jakarta.annotation.Nullable
   private Integer securityLevel;
-
-  public static final String JSON_PROPERTY_POW_PROOF = "pow_proof";
-  @jakarta.annotation.Nullable
-  private PowProof powProof;
 
   public static final String JSON_PROPERTY_SUBKEY_CERT = "subkey_cert";
   @jakarta.annotation.Nullable
@@ -249,30 +243,6 @@ public class VerifyAuthRequest {
   }
 
 
-  public VerifyAuthRequest powProof(@jakarta.annotation.Nullable PowProof powProof) {
-    this.powProof = powProof;
-    return this;
-  }
-
-  /**
-   * Get powProof
-   * @return powProof
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_POW_PROOF)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public PowProof getPowProof() {
-    return powProof;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_POW_PROOF)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setPowProof(@jakarta.annotation.Nullable PowProof powProof) {
-    this.powProof = powProof;
-  }
-
-
   public VerifyAuthRequest subkeyCert(@jakarta.annotation.Nullable SubkeyCert subkeyCert) {
     this.subkeyCert = subkeyCert;
     return this;
@@ -419,7 +389,6 @@ public class VerifyAuthRequest {
         Objects.equals(this.inviteCode, verifyAuthRequest.inviteCode) &&
         Objects.equals(this.securityNonce, verifyAuthRequest.securityNonce) &&
         Objects.equals(this.securityLevel, verifyAuthRequest.securityLevel) &&
-        Objects.equals(this.powProof, verifyAuthRequest.powProof) &&
         Objects.equals(this.subkeyCert, verifyAuthRequest.subkeyCert) &&
         Objects.equals(this.challengeToken, verifyAuthRequest.challengeToken) &&
         Objects.equals(this.isHub, verifyAuthRequest.isHub) &&
@@ -429,7 +398,7 @@ public class VerifyAuthRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(publicKey, challenge, signature, inviteCode, securityNonce, securityLevel, powProof, subkeyCert, challengeToken, isHub, certifications, allianceVoiceGrant);
+    return Objects.hash(publicKey, challenge, signature, inviteCode, securityNonce, securityLevel, subkeyCert, challengeToken, isHub, certifications, allianceVoiceGrant);
   }
 
   @Override
@@ -442,7 +411,6 @@ public class VerifyAuthRequest {
     sb.append("    inviteCode: ").append(toIndentedString(inviteCode)).append("\n");
     sb.append("    securityNonce: ").append(toIndentedString(securityNonce)).append("\n");
     sb.append("    securityLevel: ").append(toIndentedString(securityLevel)).append("\n");
-    sb.append("    powProof: ").append(toIndentedString(powProof)).append("\n");
     sb.append("    subkeyCert: ").append(toIndentedString(subkeyCert)).append("\n");
     sb.append("    challengeToken: ").append(toIndentedString(challengeToken)).append("\n");
     sb.append("    isHub: ").append(toIndentedString(isHub)).append("\n");
@@ -523,11 +491,6 @@ public class VerifyAuthRequest {
     // add `security_level` to the URL query string
     if (getSecurityLevel() != null) {
       joiner.add(String.format("%ssecurity_level%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSecurityLevel()))));
-    }
-
-    // add `pow_proof` to the URL query string
-    if (getPowProof() != null) {
-      joiner.add(getPowProof().toUrlQueryString(prefix + "pow_proof" + suffix));
     }
 
     // add `subkey_cert` to the URL query string

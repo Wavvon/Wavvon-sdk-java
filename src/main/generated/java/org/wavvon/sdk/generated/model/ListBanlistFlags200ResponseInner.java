@@ -30,15 +30,19 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * ListCertsRevocations200ResponseInner
+ * ListBanlistFlags200ResponseInner
  */
 @JsonPropertyOrder({
-  ListCertsRevocations200ResponseInner.JSON_PROPERTY_ID,
-  ListCertsRevocations200ResponseInner.JSON_PROPERTY_SUBJECT_PUBKEY,
-  ListCertsRevocations200ResponseInner.JSON_PROPERTY_REVOKED_AT
+  ListBanlistFlags200ResponseInner.JSON_PROPERTY_ID,
+  ListBanlistFlags200ResponseInner.JSON_PROPERTY_SUBJECT_PUBKEY,
+  ListBanlistFlags200ResponseInner.JSON_PROPERTY_SOURCE_HUB_PUBKEY,
+  ListBanlistFlags200ResponseInner.JSON_PROPERTY_REASON,
+  ListBanlistFlags200ResponseInner.JSON_PROPERTY_LISTED_AT,
+  ListBanlistFlags200ResponseInner.JSON_PROPERTY_RAISED_AT,
+  ListBanlistFlags200ResponseInner.JSON_PROPERTY_STATUS
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
-public class ListCertsRevocations200ResponseInner {
+public class ListBanlistFlags200ResponseInner {
   public static final String JSON_PROPERTY_ID = "id";
   @jakarta.annotation.Nullable
   private String id;
@@ -47,14 +51,65 @@ public class ListCertsRevocations200ResponseInner {
   @jakarta.annotation.Nullable
   private String subjectPubkey;
 
-  public static final String JSON_PROPERTY_REVOKED_AT = "revoked_at";
+  public static final String JSON_PROPERTY_SOURCE_HUB_PUBKEY = "source_hub_pubkey";
   @jakarta.annotation.Nullable
-  private Long revokedAt;
+  private String sourceHubPubkey;
 
-  public ListCertsRevocations200ResponseInner() { 
+  public static final String JSON_PROPERTY_REASON = "reason";
+  @jakarta.annotation.Nullable
+  private String reason;
+
+  public static final String JSON_PROPERTY_LISTED_AT = "listed_at";
+  @jakarta.annotation.Nullable
+  private Long listedAt;
+
+  public static final String JSON_PROPERTY_RAISED_AT = "raised_at";
+  @jakarta.annotation.Nullable
+  private Long raisedAt;
+
+  /**
+   * Gets or Sets status
+   */
+  public enum StatusEnum {
+    PENDING(String.valueOf("pending")),
+    
+    DISMISSED(String.valueOf("dismissed"));
+
+    private String value;
+
+    StatusEnum(String value) {
+      this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static StatusEnum fromValue(String value) {
+      for (StatusEnum b : StatusEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
   }
 
-  public ListCertsRevocations200ResponseInner id(@jakarta.annotation.Nullable String id) {
+  public static final String JSON_PROPERTY_STATUS = "status";
+  @jakarta.annotation.Nullable
+  private StatusEnum status;
+
+  public ListBanlistFlags200ResponseInner() { 
+  }
+
+  public ListBanlistFlags200ResponseInner id(@jakarta.annotation.Nullable String id) {
     this.id = id;
     return this;
   }
@@ -78,7 +133,7 @@ public class ListCertsRevocations200ResponseInner {
   }
 
 
-  public ListCertsRevocations200ResponseInner subjectPubkey(@jakarta.annotation.Nullable String subjectPubkey) {
+  public ListBanlistFlags200ResponseInner subjectPubkey(@jakarta.annotation.Nullable String subjectPubkey) {
     this.subjectPubkey = subjectPubkey;
     return this;
   }
@@ -102,32 +157,128 @@ public class ListCertsRevocations200ResponseInner {
   }
 
 
-  public ListCertsRevocations200ResponseInner revokedAt(@jakarta.annotation.Nullable Long revokedAt) {
-    this.revokedAt = revokedAt;
+  public ListBanlistFlags200ResponseInner sourceHubPubkey(@jakarta.annotation.Nullable String sourceHubPubkey) {
+    this.sourceHubPubkey = sourceHubPubkey;
     return this;
   }
 
   /**
-   * Get revokedAt
-   * @return revokedAt
+   * Get sourceHubPubkey
+   * @return sourceHubPubkey
    */
   @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_REVOKED_AT)
+  @JsonProperty(JSON_PROPERTY_SOURCE_HUB_PUBKEY)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Long getRevokedAt() {
-    return revokedAt;
+  public String getSourceHubPubkey() {
+    return sourceHubPubkey;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_REVOKED_AT)
+  @JsonProperty(JSON_PROPERTY_SOURCE_HUB_PUBKEY)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setRevokedAt(@jakarta.annotation.Nullable Long revokedAt) {
-    this.revokedAt = revokedAt;
+  public void setSourceHubPubkey(@jakarta.annotation.Nullable String sourceHubPubkey) {
+    this.sourceHubPubkey = sourceHubPubkey;
+  }
+
+
+  public ListBanlistFlags200ResponseInner reason(@jakarta.annotation.Nullable String reason) {
+    this.reason = reason;
+    return this;
+  }
+
+  /**
+   * Get reason
+   * @return reason
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_REASON)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getReason() {
+    return reason;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_REASON)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setReason(@jakarta.annotation.Nullable String reason) {
+    this.reason = reason;
+  }
+
+
+  public ListBanlistFlags200ResponseInner listedAt(@jakarta.annotation.Nullable Long listedAt) {
+    this.listedAt = listedAt;
+    return this;
+  }
+
+  /**
+   * When the source listed them
+   * @return listedAt
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_LISTED_AT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Long getListedAt() {
+    return listedAt;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_LISTED_AT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setListedAt(@jakarta.annotation.Nullable Long listedAt) {
+    this.listedAt = listedAt;
+  }
+
+
+  public ListBanlistFlags200ResponseInner raisedAt(@jakarta.annotation.Nullable Long raisedAt) {
+    this.raisedAt = raisedAt;
+    return this;
+  }
+
+  /**
+   * Get raisedAt
+   * @return raisedAt
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_RAISED_AT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Long getRaisedAt() {
+    return raisedAt;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_RAISED_AT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setRaisedAt(@jakarta.annotation.Nullable Long raisedAt) {
+    this.raisedAt = raisedAt;
+  }
+
+
+  public ListBanlistFlags200ResponseInner status(@jakarta.annotation.Nullable StatusEnum status) {
+    this.status = status;
+    return this;
+  }
+
+  /**
+   * Get status
+   * @return status
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_STATUS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public StatusEnum getStatus() {
+    return status;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_STATUS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setStatus(@jakarta.annotation.Nullable StatusEnum status) {
+    this.status = status;
   }
 
 
   /**
-   * Return true if this listCertsRevocations_200_response_inner object is equal to o.
+   * Return true if this listBanlistFlags_200_response_inner object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -137,24 +288,32 @@ public class ListCertsRevocations200ResponseInner {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    ListCertsRevocations200ResponseInner listCertsRevocations200ResponseInner = (ListCertsRevocations200ResponseInner) o;
-    return Objects.equals(this.id, listCertsRevocations200ResponseInner.id) &&
-        Objects.equals(this.subjectPubkey, listCertsRevocations200ResponseInner.subjectPubkey) &&
-        Objects.equals(this.revokedAt, listCertsRevocations200ResponseInner.revokedAt);
+    ListBanlistFlags200ResponseInner listBanlistFlags200ResponseInner = (ListBanlistFlags200ResponseInner) o;
+    return Objects.equals(this.id, listBanlistFlags200ResponseInner.id) &&
+        Objects.equals(this.subjectPubkey, listBanlistFlags200ResponseInner.subjectPubkey) &&
+        Objects.equals(this.sourceHubPubkey, listBanlistFlags200ResponseInner.sourceHubPubkey) &&
+        Objects.equals(this.reason, listBanlistFlags200ResponseInner.reason) &&
+        Objects.equals(this.listedAt, listBanlistFlags200ResponseInner.listedAt) &&
+        Objects.equals(this.raisedAt, listBanlistFlags200ResponseInner.raisedAt) &&
+        Objects.equals(this.status, listBanlistFlags200ResponseInner.status);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, subjectPubkey, revokedAt);
+    return Objects.hash(id, subjectPubkey, sourceHubPubkey, reason, listedAt, raisedAt, status);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class ListCertsRevocations200ResponseInner {\n");
+    sb.append("class ListBanlistFlags200ResponseInner {\n");
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    subjectPubkey: ").append(toIndentedString(subjectPubkey)).append("\n");
-    sb.append("    revokedAt: ").append(toIndentedString(revokedAt)).append("\n");
+    sb.append("    sourceHubPubkey: ").append(toIndentedString(sourceHubPubkey)).append("\n");
+    sb.append("    reason: ").append(toIndentedString(reason)).append("\n");
+    sb.append("    listedAt: ").append(toIndentedString(listedAt)).append("\n");
+    sb.append("    raisedAt: ").append(toIndentedString(raisedAt)).append("\n");
+    sb.append("    status: ").append(toIndentedString(status)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -212,9 +371,29 @@ public class ListCertsRevocations200ResponseInner {
       joiner.add(String.format("%ssubject_pubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSubjectPubkey()))));
     }
 
-    // add `revoked_at` to the URL query string
-    if (getRevokedAt() != null) {
-      joiner.add(String.format("%srevoked_at%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getRevokedAt()))));
+    // add `source_hub_pubkey` to the URL query string
+    if (getSourceHubPubkey() != null) {
+      joiner.add(String.format("%ssource_hub_pubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSourceHubPubkey()))));
+    }
+
+    // add `reason` to the URL query string
+    if (getReason() != null) {
+      joiner.add(String.format("%sreason%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getReason()))));
+    }
+
+    // add `listed_at` to the URL query string
+    if (getListedAt() != null) {
+      joiner.add(String.format("%slisted_at%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getListedAt()))));
+    }
+
+    // add `raised_at` to the URL query string
+    if (getRaisedAt() != null) {
+      joiner.add(String.format("%sraised_at%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getRaisedAt()))));
+    }
+
+    // add `status` to the URL query string
+    if (getStatus() != null) {
+      joiner.add(String.format("%sstatus%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getStatus()))));
     }
 
     return joiner.toString();

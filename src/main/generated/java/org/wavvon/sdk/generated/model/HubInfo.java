@@ -53,7 +53,6 @@ import org.wavvon.sdk.generated.ApiClient;
   HubInfo.JSON_PROPERTY_LANGUAGES,
   HubInfo.JSON_PROPERTY_INVITE_ONLY,
   HubInfo.JSON_PROPERTY_MIN_SECURITY_LEVEL,
-  HubInfo.JSON_PROPERTY_MIN_POW_LEVEL,
   HubInfo.JSON_PROPERTY_CHALLENGE_MODE,
   HubInfo.JSON_PROPERTY_FARM_URL,
   HubInfo.JSON_PROPERTY_SELF_TAGS,
@@ -123,10 +122,6 @@ public class HubInfo {
   public static final String JSON_PROPERTY_MIN_SECURITY_LEVEL = "min_security_level";
   @jakarta.annotation.Nonnull
   private Integer minSecurityLevel;
-
-  public static final String JSON_PROPERTY_MIN_POW_LEVEL = "min_pow_level";
-  @jakarta.annotation.Nonnull
-  private Integer minPowLevel;
 
   /**
    * Gets or Sets challengeMode
@@ -539,30 +534,6 @@ public class HubInfo {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setMinSecurityLevel(@jakarta.annotation.Nonnull Integer minSecurityLevel) {
     this.minSecurityLevel = minSecurityLevel;
-  }
-
-
-  public HubInfo minPowLevel(@jakarta.annotation.Nonnull Integer minPowLevel) {
-    this.minPowLevel = minPowLevel;
-    return this;
-  }
-
-  /**
-   * Get minPowLevel
-   * @return minPowLevel
-   */
-  @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_MIN_POW_LEVEL)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public Integer getMinPowLevel() {
-    return minPowLevel;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_MIN_POW_LEVEL)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setMinPowLevel(@jakarta.annotation.Nonnull Integer minPowLevel) {
-    this.minPowLevel = minPowLevel;
   }
 
 
@@ -1062,7 +1033,6 @@ public class HubInfo {
         Objects.equals(this.languages, hubInfo.languages) &&
         Objects.equals(this.inviteOnly, hubInfo.inviteOnly) &&
         Objects.equals(this.minSecurityLevel, hubInfo.minSecurityLevel) &&
-        Objects.equals(this.minPowLevel, hubInfo.minPowLevel) &&
         Objects.equals(this.challengeMode, hubInfo.challengeMode) &&
         Objects.equals(this.farmUrl, hubInfo.farmUrl) &&
         Objects.equals(this.selfTags, hubInfo.selfTags) &&
@@ -1086,7 +1056,7 @@ public class HubInfo {
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, description, icon, publicKey, version, capabilities, canonicalUrl, landing, theme, languages, inviteOnly, minSecurityLevel, minPowLevel, challengeMode, farmUrl, selfTags, nsfw, badges, certRequirement, sfuUrl, emojiCount, rotation, lanMode, lanTls, lanFingerprint, welcomeLabel, welcomeInviteUrl, farewellLabel, timezone, birthdaysEnabled, maxAttachmentBytes, streamLimits);
+    return Objects.hash(name, description, icon, publicKey, version, capabilities, canonicalUrl, landing, theme, languages, inviteOnly, minSecurityLevel, challengeMode, farmUrl, selfTags, nsfw, badges, certRequirement, sfuUrl, emojiCount, rotation, lanMode, lanTls, lanFingerprint, welcomeLabel, welcomeInviteUrl, farewellLabel, timezone, birthdaysEnabled, maxAttachmentBytes, streamLimits);
   }
 
   @Override
@@ -1105,7 +1075,6 @@ public class HubInfo {
     sb.append("    languages: ").append(toIndentedString(languages)).append("\n");
     sb.append("    inviteOnly: ").append(toIndentedString(inviteOnly)).append("\n");
     sb.append("    minSecurityLevel: ").append(toIndentedString(minSecurityLevel)).append("\n");
-    sb.append("    minPowLevel: ").append(toIndentedString(minPowLevel)).append("\n");
     sb.append("    challengeMode: ").append(toIndentedString(challengeMode)).append("\n");
     sb.append("    farmUrl: ").append(toIndentedString(farmUrl)).append("\n");
     sb.append("    selfTags: ").append(toIndentedString(selfTags)).append("\n");
@@ -1234,11 +1203,6 @@ public class HubInfo {
     // add `min_security_level` to the URL query string
     if (getMinSecurityLevel() != null) {
       joiner.add(String.format("%smin_security_level%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMinSecurityLevel()))));
-    }
-
-    // add `min_pow_level` to the URL query string
-    if (getMinPowLevel() != null) {
-      joiner.add(String.format("%smin_pow_level%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMinPowLevel()))));
     }
 
     // add `challenge_mode` to the URL query string

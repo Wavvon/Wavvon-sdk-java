@@ -39,6 +39,7 @@ import org.wavvon.sdk.generated.model.GetModerationHistory200Response;
 import org.wavvon.sdk.generated.model.ListAdminBanlistEntries200ResponseInner;
 import org.wavvon.sdk.generated.model.ListAdminBanlistOverrides200ResponseInner;
 import org.wavvon.sdk.generated.model.ListAdminBanlistSources200ResponseInner;
+import org.wavvon.sdk.generated.model.ListBanlistFlags200ResponseInner;
 import org.wavvon.sdk.generated.model.PostDetail;
 import org.wavvon.sdk.generated.model.ReplyView;
 import org.wavvon.sdk.generated.model.SignAdminDirectoryListingRequest;
@@ -1339,6 +1340,82 @@ public class FederationApi {
   }
 
   /**
+   * Mark a soft-flag item as seen
+   * 
+   * @param id  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void dismissBanlistFlag(String id) throws ApiException {
+    dismissBanlistFlagWithHttpInfo(id);
+  }
+
+  /**
+   * Mark a soft-flag item as seen
+   * 
+   * @param id  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> dismissBanlistFlagWithHttpInfo(String id) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = dismissBanlistFlagRequestBuilder(id);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("dismissBanlistFlag", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder dismissBanlistFlagRequestBuilder(String id) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling dismissBanlistFlag");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/moderation/banlist-flags/{id}/dismiss"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Get ban list publishing settings and configured sources (admin)
    * 
    * @return GetAdminSettingsBanlist200Response
@@ -1896,6 +1973,108 @@ public class FederationApi {
     String localVarPath = "/admin/banlist/sources";
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Members a soft-flag ban-list source lists (moderation items)
+   * Raised by the hub when someone a &#x60;soft-flag&#x60; source lists is admitted, or when a sync finds a member newly listed. One item per member and source; a dismissed one is not raised again. Advisory: nothing happens to the member. Newest first. Requires the same permission as &#x60;/moderation/history/{pubkey}&#x60;. Behind &#x60;moderation.banlistflags&#x60;.
+   * @param status  (optional, default to pending)
+   * @param limit  (optional, default to 50)
+   * @param cursor The &#x60;id&#x60; of the last item of the previous page (optional)
+   * @return List&lt;ListBanlistFlags200ResponseInner&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<ListBanlistFlags200ResponseInner> listBanlistFlags(String status, Integer limit, String cursor) throws ApiException {
+    ApiResponse<List<ListBanlistFlags200ResponseInner>> localVarResponse = listBanlistFlagsWithHttpInfo(status, limit, cursor);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Members a soft-flag ban-list source lists (moderation items)
+   * Raised by the hub when someone a &#x60;soft-flag&#x60; source lists is admitted, or when a sync finds a member newly listed. One item per member and source; a dismissed one is not raised again. Advisory: nothing happens to the member. Newest first. Requires the same permission as &#x60;/moderation/history/{pubkey}&#x60;. Behind &#x60;moderation.banlistflags&#x60;.
+   * @param status  (optional, default to pending)
+   * @param limit  (optional, default to 50)
+   * @param cursor The &#x60;id&#x60; of the last item of the previous page (optional)
+   * @return ApiResponse&lt;List&lt;ListBanlistFlags200ResponseInner&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<ListBanlistFlags200ResponseInner>> listBanlistFlagsWithHttpInfo(String status, Integer limit, String cursor) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listBanlistFlagsRequestBuilder(status, limit, cursor);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listBanlistFlags", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<ListBanlistFlags200ResponseInner>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<ListBanlistFlags200ResponseInner>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListBanlistFlags200ResponseInner>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listBanlistFlagsRequestBuilder(String status, Integer limit, String cursor) throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/moderation/banlist-flags";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "status";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("status", status));
+    localVarQueryParameterBaseName = "limit";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
+    localVarQueryParameterBaseName = "cursor";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("cursor", cursor));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
 
     localVarRequestBuilder.header("Accept", "application/json");
 
