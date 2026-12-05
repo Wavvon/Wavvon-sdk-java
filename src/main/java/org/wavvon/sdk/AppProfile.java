@@ -1,5 +1,7 @@
 package org.wavvon.sdk;
 
+import java.util.List;
+
 /**
  * The body of {@code PUT /me/app/profile}. Null fields are left out.
  *
@@ -12,6 +14,9 @@ package org.wavvon.sdk;
  * @param miniAppUrl optional; the mini-app players open
  * @param requiresCamera optional
  * @param game optional
+ * @param needs the permissions the program needs to run, so an admin sees what is missing; grants
+ *     nothing. Null keeps the stored list, an empty list clears it. Left out on a hub without
+ *     {@code apps.needs}
  */
 public record AppProfile(
     String name,
@@ -21,14 +26,15 @@ public record AppProfile(
     String homepageUrl,
     String miniAppUrl,
     Boolean requiresCamera,
-    GameLaunchCard game) {
+    GameLaunchCard game,
+    List<AppNeed> needs) {
 
   /**
    * @param name the app's name
    * @return a profile with only a name
    */
   public static AppProfile named(String name) {
-    return new AppProfile(name, null, null, null, null, null, null, null);
+    return new AppProfile(name, null, null, null, null, null, null, null, null);
   }
 
   /**
@@ -37,7 +43,7 @@ public record AppProfile(
    */
   public AppProfile withWebhookUrl(String url) {
     return new AppProfile(
-        name, avatarUrl, description, url, homepageUrl, miniAppUrl, requiresCamera, game);
+        name, avatarUrl, description, url, homepageUrl, miniAppUrl, requiresCamera, game, needs);
   }
 
   /**
@@ -46,7 +52,7 @@ public record AppProfile(
    */
   public AppProfile withDescription(String text) {
     return new AppProfile(
-        name, avatarUrl, text, webhookUrl, homepageUrl, miniAppUrl, requiresCamera, game);
+        name, avatarUrl, text, webhookUrl, homepageUrl, miniAppUrl, requiresCamera, game, needs);
   }
 
   /**
@@ -55,7 +61,7 @@ public record AppProfile(
    */
   public AppProfile withAvatarUrl(String url) {
     return new AppProfile(
-        name, url, description, webhookUrl, homepageUrl, miniAppUrl, requiresCamera, game);
+        name, url, description, webhookUrl, homepageUrl, miniAppUrl, requiresCamera, game, needs);
   }
 
   /**
@@ -64,7 +70,8 @@ public record AppProfile(
    * @return a copy with the mini-app replaced
    */
   public AppProfile withMiniApp(String url, boolean camera) {
-    return new AppProfile(name, avatarUrl, description, webhookUrl, homepageUrl, url, camera, game);
+    return new AppProfile(
+        name, avatarUrl, description, webhookUrl, homepageUrl, url, camera, game, needs);
   }
 
   /**
@@ -73,6 +80,31 @@ public record AppProfile(
    */
   public AppProfile withGame(GameLaunchCard card) {
     return new AppProfile(
-        name, avatarUrl, description, webhookUrl, homepageUrl, miniAppUrl, requiresCamera, card);
+        name,
+        avatarUrl,
+        description,
+        webhookUrl,
+        homepageUrl,
+        miniAppUrl,
+        requiresCamera,
+        card,
+        needs);
+  }
+
+  /**
+   * @param list the declared needs; null keeps what the hub has stored, an empty list clears it
+   * @return a copy with {@code needs} replaced
+   */
+  public AppProfile withNeeds(List<AppNeed> list) {
+    return new AppProfile(
+        name,
+        avatarUrl,
+        description,
+        webhookUrl,
+        homepageUrl,
+        miniAppUrl,
+        requiresCamera,
+        game,
+        list == null ? null : List.copyOf(list));
   }
 }

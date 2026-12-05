@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.SecureRandom;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -21,14 +22,18 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.wavvon.sdk.AppCommand;
+import org.wavvon.sdk.AppNeed;
+import org.wavvon.sdk.AppNeedStatus;
 import org.wavvon.sdk.AppProfile;
 import org.wavvon.sdk.AppResponse;
 import org.wavvon.sdk.AppSubscription;
 import org.wavvon.sdk.Dispatch;
 import org.wavvon.sdk.DispatchHandler;
 import org.wavvon.sdk.EventStream;
+import org.wavvon.sdk.HubException;
 import org.wavvon.sdk.RetryOptions;
 import org.wavvon.sdk.Session;
 import org.wavvon.sdk.WavvonClient;
@@ -57,7 +62,8 @@ import org.wavvon.sdk.generated.model.Message;
  *
  * <p>Authenticates as a fresh identity, posts a message, registers a slash command, invokes it, and
  * checks that the verified invocation's reply lands in the channel, then polls the message back
- * from {@code GET /me/events}.
+ * from {@code GET /me/events}, and (on a hub with apps.needs) declares permission needs and reads
+ * them back.
  */
 public final class Smoke {
   private static final String DB = "wavvon_sdk_java_smoke";
@@ -242,13 +248,16 @@ public final class Smoke {
       server.start();
       String webhookUrl = "http://127.0.0.1:" + server.getAddress().getPort() + "/hook";
 
-      client.setAppProfile(
+      AppProfile profile =
           AppProfile.named("SDK smoke")
               .withDescription("wavvon-sdk (Java) smoke test")
-              .withWebhookUrl(webhookUrl));
-      client.setAppCommands(
-          List.of(AppCommand.of("sdksmoke", "Answers pong").withCooldownSeconds(0)));
-      step("registered /sdksmoke -> " + webhookUrl);
+              .withWebhookUrl(webhookUrl);
+      client.setAppProfile(profile);
+      // A reused hub keeps earlier runs' commands, and a name taken by another program is a 409.
+      String command =
+          "sdksmoke" + Integer.toHexString(ThreadLocalRandom.current().nextInt(1 << 24));
+      client.setAppCommands(List.of(AppCommand.of(command, "Answers pong").withCooldownSeconds(0)));
+      step("registered /" + command + " -> " + webhookUrl);
 
       // After the profile, so the hub treats this socket as an app's.
       stream = client.connect();
@@ -285,10 +294,10 @@ public final class Smoke {
       step("posted a message and saw it come back");
 
       messages.createChannelMessage(
-          channelId, new CreateChannelMessageRequest().content("/sdksmoke ping"));
+          channelId, new CreateChannelMessageRequest().content("/" + command + " ping"));
       Message reply = waitFor(seen, m -> "pong: ping".equals(m.getContent()), "the slash reply");
       Dispatch.SlashInvocation inv = invocation.get();
-      if (inv == null || !inv.command().equals("sdksmoke") || !inv.argsRaw().equals("ping")) {
+      if (inv == null || !inv.command().equals(command) || !inv.argsRaw().equals("ping")) {
         throw new IllegalStateException("odd invocation " + inv);
       }
       if (!session.canonicalPubkey().equals(reply.getSender())) {
@@ -309,6 +318,12 @@ public final class Smoke {
       }
       step("polled " + polled.size() + " events, ours at seq " + ours.seq());
 
+      if (client.hasCapability("apps.needs")) {
+        declareNeeds(client, profile, channelId);
+      } else {
+        step("hub lacks apps.needs: needs not declared");
+      }
+
       if (!unknown.isEmpty()) {
         step("frames this SDK does not model (delivered as unknown): " + Set.copyOf(unknown));
       }
@@ -322,6 +337,50 @@ public final class Smoke {
       if (stream != null) stream.close();
       if (server != null) server.stop(0);
     }
+  }
+
+  static void declareNeeds(WavvonClient client, AppProfile profile, String channelId) {
+    client.setAppProfile(
+        profile.withNeeds(
+            List.of(AppNeed.of("messages.send"), AppNeed.in("messages.manage", channelId))));
+    List<AppNeedStatus> declared = needs(client);
+    List<List<String>> shape =
+        declared.stream().map(n -> Arrays.asList(n.permission(), n.channelId())).toList();
+    if (!shape.equals(
+        List.of(
+            Arrays.asList("messages.send", null), Arrays.asList("messages.manage", channelId)))) {
+      throw new IllegalStateException("needs read back as " + declared);
+    }
+    if (declared.get(1).held()) {
+      throw new IllegalStateException(
+          "messages.manage reported held: the declaration must grant nothing");
+    }
+    client.setAppProfile(profile);
+    if (needs(client).size() != 2) throw new IllegalStateException("omitting needs dropped them");
+    try {
+      client.setAppProfile(profile.withNeeds(List.of(AppNeed.of("no.such.permission"))));
+      throw new IllegalStateException("an unknown permission was accepted");
+    } catch (HubException e) {
+      if (e.status() != 400) throw new IllegalStateException("unknown permission answered " + e);
+    }
+    client.setAppProfile(profile.withNeeds(List.of()));
+    if (!needs(client).isEmpty()) throw new IllegalStateException("an empty list did not clear");
+    step(
+        "declared needs and read them back ("
+            + declared.stream()
+                .map(n -> n.permission() + " held=" + n.held())
+                .collect(Collectors.joining(", "))
+            + ")");
+  }
+
+  static List<AppNeedStatus> needs(WavvonClient client) {
+    List<AppNeedStatus> needs =
+        client
+            .appRegistration()
+            .orElseThrow(() -> new IllegalStateException("GET /me/app found no profile"))
+            .needs();
+    if (needs == null) throw new IllegalStateException("GET /me/app returned no needs");
+    return needs;
   }
 
   static <T> T waitFor(List<T> seen, Predicate<T> pred, String what) throws InterruptedException {

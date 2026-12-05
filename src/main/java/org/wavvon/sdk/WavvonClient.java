@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import org.wavvon.sdk.generated.ApiClient;
@@ -344,12 +345,39 @@ public final class WavvonClient {
    * Registers or replaces this identity's app profile. Do it before {@link #connect()}: the hub
    * only pushes and replays hub events on a socket opened by a registered app.
    *
+   * <p>{@link AppProfile#needs()} declares the permissions the program needs, so an admin sees what
+   * is missing; it grants nothing. Null keeps the stored list, an empty list clears it. On a hub
+   * without {@code apps.needs} the field is left out and the rest of the profile is still
+   * registered.
+   *
    * @param profile the profile
    * @throws UnsupportedByHubException the hub lacks {@code apps.register}
    */
   public void setAppProfile(AppProfile profile) {
     requireCapability("apps.register");
+    if (profile.needs() != null && !hasCapability("apps.needs")) profile = profile.withNeeds(null);
     send("PUT", "/me/app/profile", profile);
+  }
+
+  /**
+   * @return this identity's app profile and commands ({@code GET /me/app}), or empty when none is
+   *     registered
+   * @throws UnsupportedByHubException the hub lacks {@code apps.register}
+   */
+  public Optional<AppRegistration> appRegistration() {
+    requireCapability("apps.register");
+    JsonNode body;
+    try {
+      body = send("GET", "/me/app", null);
+    } catch (HubException e) {
+      if (e.status() == 404) return Optional.empty();
+      throw e;
+    }
+    try {
+      return Optional.of(Json.MAPPER.treeToValue(body, AppRegistration.class));
+    } catch (IOException | IllegalArgumentException e) {
+      throw new HubException(200, "GET /me/app answered something this SDK cannot read: " + body);
+    }
   }
 
   /**
