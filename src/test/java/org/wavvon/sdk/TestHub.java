@@ -62,6 +62,13 @@ final class TestHub implements AutoCloseable {
     return log.stream().filter(r -> r.method().equals(method) && r.path().equals(path)).count();
   }
 
+  List<String> bodies(String method, String path) {
+    return log.stream()
+        .filter(r -> r.method().equals(method) && r.path().equals(path))
+        .map(Req::body)
+        .toList();
+  }
+
   @Override
   public void close() {
     server.stop(0);

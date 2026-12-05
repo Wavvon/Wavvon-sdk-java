@@ -65,7 +65,11 @@ HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
 server.createContext("/hook", handler.asHttpHandler());
 server.start();
 
-client.setAppProfile(AppProfile.named("Echo").withWebhookUrl("https://bot.example/hook"));
+client.setAppProfile(
+    AppProfile.named("Echo")
+        .withWebhookUrl("https://bot.example/hook")
+        // What the program needs to run, so an admin sees what is missing. Grants nothing.
+        .withNeeds(List.of(AppNeed.of("messages.send"))));
 client.setAppCommands(List.of(AppCommand.of("echo", "Repeat after me")));
 
 EventStream events = client.connect();
@@ -88,7 +92,8 @@ A fuller one is [examples/.../EchoBot.java](examples/org/wavvon/sdk/examples/Ech
 | Keyset paging to the end of a list | `Pager` (an `Iterable`, and `stream()`) |
 | WebSocket events with resume after reconnect | `client.connect()` -> `EventStream` |
 | HTTP polling instead of a socket | `client.pollEvents(cursor, limit)` |
-| App registration | `setAppProfile`, `setAppCommands`, `setAppSubscriptions` |
+| App registration | `setAppProfile`, `setAppCommands`, `setAppSubscriptions`, `appRegistration` |
+| Declared permission needs, read back with `held` per entry | `AppProfile.withNeeds` (null keeps, `List.of()` clears), `appRegistration` |
 | Slash command and button webhooks | `DispatchHandler`, `Webhooks.verifyDispatch` |
 | Outgoing webhook receiver | `Webhooks.verifyOutgoingWebhook` |
 | Mini-app host | `EventStream.announceApp`, `dismissApp`, `sendMiniAppMessage` |
@@ -129,7 +134,8 @@ advertise throws `UnsupportedByHubException`.
 
 | Feature | Capability |
 |---|---|
-| `setAppProfile`, `setAppCommands`, `setAppSubscriptions`, embeds, game cards | `apps.register` |
+| `setAppProfile`, `setAppCommands`, `setAppSubscriptions`, `appRegistration`, embeds, game cards | `apps.register` |
+| `needs` in `setAppProfile` (left out, not refused, on a hub without it) | `apps.needs` |
 | `verifyDispatch` / `verifyOutgoingWebhook` (they require `X-Wavvon-Signature-V1`) | `webhooks.signedtimestamp` |
 | Paging `GET /users`, `/conversations/{id}/messages`, `/admin/reports` | `list.cursor` |
 | Paging bans, mutes, invites, pending, conversations, pins, polls | `list.cursor.lists` |

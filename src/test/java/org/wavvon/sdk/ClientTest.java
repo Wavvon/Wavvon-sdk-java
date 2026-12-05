@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,7 @@ class ClientTest {
     final AtomicInteger tokens = new AtomicInteger();
     final AtomicReference<String> valid = new AtomicReference<>("");
     final AtomicInteger flaky = new AtomicInteger();
+    final AtomicBoolean registered = new AtomicBoolean();
     final TestHub hub;
 
     FakeHub(String capabilities) throws Exception {
@@ -48,6 +50,14 @@ class ClientTest {
                 if (req.path().equals("/channels") && flaky.getAndDecrement() > 0) {
                   return new TestHub.Res(429, null);
                 }
+                if (req.path().equals("/me/app")) {
+                  if (!registered.get()) return new TestHub.Res(404, "no app");
+                  return TestHub.Res.json(
+                      "{\"pubkey\":\"me\",\"name\":\"Echo\",\"commands\":[],"
+                          + "\"needs\":[{\"permission\":\"messages.manage\",\"channel_id\":\"c1\","
+                          + "\"channel_name\":\"general\",\"held\":false}]}");
+                }
+                if (req.path().equals("/me/app/profile")) registered.set(true);
                 if (req.path().startsWith("/me/app/")) return new TestHub.Res(200, null);
                 return TestHub.Res.json("[{\"id\":\"c1\",\"name\":\"general\"}]");
               });
@@ -114,6 +124,39 @@ class ClientTest {
               .orElseThrow()
               .body();
       assertEquals("{\"commands\":[{\"name\":\"echo\",\"description\":\"Echo\"}]}", body);
+    }
+  }
+
+  @Test
+  void declaresNeedsOnlyToAHubThatAdvertisesAppsNeeds() throws Exception {
+    List<AppNeed> needs = List.of(AppNeed.of("messages.send"), AppNeed.in("messages.manage", "c1"));
+    FakeHub with = new FakeHub("\"apps.register\",\"apps.needs\"");
+    try (with.hub) {
+      WavvonClient client = with.client(FAST);
+      assertTrue(client.appRegistration().isEmpty());
+      client.setAppProfile(AppProfile.named("Echo").withNeeds(needs));
+      client.setAppProfile(AppProfile.named("Echo"));
+      client.setAppProfile(AppProfile.named("Echo").withNeeds(List.of()));
+      assertEquals(
+          List.of(
+              "{\"name\":\"Echo\",\"needs\":[{\"permission\":\"messages.send\"},"
+                  + "{\"permission\":\"messages.manage\",\"channel_id\":\"c1\"}]}",
+              "{\"name\":\"Echo\"}",
+              "{\"name\":\"Echo\",\"needs\":[]}"),
+          with.hub.bodies("PUT", "/me/app/profile"));
+      assertEquals(
+          List.of(new AppNeedStatus("messages.manage", "c1", "general", false)),
+          client.appRegistration().orElseThrow().needs());
+    }
+    FakeHub old = new FakeHub("\"apps.register\"");
+    try (old.hub) {
+      old.client(FAST).setAppProfile(AppProfile.named("Echo").withNeeds(needs));
+      assertEquals(List.of("{\"name\":\"Echo\"}"), old.hub.bodies("PUT", "/me/app/profile"));
+    }
+    FakeHub none = new FakeHub("");
+    try (none.hub) {
+      assertThrows(UnsupportedByHubException.class, () -> none.client(FAST).appRegistration());
+      assertEquals(0, none.hub.count("GET", "/me/app"));
     }
   }
 
