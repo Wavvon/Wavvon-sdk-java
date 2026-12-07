@@ -24,7 +24,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -36,7 +38,8 @@ import org.wavvon.sdk.generated.ApiClient;
   AllianceInfo.JSON_PROPERTY_ID,
   AllianceInfo.JSON_PROPERTY_NAME,
   AllianceInfo.JSON_PROPERTY_CREATED_BY,
-  AllianceInfo.JSON_PROPERTY_CREATED_AT
+  AllianceInfo.JSON_PROPERTY_CREATED_AT,
+  AllianceInfo.JSON_PROPERTY_MEMBER_HUB_NAMES
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class AllianceInfo {
@@ -55,6 +58,10 @@ public class AllianceInfo {
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
   @jakarta.annotation.Nullable
   private Long createdAt;
+
+  public static final String JSON_PROPERTY_MEMBER_HUB_NAMES = "member_hub_names";
+  @jakarta.annotation.Nullable
+  private List<String> memberHubNames = new ArrayList<>();
 
   public AllianceInfo() { 
   }
@@ -155,6 +162,38 @@ public class AllianceInfo {
   }
 
 
+  public AllianceInfo memberHubNames(@jakarta.annotation.Nullable List<String> memberHubNames) {
+    this.memberHubNames = memberHubNames;
+    return this;
+  }
+
+  public AllianceInfo addMemberHubNamesItem(String memberHubNamesItem) {
+    if (this.memberHubNames == null) {
+      this.memberHubNames = new ArrayList<>();
+    }
+    this.memberHubNames.add(memberHubNamesItem);
+    return this;
+  }
+
+  /**
+   * Names of the alliance&#39;s member hubs other than this one, oldest member first. Empty on a just-created alliance. Capability &#x60;links.names&#x60;.
+   * @return memberHubNames
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_MEMBER_HUB_NAMES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<String> getMemberHubNames() {
+    return memberHubNames;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_MEMBER_HUB_NAMES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setMemberHubNames(@jakarta.annotation.Nullable List<String> memberHubNames) {
+    this.memberHubNames = memberHubNames;
+  }
+
+
   /**
    * Return true if this AllianceInfo object is equal to o.
    */
@@ -170,12 +209,13 @@ public class AllianceInfo {
     return Objects.equals(this.id, allianceInfo.id) &&
         Objects.equals(this.name, allianceInfo.name) &&
         Objects.equals(this.createdBy, allianceInfo.createdBy) &&
-        Objects.equals(this.createdAt, allianceInfo.createdAt);
+        Objects.equals(this.createdAt, allianceInfo.createdAt) &&
+        Objects.equals(this.memberHubNames, allianceInfo.memberHubNames);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, name, createdBy, createdAt);
+    return Objects.hash(id, name, createdBy, createdAt, memberHubNames);
   }
 
   @Override
@@ -186,6 +226,7 @@ public class AllianceInfo {
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    createdBy: ").append(toIndentedString(createdBy)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
+    sb.append("    memberHubNames: ").append(toIndentedString(memberHubNames)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -251,6 +292,15 @@ public class AllianceInfo {
     // add `created_at` to the URL query string
     if (getCreatedAt() != null) {
       joiner.add(String.format("%screated_at%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCreatedAt()))));
+    }
+
+    // add `member_hub_names` to the URL query string
+    if (getMemberHubNames() != null) {
+      for (int i = 0; i < getMemberHubNames().size(); i++) {
+        joiner.add(String.format("%smember_hub_names%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
+            ApiClient.urlEncode(ApiClient.valueToString(getMemberHubNames().get(i)))));
+      }
     }
 
     return joiner.toString();

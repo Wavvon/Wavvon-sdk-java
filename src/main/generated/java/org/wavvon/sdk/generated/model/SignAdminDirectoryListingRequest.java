@@ -37,7 +37,7 @@ import org.wavvon.sdk.generated.ApiClient;
 @JsonPropertyOrder({
   SignAdminDirectoryListingRequest.JSON_PROPERTY_HUB_URL,
   SignAdminDirectoryListingRequest.JSON_PROPERTY_TAGS,
-  SignAdminDirectoryListingRequest.JSON_PROPERTY_LANGUAGE,
+  SignAdminDirectoryListingRequest.JSON_PROPERTY_LANGUAGES,
   SignAdminDirectoryListingRequest.JSON_PROPERTY_BIO,
   SignAdminDirectoryListingRequest.JSON_PROPERTY_INVITE_CODE
 })
@@ -51,9 +51,9 @@ public class SignAdminDirectoryListingRequest {
   @jakarta.annotation.Nonnull
   private List<String> tags = new ArrayList<>();
 
-  public static final String JSON_PROPERTY_LANGUAGE = "language";
+  public static final String JSON_PROPERTY_LANGUAGES = "languages";
   @jakarta.annotation.Nonnull
-  private String language;
+  private List<String> languages = new ArrayList<>();
 
   public static final String JSON_PROPERTY_BIO = "bio";
   @jakarta.annotation.Nonnull
@@ -122,27 +122,35 @@ public class SignAdminDirectoryListingRequest {
   }
 
 
-  public SignAdminDirectoryListingRequest language(@jakarta.annotation.Nonnull String language) {
-    this.language = language;
+  public SignAdminDirectoryListingRequest languages(@jakarta.annotation.Nonnull List<String> languages) {
+    this.languages = languages;
+    return this;
+  }
+
+  public SignAdminDirectoryListingRequest addLanguagesItem(String languagesItem) {
+    if (this.languages == null) {
+      this.languages = new ArrayList<>();
+    }
+    this.languages.add(languagesItem);
     return this;
   }
 
   /**
-   * Get language
-   * @return language
+   * Language codes spoken on the hub; sorted in the payload.
+   * @return languages
    */
   @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_LANGUAGE)
+  @JsonProperty(JSON_PROPERTY_LANGUAGES)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public String getLanguage() {
-    return language;
+  public List<String> getLanguages() {
+    return languages;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_LANGUAGE)
+  @JsonProperty(JSON_PROPERTY_LANGUAGES)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setLanguage(@jakarta.annotation.Nonnull String language) {
-    this.language = language;
+  public void setLanguages(@jakarta.annotation.Nonnull List<String> languages) {
+    this.languages = languages;
   }
 
 
@@ -208,14 +216,14 @@ public class SignAdminDirectoryListingRequest {
     SignAdminDirectoryListingRequest signAdminDirectoryListingRequest = (SignAdminDirectoryListingRequest) o;
     return Objects.equals(this.hubUrl, signAdminDirectoryListingRequest.hubUrl) &&
         Objects.equals(this.tags, signAdminDirectoryListingRequest.tags) &&
-        Objects.equals(this.language, signAdminDirectoryListingRequest.language) &&
+        Objects.equals(this.languages, signAdminDirectoryListingRequest.languages) &&
         Objects.equals(this.bio, signAdminDirectoryListingRequest.bio) &&
         Objects.equals(this.inviteCode, signAdminDirectoryListingRequest.inviteCode);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(hubUrl, tags, language, bio, inviteCode);
+    return Objects.hash(hubUrl, tags, languages, bio, inviteCode);
   }
 
   @Override
@@ -224,7 +232,7 @@ public class SignAdminDirectoryListingRequest {
     sb.append("class SignAdminDirectoryListingRequest {\n");
     sb.append("    hubUrl: ").append(toIndentedString(hubUrl)).append("\n");
     sb.append("    tags: ").append(toIndentedString(tags)).append("\n");
-    sb.append("    language: ").append(toIndentedString(language)).append("\n");
+    sb.append("    languages: ").append(toIndentedString(languages)).append("\n");
     sb.append("    bio: ").append(toIndentedString(bio)).append("\n");
     sb.append("    inviteCode: ").append(toIndentedString(inviteCode)).append("\n");
     sb.append("}");
@@ -288,9 +296,13 @@ public class SignAdminDirectoryListingRequest {
       }
     }
 
-    // add `language` to the URL query string
-    if (getLanguage() != null) {
-      joiner.add(String.format("%slanguage%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getLanguage()))));
+    // add `languages` to the URL query string
+    if (getLanguages() != null) {
+      for (int i = 0; i < getLanguages().size(); i++) {
+        joiner.add(String.format("%slanguages%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
+            ApiClient.urlEncode(ApiClient.valueToString(getLanguages().get(i)))));
+      }
     }
 
     // add `bio` to the URL query string

@@ -27,6 +27,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.wavvon.sdk.generated.model.AppNeedStatus;
 import org.wavvon.sdk.generated.model.AppRegistrationCommandsInner;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
@@ -42,6 +43,7 @@ import org.wavvon.sdk.generated.ApiClient;
   AppRegistration.JSON_PROPERTY_DESCRIPTION,
   AppRegistration.JSON_PROPERTY_WEBHOOK_URL,
   AppRegistration.JSON_PROPERTY_HOMEPAGE_URL,
+  AppRegistration.JSON_PROPERTY_NEEDS,
   AppRegistration.JSON_PROPERTY_COMMANDS
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
@@ -69,6 +71,10 @@ public class AppRegistration {
   public static final String JSON_PROPERTY_HOMEPAGE_URL = "homepage_url";
   @jakarta.annotation.Nullable
   private String homepageUrl;
+
+  public static final String JSON_PROPERTY_NEEDS = "needs";
+  @jakarta.annotation.Nonnull
+  private List<AppNeedStatus> needs = new ArrayList<>();
 
   public static final String JSON_PROPERTY_COMMANDS = "commands";
   @jakarta.annotation.Nonnull
@@ -221,6 +227,38 @@ public class AppRegistration {
   }
 
 
+  public AppRegistration needs(@jakarta.annotation.Nonnull List<AppNeedStatus> needs) {
+    this.needs = needs;
+    return this;
+  }
+
+  public AppRegistration addNeedsItem(AppNeedStatus needsItem) {
+    if (this.needs == null) {
+      this.needs = new ArrayList<>();
+    }
+    this.needs.add(needsItem);
+    return this;
+  }
+
+  /**
+   * The permissions the program declared, in declaration order, each with whether its roles already give it that.
+   * @return needs
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_NEEDS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public List<AppNeedStatus> getNeeds() {
+    return needs;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_NEEDS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setNeeds(@jakarta.annotation.Nonnull List<AppNeedStatus> needs) {
+    this.needs = needs;
+  }
+
+
   public AppRegistration commands(@jakarta.annotation.Nonnull List<AppRegistrationCommandsInner> commands) {
     this.commands = commands;
     return this;
@@ -271,12 +309,13 @@ public class AppRegistration {
         Objects.equals(this.description, appRegistration.description) &&
         Objects.equals(this.webhookUrl, appRegistration.webhookUrl) &&
         Objects.equals(this.homepageUrl, appRegistration.homepageUrl) &&
+        Objects.equals(this.needs, appRegistration.needs) &&
         Objects.equals(this.commands, appRegistration.commands);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(pubkey, name, avatarUrl, description, webhookUrl, homepageUrl, commands);
+    return Objects.hash(pubkey, name, avatarUrl, description, webhookUrl, homepageUrl, needs, commands);
   }
 
   @Override
@@ -289,6 +328,7 @@ public class AppRegistration {
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
     sb.append("    webhookUrl: ").append(toIndentedString(webhookUrl)).append("\n");
     sb.append("    homepageUrl: ").append(toIndentedString(homepageUrl)).append("\n");
+    sb.append("    needs: ").append(toIndentedString(needs)).append("\n");
     sb.append("    commands: ").append(toIndentedString(commands)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -365,6 +405,16 @@ public class AppRegistration {
     // add `homepage_url` to the URL query string
     if (getHomepageUrl() != null) {
       joiner.add(String.format("%shomepage_url%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getHomepageUrl()))));
+    }
+
+    // add `needs` to the URL query string
+    if (getNeeds() != null) {
+      for (int i = 0; i < getNeeds().size(); i++) {
+        if (getNeeds().get(i) != null) {
+          joiner.add(getNeeds().get(i).toUrlQueryString(String.format("%sneeds%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
     }
 
     // add `commands` to the URL query string

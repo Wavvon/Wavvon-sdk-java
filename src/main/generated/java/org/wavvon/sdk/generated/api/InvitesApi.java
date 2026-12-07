@@ -437,7 +437,7 @@ public class InvitesApi {
 
   /**
    * Redeem an invite (requires session token)
-   * Increments the invite&#39;s use count and auto-approves the caller, bypassing the approval queue.
+   * Increments the invite&#39;s use count and auto-approves the caller, bypassing the approval queue, except while a join application is enabled or a ban-evasion flag holds the caller. An invite bound to the caller&#39;s key approves through an application too, and lets the member declare an app profile without &#x60;apps.register&#x60; (capability &#x60;apps.boundinvite&#x60;).
    * @param code  (required)
    * @throws ApiException if fails to make API call
    */
@@ -447,7 +447,7 @@ public class InvitesApi {
 
   /**
    * Redeem an invite (requires session token)
-   * Increments the invite&#39;s use count and auto-approves the caller, bypassing the approval queue.
+   * Increments the invite&#39;s use count and auto-approves the caller, bypassing the approval queue, except while a join application is enabled or a ban-evasion flag holds the caller. An invite bound to the caller&#39;s key approves through an application too, and lets the member declare an app profile without &#x60;apps.register&#x60; (capability &#x60;apps.boundinvite&#x60;).
    * @param code  (required)
    * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call

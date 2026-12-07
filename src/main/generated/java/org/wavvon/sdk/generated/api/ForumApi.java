@@ -102,7 +102,7 @@ public class ForumApi {
 
   /**
    * Create a post in an alliance-shared forum channel
-   * Subject to the owning channel&#39;s &#x60;forum_remote_write&#x60; policy — &#x60;none&#x60;, &#x60;replies_only&#x60; (rejects this) or &#x60;posts_and_replies&#x60;.
+   * For a partner&#39;s channel, needs &#x60;forum.posts.create&#x60; for the visitor on that channel: granted to \&quot;Alleati\&quot; or to an alliance role the visitor&#39;s hub vouches for.
    * @param allianceId  (required)
    * @param channelId  (required)
    * @param createAllianceChannelPostRequest  (required)
@@ -116,7 +116,7 @@ public class ForumApi {
 
   /**
    * Create a post in an alliance-shared forum channel
-   * Subject to the owning channel&#39;s &#x60;forum_remote_write&#x60; policy — &#x60;none&#x60;, &#x60;replies_only&#x60; (rejects this) or &#x60;posts_and_replies&#x60;.
+   * For a partner&#39;s channel, needs &#x60;forum.posts.create&#x60; for the visitor on that channel: granted to \&quot;Alleati\&quot; or to an alliance role the visitor&#39;s hub vouches for.
    * @param allianceId  (required)
    * @param channelId  (required)
    * @param createAllianceChannelPostRequest  (required)
@@ -909,7 +909,7 @@ public class ForumApi {
 
   /**
    * A peer hub creates a post in a shared forum channel
-   * Requires &#x60;forum_remote_write &#x3D; posts_and_replies&#x60;.
+   * Requires &#x60;forum.posts.create&#x60; for the visitor on the channel.
    * @param channelId  (required)
    * @param createFederationForumChannelPostRequest  (required)
    * @return PostDetail
@@ -922,7 +922,7 @@ public class ForumApi {
 
   /**
    * A peer hub creates a post in a shared forum channel
-   * Requires &#x60;forum_remote_write &#x3D; posts_and_replies&#x60;.
+   * Requires &#x60;forum.posts.create&#x60; for the visitor on the channel.
    * @param channelId  (required)
    * @param createFederationForumChannelPostRequest  (required)
    * @return ApiResponse&lt;PostDetail&gt;

@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
+import java.time.OffsetDateTime;
 import java.util.Arrays;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
@@ -34,7 +35,8 @@ import org.wavvon.sdk.generated.ApiClient;
  */
 @JsonPropertyOrder({
   PutHubTheme200Response.JSON_PROPERTY_SHA256,
-  PutHubTheme200Response.JSON_PROPERTY_HAS_PREVIEW
+  PutHubTheme200Response.JSON_PROPERTY_HAS_PREVIEW,
+  PutHubTheme200Response.JSON_PROPERTY_UPLOADED_AT
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class PutHubTheme200Response {
@@ -45,6 +47,10 @@ public class PutHubTheme200Response {
   public static final String JSON_PROPERTY_HAS_PREVIEW = "has_preview";
   @jakarta.annotation.Nonnull
   private Boolean hasPreview;
+
+  public static final String JSON_PROPERTY_UPLOADED_AT = "uploaded_at";
+  @jakarta.annotation.Nullable
+  private OffsetDateTime uploadedAt;
 
   public PutHubTheme200Response() { 
   }
@@ -97,6 +103,30 @@ public class PutHubTheme200Response {
   }
 
 
+  public PutHubTheme200Response uploadedAt(@jakarta.annotation.Nullable OffsetDateTime uploadedAt) {
+    this.uploadedAt = uploadedAt;
+    return this;
+  }
+
+  /**
+   * When the package was stored (RFC 3339, UTC; &#x60;hub.theme.uploadedat&#x60;)
+   * @return uploadedAt
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_UPLOADED_AT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public OffsetDateTime getUploadedAt() {
+    return uploadedAt;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_UPLOADED_AT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setUploadedAt(@jakarta.annotation.Nullable OffsetDateTime uploadedAt) {
+    this.uploadedAt = uploadedAt;
+  }
+
+
   /**
    * Return true if this putHubTheme_200_response object is equal to o.
    */
@@ -110,12 +140,13 @@ public class PutHubTheme200Response {
     }
     PutHubTheme200Response putHubTheme200Response = (PutHubTheme200Response) o;
     return Objects.equals(this.sha256, putHubTheme200Response.sha256) &&
-        Objects.equals(this.hasPreview, putHubTheme200Response.hasPreview);
+        Objects.equals(this.hasPreview, putHubTheme200Response.hasPreview) &&
+        Objects.equals(this.uploadedAt, putHubTheme200Response.uploadedAt);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(sha256, hasPreview);
+    return Objects.hash(sha256, hasPreview, uploadedAt);
   }
 
   @Override
@@ -124,6 +155,7 @@ public class PutHubTheme200Response {
     sb.append("class PutHubTheme200Response {\n");
     sb.append("    sha256: ").append(toIndentedString(sha256)).append("\n");
     sb.append("    hasPreview: ").append(toIndentedString(hasPreview)).append("\n");
+    sb.append("    uploadedAt: ").append(toIndentedString(uploadedAt)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -179,6 +211,11 @@ public class PutHubTheme200Response {
     // add `has_preview` to the URL query string
     if (getHasPreview() != null) {
       joiner.add(String.format("%shas_preview%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getHasPreview()))));
+    }
+
+    // add `uploaded_at` to the URL query string
+    if (getUploadedAt() != null) {
+      joiner.add(String.format("%suploaded_at%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUploadedAt()))));
     }
 
     return joiner.toString();

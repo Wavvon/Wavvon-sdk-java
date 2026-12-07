@@ -39,7 +39,8 @@ import org.wavvon.sdk.generated.ApiClient;
   ListAdminAuditLog200ResponseInner.JSON_PROPERTY_ACTOR_PUBKEY,
   ListAdminAuditLog200ResponseInner.JSON_PROPERTY_TARGET_PUBKEY,
   ListAdminAuditLog200ResponseInner.JSON_PROPERTY_CHANNEL_ID,
-  ListAdminAuditLog200ResponseInner.JSON_PROPERTY_PAYLOAD
+  ListAdminAuditLog200ResponseInner.JSON_PROPERTY_PAYLOAD,
+  ListAdminAuditLog200ResponseInner.JSON_PROPERTY_ORIGIN_HUB_PUBKEY
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class ListAdminAuditLog200ResponseInner {
@@ -70,6 +71,10 @@ public class ListAdminAuditLog200ResponseInner {
   public static final String JSON_PROPERTY_PAYLOAD = "payload";
   @jakarta.annotation.Nullable
   private Object payload;
+
+  public static final String JSON_PROPERTY_ORIGIN_HUB_PUBKEY = "origin_hub_pubkey";
+  @jakarta.annotation.Nullable
+  private String originHubPubkey;
 
   public ListAdminAuditLog200ResponseInner() { 
   }
@@ -242,6 +247,30 @@ public class ListAdminAuditLog200ResponseInner {
   }
 
 
+  public ListAdminAuditLog200ResponseInner originHubPubkey(@jakarta.annotation.Nullable String originHubPubkey) {
+    this.originHubPubkey = originHubPubkey;
+    return this;
+  }
+
+  /**
+   * Present on an entry by a visitor from an allied hub: the hub they acted from.
+   * @return originHubPubkey
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ORIGIN_HUB_PUBKEY)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getOriginHubPubkey() {
+    return originHubPubkey;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ORIGIN_HUB_PUBKEY)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setOriginHubPubkey(@jakarta.annotation.Nullable String originHubPubkey) {
+    this.originHubPubkey = originHubPubkey;
+  }
+
+
   /**
    * Return true if this listAdminAuditLog_200_response_inner object is equal to o.
    */
@@ -260,12 +289,13 @@ public class ListAdminAuditLog200ResponseInner {
         Objects.equals(this.actorPubkey, listAdminAuditLog200ResponseInner.actorPubkey) &&
         Objects.equals(this.targetPubkey, listAdminAuditLog200ResponseInner.targetPubkey) &&
         Objects.equals(this.channelId, listAdminAuditLog200ResponseInner.channelId) &&
-        Objects.equals(this.payload, listAdminAuditLog200ResponseInner.payload);
+        Objects.equals(this.payload, listAdminAuditLog200ResponseInner.payload) &&
+        Objects.equals(this.originHubPubkey, listAdminAuditLog200ResponseInner.originHubPubkey);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(seq, eventType, at, actorPubkey, targetPubkey, channelId, payload);
+    return Objects.hash(seq, eventType, at, actorPubkey, targetPubkey, channelId, payload, originHubPubkey);
   }
 
   @Override
@@ -279,6 +309,7 @@ public class ListAdminAuditLog200ResponseInner {
     sb.append("    targetPubkey: ").append(toIndentedString(targetPubkey)).append("\n");
     sb.append("    channelId: ").append(toIndentedString(channelId)).append("\n");
     sb.append("    payload: ").append(toIndentedString(payload)).append("\n");
+    sb.append("    originHubPubkey: ").append(toIndentedString(originHubPubkey)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -359,6 +390,11 @@ public class ListAdminAuditLog200ResponseInner {
     // add `payload` to the URL query string
     if (getPayload() != null) {
       joiner.add(String.format("%spayload%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPayload()))));
+    }
+
+    // add `origin_hub_pubkey` to the URL query string
+    if (getOriginHubPubkey() != null) {
+      joiner.add(String.format("%sorigin_hub_pubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getOriginHubPubkey()))));
     }
 
     return joiner.toString();

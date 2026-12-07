@@ -22,8 +22,10 @@ import org.wavvon.sdk.generated.model.AdminSticker;
 import org.wavvon.sdk.generated.model.CreateStickerPackRequest;
 import org.wavvon.sdk.generated.model.EnsureChannelStickerRequest;
 import java.io.File;
+import org.wavvon.sdk.generated.model.GetStickerPackLimits200Response;
 import org.wavvon.sdk.generated.model.GetStickerUsage200Response;
 import org.wavvon.sdk.generated.model.ListStickerBlocklist200ResponseInner;
+import org.wavvon.sdk.generated.model.RenamePackStickerRequest;
 import org.wavvon.sdk.generated.model.Sticker;
 import org.wavvon.sdk.generated.model.StickerPack;
 
@@ -732,6 +734,83 @@ public class StickersApi {
   }
 
   /**
+   * The per-sticker size limit, for pack managers (stickers.packs.manage)
+   * What a pack upload is held to, so a pack page can say it and refuse a file before sending it. The full sticker settings stay in &#x60;GET /hub/settings&#x60; behind &#x60;hub.settings&#x60;. Advertised by the &#x60;content.edit&#x60; capability.
+   * @return GetStickerPackLimits200Response
+   * @throws ApiException if fails to make API call
+   */
+  public GetStickerPackLimits200Response getStickerPackLimits() throws ApiException {
+    ApiResponse<GetStickerPackLimits200Response> localVarResponse = getStickerPackLimitsWithHttpInfo();
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The per-sticker size limit, for pack managers (stickers.packs.manage)
+   * What a pack upload is held to, so a pack page can say it and refuse a file before sending it. The full sticker settings stay in &#x60;GET /hub/settings&#x60; behind &#x60;hub.settings&#x60;. Advertised by the &#x60;content.edit&#x60; capability.
+   * @return ApiResponse&lt;GetStickerPackLimits200Response&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<GetStickerPackLimits200Response> getStickerPackLimitsWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getStickerPackLimitsRequestBuilder();
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getStickerPackLimits", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<GetStickerPackLimits200Response>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<GetStickerPackLimits200Response>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetStickerPackLimits200Response>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getStickerPackLimitsRequestBuilder() throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/stickers/limits";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Both disk budgets against their caps (stickers.moderate)
    * 
    * @return GetStickerUsage200Response
@@ -1167,6 +1246,109 @@ public class StickersApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Rename a sticker in a pack (stickers.packs.manage)
+   * Edits in place, so the id, the hash and messages that used it stay. The name is cleaned as on upload (control characters dropped, trimmed, at most 32 characters); a blank one is refused. Advertised by the &#x60;content.edit&#x60; capability.
+   * @param packId  (required)
+   * @param stickerId  (required)
+   * @param renamePackStickerRequest  (required)
+   * @return Sticker
+   * @throws ApiException if fails to make API call
+   */
+  public Sticker renamePackSticker(String packId, String stickerId, RenamePackStickerRequest renamePackStickerRequest) throws ApiException {
+    ApiResponse<Sticker> localVarResponse = renamePackStickerWithHttpInfo(packId, stickerId, renamePackStickerRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Rename a sticker in a pack (stickers.packs.manage)
+   * Edits in place, so the id, the hash and messages that used it stay. The name is cleaned as on upload (control characters dropped, trimmed, at most 32 characters); a blank one is refused. Advertised by the &#x60;content.edit&#x60; capability.
+   * @param packId  (required)
+   * @param stickerId  (required)
+   * @param renamePackStickerRequest  (required)
+   * @return ApiResponse&lt;Sticker&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Sticker> renamePackStickerWithHttpInfo(String packId, String stickerId, RenamePackStickerRequest renamePackStickerRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = renamePackStickerRequestBuilder(packId, stickerId, renamePackStickerRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("renamePackSticker", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Sticker>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Sticker>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Sticker>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder renamePackStickerRequestBuilder(String packId, String stickerId, RenamePackStickerRequest renamePackStickerRequest) throws ApiException {
+    // verify the required parameter 'packId' is set
+    if (packId == null) {
+      throw new ApiException(400, "Missing the required parameter 'packId' when calling renamePackSticker");
+    }
+    // verify the required parameter 'stickerId' is set
+    if (stickerId == null) {
+      throw new ApiException(400, "Missing the required parameter 'stickerId' when calling renamePackSticker");
+    }
+    // verify the required parameter 'renamePackStickerRequest' is set
+    if (renamePackStickerRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'renamePackStickerRequest' when calling renamePackSticker");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/stickers/packs/{pack_id}/stickers/{sticker_id}"
+        .replace("{pack_id}", ApiClient.urlEncode(packId.toString()))
+        .replace("{sticker_id}", ApiClient.urlEncode(stickerId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(renamePackStickerRequest);
+      localVarRequestBuilder.method("PATCH", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }

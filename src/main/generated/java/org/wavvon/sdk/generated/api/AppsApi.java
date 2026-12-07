@@ -18,6 +18,8 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
+import org.wavvon.sdk.generated.model.AdminApp;
+import org.wavvon.sdk.generated.model.AppNeed;
 import org.wavvon.sdk.generated.model.AppRegistration;
 import org.wavvon.sdk.generated.model.CreateAllianceVoiceGrantRequest;
 import org.wavvon.sdk.generated.model.HubEvent;
@@ -94,7 +96,264 @@ public class AppsApi {
   }
 
   /**
-   * The caller&#39;s own app registration (apps.register)
+   * Grant every declared need the program does not hold (roles.manage)
+   * Same rules as granting one, applied to each missing need; all or nothing.
+   * @param pubkey  (required)
+   * @return AdminApp
+   * @throws ApiException if fails to make API call
+   */
+  public AdminApp adminGrantAllAppNeeds(String pubkey) throws ApiException {
+    ApiResponse<AdminApp> localVarResponse = adminGrantAllAppNeedsWithHttpInfo(pubkey);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Grant every declared need the program does not hold (roles.manage)
+   * Same rules as granting one, applied to each missing need; all or nothing.
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;AdminApp&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<AdminApp> adminGrantAllAppNeedsWithHttpInfo(String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = adminGrantAllAppNeedsRequestBuilder(pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("adminGrantAllAppNeeds", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<AdminApp>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<AdminApp>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<AdminApp>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder adminGrantAllAppNeedsRequestBuilder(String pubkey) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling adminGrantAllAppNeeds");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/apps/{pubkey}/needs/grant-all"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Grant one of a program&#39;s declared needs (roles.manage)
+   * The first grant creates a role named after the program and assigns it; later grants add the permission to that role, as a channel overwrite when the need names a channel. The role is an ordinary role afterwards. Only a declared need can be granted, and only a permission the caller holds themselves (here or in the channel). Granting a need already held changes nothing. 
+   * @param pubkey  (required)
+   * @param appNeed  (required)
+   * @return AdminApp
+   * @throws ApiException if fails to make API call
+   */
+  public AdminApp adminGrantAppNeed(String pubkey, AppNeed appNeed) throws ApiException {
+    ApiResponse<AdminApp> localVarResponse = adminGrantAppNeedWithHttpInfo(pubkey, appNeed);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Grant one of a program&#39;s declared needs (roles.manage)
+   * The first grant creates a role named after the program and assigns it; later grants add the permission to that role, as a channel overwrite when the need names a channel. The role is an ordinary role afterwards. Only a declared need can be granted, and only a permission the caller holds themselves (here or in the channel). Granting a need already held changes nothing. 
+   * @param pubkey  (required)
+   * @param appNeed  (required)
+   * @return ApiResponse&lt;AdminApp&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<AdminApp> adminGrantAppNeedWithHttpInfo(String pubkey, AppNeed appNeed) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = adminGrantAppNeedRequestBuilder(pubkey, appNeed);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("adminGrantAppNeed", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<AdminApp>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<AdminApp>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<AdminApp>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder adminGrantAppNeedRequestBuilder(String pubkey, AppNeed appNeed) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling adminGrantAppNeed");
+    }
+    // verify the required parameter 'appNeed' is set
+    if (appNeed == null) {
+      throw new ApiException(400, "Missing the required parameter 'appNeed' when calling adminGrantAppNeed");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/apps/{pubkey}/needs/grant"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(appNeed);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Every program with what it needs (roles.manage)
+   * Each program&#39;s profile, commands, own role, the roles it holds, who added it, and its declared needs with whether it already holds each. See apps.md, \&quot;Needs\&quot;. 
+   * @return List&lt;AdminApp&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<AdminApp> adminListApps() throws ApiException {
+    ApiResponse<List<AdminApp>> localVarResponse = adminListAppsWithHttpInfo();
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Every program with what it needs (roles.manage)
+   * Each program&#39;s profile, commands, own role, the roles it holds, who added it, and its declared needs with whether it already holds each. See apps.md, \&quot;Needs\&quot;. 
+   * @return ApiResponse&lt;List&lt;AdminApp&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<AdminApp>> adminListAppsWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = adminListAppsRequestBuilder();
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("adminListApps", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<AdminApp>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<AdminApp>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<AdminApp>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder adminListAppsRequestBuilder() throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/apps";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * The caller&#39;s own app registration (apps.register, or seated through a bound invite)
    * 
    * @return AppRegistration
    * @throws ApiException if fails to make API call
@@ -105,7 +364,7 @@ public class AppsApi {
   }
 
   /**
-   * The caller&#39;s own app registration (apps.register)
+   * The caller&#39;s own app registration (apps.register, or seated through a bound invite)
    * 
    * @return ApiResponse&lt;AppRegistration&gt;
    * @throws ApiException if fails to make API call
@@ -508,8 +767,8 @@ public class AppsApi {
   }
 
   /**
-   * Register or replace the caller&#39;s app profile (apps.register)
-   * 
+   * Register or replace the caller&#39;s app profile (apps.register, or seated through a bound invite)
+   * Open to a holder of &#x60;apps.register&#x60; and to a member seated through an invite bound to its key (capability &#x60;apps.boundinvite&#x60;): declaring a profile and its needs grants nothing. Commands, subscriptions, embeds and launch cards still need &#x60;apps.register&#x60;, which a program declares as a need like any other.
    * @param setMeAppProfileRequest  (required)
    * @return AppRegistration
    * @throws ApiException if fails to make API call
@@ -520,8 +779,8 @@ public class AppsApi {
   }
 
   /**
-   * Register or replace the caller&#39;s app profile (apps.register)
-   * 
+   * Register or replace the caller&#39;s app profile (apps.register, or seated through a bound invite)
+   * Open to a holder of &#x60;apps.register&#x60; and to a member seated through an invite bound to its key (capability &#x60;apps.boundinvite&#x60;): declaring a profile and its needs grants nothing. Commands, subscriptions, embeds and launch cards still need &#x60;apps.register&#x60;, which a program declares as a need like any other.
    * @param setMeAppProfileRequest  (required)
    * @return ApiResponse&lt;AppRegistration&gt;
    * @throws ApiException if fails to make API call

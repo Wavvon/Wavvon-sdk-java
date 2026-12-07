@@ -37,6 +37,7 @@ import org.wavvon.sdk.generated.ApiClient;
   ListBadges200ResponseInner.JSON_PROPERTY_ID,
   ListBadges200ResponseInner.JSON_PROPERTY_ISSUER_PUBKEY,
   ListBadges200ResponseInner.JSON_PROPERTY_ISSUER_URL,
+  ListBadges200ResponseInner.JSON_PROPERTY_ISSUER_NAME,
   ListBadges200ResponseInner.JSON_PROPERTY_LABEL,
   ListBadges200ResponseInner.JSON_PROPERTY_PAYLOAD,
   ListBadges200ResponseInner.JSON_PROPERTY_ACCEPTED_AT
@@ -55,6 +56,10 @@ public class ListBadges200ResponseInner {
   @jakarta.annotation.Nullable
   private String issuerUrl;
 
+  public static final String JSON_PROPERTY_ISSUER_NAME = "issuer_name";
+  @jakarta.annotation.Nullable
+  private String issuerName;
+
   public static final String JSON_PROPERTY_LABEL = "label";
   @jakarta.annotation.Nullable
   private String label;
@@ -65,7 +70,7 @@ public class ListBadges200ResponseInner {
 
   public static final String JSON_PROPERTY_ACCEPTED_AT = "accepted_at";
   @jakarta.annotation.Nullable
-  private String acceptedAt;
+  private Long acceptedAt;
 
   public ListBadges200ResponseInner() { 
   }
@@ -142,6 +147,30 @@ public class ListBadges200ResponseInner {
   }
 
 
+  public ListBadges200ResponseInner issuerName(@jakarta.annotation.Nullable String issuerName) {
+    this.issuerName = issuerName;
+    return this;
+  }
+
+  /**
+   * The issuing hub&#39;s name as it sent it with the offer; null when it did not. Capability &#x60;links.names&#x60;.
+   * @return issuerName
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ISSUER_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getIssuerName() {
+    return issuerName;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ISSUER_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setIssuerName(@jakarta.annotation.Nullable String issuerName) {
+    this.issuerName = issuerName;
+  }
+
+
   public ListBadges200ResponseInner label(@jakarta.annotation.Nullable String label) {
     this.label = label;
     return this;
@@ -190,7 +219,7 @@ public class ListBadges200ResponseInner {
   }
 
 
-  public ListBadges200ResponseInner acceptedAt(@jakarta.annotation.Nullable String acceptedAt) {
+  public ListBadges200ResponseInner acceptedAt(@jakarta.annotation.Nullable Long acceptedAt) {
     this.acceptedAt = acceptedAt;
     return this;
   }
@@ -202,14 +231,14 @@ public class ListBadges200ResponseInner {
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_ACCEPTED_AT)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getAcceptedAt() {
+  public Long getAcceptedAt() {
     return acceptedAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ACCEPTED_AT)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setAcceptedAt(@jakarta.annotation.Nullable String acceptedAt) {
+  public void setAcceptedAt(@jakarta.annotation.Nullable Long acceptedAt) {
     this.acceptedAt = acceptedAt;
   }
 
@@ -229,6 +258,7 @@ public class ListBadges200ResponseInner {
     return Objects.equals(this.id, listBadges200ResponseInner.id) &&
         Objects.equals(this.issuerPubkey, listBadges200ResponseInner.issuerPubkey) &&
         Objects.equals(this.issuerUrl, listBadges200ResponseInner.issuerUrl) &&
+        Objects.equals(this.issuerName, listBadges200ResponseInner.issuerName) &&
         Objects.equals(this.label, listBadges200ResponseInner.label) &&
         Objects.equals(this.payload, listBadges200ResponseInner.payload) &&
         Objects.equals(this.acceptedAt, listBadges200ResponseInner.acceptedAt);
@@ -236,7 +266,7 @@ public class ListBadges200ResponseInner {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, issuerPubkey, issuerUrl, label, payload, acceptedAt);
+    return Objects.hash(id, issuerPubkey, issuerUrl, issuerName, label, payload, acceptedAt);
   }
 
   @Override
@@ -246,6 +276,7 @@ public class ListBadges200ResponseInner {
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    issuerPubkey: ").append(toIndentedString(issuerPubkey)).append("\n");
     sb.append("    issuerUrl: ").append(toIndentedString(issuerUrl)).append("\n");
+    sb.append("    issuerName: ").append(toIndentedString(issuerName)).append("\n");
     sb.append("    label: ").append(toIndentedString(label)).append("\n");
     sb.append("    payload: ").append(toIndentedString(payload)).append("\n");
     sb.append("    acceptedAt: ").append(toIndentedString(acceptedAt)).append("\n");
@@ -309,6 +340,11 @@ public class ListBadges200ResponseInner {
     // add `issuer_url` to the URL query string
     if (getIssuerUrl() != null) {
       joiner.add(String.format("%sissuer_url%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIssuerUrl()))));
+    }
+
+    // add `issuer_name` to the URL query string
+    if (getIssuerName() != null) {
+      joiner.add(String.format("%sissuer_name%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIssuerName()))));
     }
 
     // add `label` to the URL query string

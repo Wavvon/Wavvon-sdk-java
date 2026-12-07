@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.wavvon.sdk.generated.model.AppCommandDef;
+import org.wavvon.sdk.generated.model.AppNeed;
 import org.wavvon.sdk.generated.model.GameLaunchCard;
 import org.wavvon.sdk.generated.model.Masquerade;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -48,6 +49,7 @@ import org.wavvon.sdk.generated.ApiClient;
   SetMeAppProfileRequest.JSON_PROPERTY_MINI_APP_URL,
   SetMeAppProfileRequest.JSON_PROPERTY_REQUIRES_CAMERA,
   SetMeAppProfileRequest.JSON_PROPERTY_GAME,
+  SetMeAppProfileRequest.JSON_PROPERTY_NEEDS,
   SetMeAppProfileRequest.JSON_PROPERTY_MASQUERADE
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
@@ -91,6 +93,10 @@ public class SetMeAppProfileRequest {
   public static final String JSON_PROPERTY_GAME = "game";
   @jakarta.annotation.Nullable
   private GameLaunchCard game;
+
+  public static final String JSON_PROPERTY_NEEDS = "needs";
+  @jakarta.annotation.Nullable
+  private List<AppNeed> needs = new ArrayList<>();
 
   public static final String JSON_PROPERTY_MASQUERADE = "masquerade";
   @jakarta.annotation.Nullable
@@ -355,6 +361,38 @@ public class SetMeAppProfileRequest {
   }
 
 
+  public SetMeAppProfileRequest needs(@jakarta.annotation.Nullable List<AppNeed> needs) {
+    this.needs = needs;
+    return this;
+  }
+
+  public SetMeAppProfileRequest addNeedsItem(AppNeed needsItem) {
+    if (this.needs == null) {
+      this.needs = new ArrayList<>();
+    }
+    this.needs.add(needsItem);
+    return this;
+  }
+
+  /**
+   * The permissions the program needs; replaces the stored list. Omitted leaves it as it is, an empty list clears it. At most 64 entries; duplicates collapse. Grants nothing.
+   * @return needs
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_NEEDS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<AppNeed> getNeeds() {
+    return needs;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_NEEDS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setNeeds(@jakarta.annotation.Nullable List<AppNeed> needs) {
+    this.needs = needs;
+  }
+
+
   public SetMeAppProfileRequest masquerade(@jakarta.annotation.Nullable Masquerade masquerade) {
     this.masquerade = masquerade;
     return this;
@@ -401,12 +439,13 @@ public class SetMeAppProfileRequest {
         Objects.equals(this.miniAppUrl, setMeAppProfileRequest.miniAppUrl) &&
         Objects.equals(this.requiresCamera, setMeAppProfileRequest.requiresCamera) &&
         Objects.equals(this.game, setMeAppProfileRequest.game) &&
+        Objects.equals(this.needs, setMeAppProfileRequest.needs) &&
         Objects.equals(this.masquerade, setMeAppProfileRequest.masquerade);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, avatarUrl, webhookUrl, description, homepageUrl, commands, capabilities, miniAppUrl, requiresCamera, game, masquerade);
+    return Objects.hash(name, avatarUrl, webhookUrl, description, homepageUrl, commands, capabilities, miniAppUrl, requiresCamera, game, needs, masquerade);
   }
 
   @Override
@@ -423,6 +462,7 @@ public class SetMeAppProfileRequest {
     sb.append("    miniAppUrl: ").append(toIndentedString(miniAppUrl)).append("\n");
     sb.append("    requiresCamera: ").append(toIndentedString(requiresCamera)).append("\n");
     sb.append("    game: ").append(toIndentedString(game)).append("\n");
+    sb.append("    needs: ").append(toIndentedString(needs)).append("\n");
     sb.append("    masquerade: ").append(toIndentedString(masquerade)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -528,6 +568,16 @@ public class SetMeAppProfileRequest {
     // add `game` to the URL query string
     if (getGame() != null) {
       joiner.add(getGame().toUrlQueryString(prefix + "game" + suffix));
+    }
+
+    // add `needs` to the URL query string
+    if (getNeeds() != null) {
+      for (int i = 0; i < getNeeds().size(); i++) {
+        if (getNeeds().get(i) != null) {
+          joiner.add(getNeeds().get(i).toUrlQueryString(String.format("%sneeds%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
     }
 
     // add `masquerade` to the URL query string

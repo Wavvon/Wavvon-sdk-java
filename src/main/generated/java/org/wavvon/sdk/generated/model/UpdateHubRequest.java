@@ -42,9 +42,8 @@ import org.wavvon.sdk.generated.ApiClient;
   UpdateHubRequest.JSON_PROPERTY_REQUIRE_APPROVAL,
   UpdateHubRequest.JSON_PROPERTY_MIN_SECURITY_LEVEL,
   UpdateHubRequest.JSON_PROPERTY_MAX_CHANNEL_DEPTH,
-  UpdateHubRequest.JSON_PROPERTY_WELCOME_LABEL,
-  UpdateHubRequest.JSON_PROPERTY_WELCOME_INVITE_URL,
   UpdateHubRequest.JSON_PROPERTY_FAREWELL_LABEL,
+  UpdateHubRequest.JSON_PROPERTY_SPOKEN_LANGUAGES,
   UpdateHubRequest.JSON_PROPERTY_DEFAULT_INVITE_ROLE_ID,
   UpdateHubRequest.JSON_PROPERTY_TIMEZONE,
   UpdateHubRequest.JSON_PROPERTY_BIRTHDAYS_ENABLED,
@@ -96,17 +95,13 @@ public class UpdateHubRequest {
   @jakarta.annotation.Nullable
   private Integer maxChannelDepth;
 
-  public static final String JSON_PROPERTY_WELCOME_LABEL = "welcome_label";
-  @jakarta.annotation.Nullable
-  private String welcomeLabel;
-
-  public static final String JSON_PROPERTY_WELCOME_INVITE_URL = "welcome_invite_url";
-  @jakarta.annotation.Nullable
-  private String welcomeInviteUrl;
-
   public static final String JSON_PROPERTY_FAREWELL_LABEL = "farewell_label";
   @jakarta.annotation.Nullable
   private String farewellLabel;
+
+  public static final String JSON_PROPERTY_SPOKEN_LANGUAGES = "spoken_languages";
+  @jakarta.annotation.Nullable
+  private List<String> spokenLanguages = new ArrayList<>();
 
   public static final String JSON_PROPERTY_DEFAULT_INVITE_ROLE_ID = "default_invite_role_id";
   @jakarta.annotation.Nullable
@@ -351,54 +346,6 @@ public class UpdateHubRequest {
   }
 
 
-  public UpdateHubRequest welcomeLabel(@jakarta.annotation.Nullable String welcomeLabel) {
-    this.welcomeLabel = welcomeLabel;
-    return this;
-  }
-
-  /**
-   * Get welcomeLabel
-   * @return welcomeLabel
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_WELCOME_LABEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getWelcomeLabel() {
-    return welcomeLabel;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_WELCOME_LABEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setWelcomeLabel(@jakarta.annotation.Nullable String welcomeLabel) {
-    this.welcomeLabel = welcomeLabel;
-  }
-
-
-  public UpdateHubRequest welcomeInviteUrl(@jakarta.annotation.Nullable String welcomeInviteUrl) {
-    this.welcomeInviteUrl = welcomeInviteUrl;
-    return this;
-  }
-
-  /**
-   * Get welcomeInviteUrl
-   * @return welcomeInviteUrl
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_WELCOME_INVITE_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getWelcomeInviteUrl() {
-    return welcomeInviteUrl;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_WELCOME_INVITE_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setWelcomeInviteUrl(@jakarta.annotation.Nullable String welcomeInviteUrl) {
-    this.welcomeInviteUrl = welcomeInviteUrl;
-  }
-
-
   public UpdateHubRequest farewellLabel(@jakarta.annotation.Nullable String farewellLabel) {
     this.farewellLabel = farewellLabel;
     return this;
@@ -420,6 +367,38 @@ public class UpdateHubRequest {
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public void setFarewellLabel(@jakarta.annotation.Nullable String farewellLabel) {
     this.farewellLabel = farewellLabel;
+  }
+
+
+  public UpdateHubRequest spokenLanguages(@jakarta.annotation.Nullable List<String> spokenLanguages) {
+    this.spokenLanguages = spokenLanguages;
+    return this;
+  }
+
+  public UpdateHubRequest addSpokenLanguagesItem(String spokenLanguagesItem) {
+    if (this.spokenLanguages == null) {
+      this.spokenLanguages = new ArrayList<>();
+    }
+    this.spokenLanguages.add(spokenLanguagesItem);
+    return this;
+  }
+
+  /**
+   * Get spokenLanguages
+   * @return spokenLanguages
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_SPOKEN_LANGUAGES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<String> getSpokenLanguages() {
+    return spokenLanguages;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_SPOKEN_LANGUAGES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setSpokenLanguages(@jakarta.annotation.Nullable List<String> spokenLanguages) {
+    this.spokenLanguages = spokenLanguages;
   }
 
 
@@ -1025,9 +1004,8 @@ public class UpdateHubRequest {
         Objects.equals(this.requireApproval, updateHubRequest.requireApproval) &&
         Objects.equals(this.minSecurityLevel, updateHubRequest.minSecurityLevel) &&
         Objects.equals(this.maxChannelDepth, updateHubRequest.maxChannelDepth) &&
-        Objects.equals(this.welcomeLabel, updateHubRequest.welcomeLabel) &&
-        Objects.equals(this.welcomeInviteUrl, updateHubRequest.welcomeInviteUrl) &&
         Objects.equals(this.farewellLabel, updateHubRequest.farewellLabel) &&
+        Objects.equals(this.spokenLanguages, updateHubRequest.spokenLanguages) &&
         Objects.equals(this.defaultInviteRoleId, updateHubRequest.defaultInviteRoleId) &&
         Objects.equals(this.timezone, updateHubRequest.timezone) &&
         Objects.equals(this.birthdaysEnabled, updateHubRequest.birthdaysEnabled) &&
@@ -1056,7 +1034,7 @@ public class UpdateHubRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, description, icon, requireApproval, minSecurityLevel, maxChannelDepth, welcomeLabel, welcomeInviteUrl, farewellLabel, defaultInviteRoleId, timezone, birthdaysEnabled, afkChannelId, afkTimeoutSecs, maxAttachmentBytes, maxUploadBytes, streamLimits, landingImage, landingColors, maxAttachmentsPerMessage, attachmentsCapBytes, attachmentsWarnPercent, attachmentsRetentionDays, maxPreviewImageBytes, nameColorMode, stickersMaxFileBytes, stickersPacksCapBytes, stickersPacksWarnPercent, stickersCopiesCapBytes, stickersPerPack, stickerPacksPerHub, stickersOrphanGcDays, stickersExport);
+    return Objects.hash(name, description, icon, requireApproval, minSecurityLevel, maxChannelDepth, farewellLabel, spokenLanguages, defaultInviteRoleId, timezone, birthdaysEnabled, afkChannelId, afkTimeoutSecs, maxAttachmentBytes, maxUploadBytes, streamLimits, landingImage, landingColors, maxAttachmentsPerMessage, attachmentsCapBytes, attachmentsWarnPercent, attachmentsRetentionDays, maxPreviewImageBytes, nameColorMode, stickersMaxFileBytes, stickersPacksCapBytes, stickersPacksWarnPercent, stickersCopiesCapBytes, stickersPerPack, stickerPacksPerHub, stickersOrphanGcDays, stickersExport);
   }
 
   @Override
@@ -1069,9 +1047,8 @@ public class UpdateHubRequest {
     sb.append("    requireApproval: ").append(toIndentedString(requireApproval)).append("\n");
     sb.append("    minSecurityLevel: ").append(toIndentedString(minSecurityLevel)).append("\n");
     sb.append("    maxChannelDepth: ").append(toIndentedString(maxChannelDepth)).append("\n");
-    sb.append("    welcomeLabel: ").append(toIndentedString(welcomeLabel)).append("\n");
-    sb.append("    welcomeInviteUrl: ").append(toIndentedString(welcomeInviteUrl)).append("\n");
     sb.append("    farewellLabel: ").append(toIndentedString(farewellLabel)).append("\n");
+    sb.append("    spokenLanguages: ").append(toIndentedString(spokenLanguages)).append("\n");
     sb.append("    defaultInviteRoleId: ").append(toIndentedString(defaultInviteRoleId)).append("\n");
     sb.append("    timezone: ").append(toIndentedString(timezone)).append("\n");
     sb.append("    birthdaysEnabled: ").append(toIndentedString(birthdaysEnabled)).append("\n");
@@ -1173,19 +1150,18 @@ public class UpdateHubRequest {
       joiner.add(String.format("%smax_channel_depth%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMaxChannelDepth()))));
     }
 
-    // add `welcome_label` to the URL query string
-    if (getWelcomeLabel() != null) {
-      joiner.add(String.format("%swelcome_label%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getWelcomeLabel()))));
-    }
-
-    // add `welcome_invite_url` to the URL query string
-    if (getWelcomeInviteUrl() != null) {
-      joiner.add(String.format("%swelcome_invite_url%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getWelcomeInviteUrl()))));
-    }
-
     // add `farewell_label` to the URL query string
     if (getFarewellLabel() != null) {
       joiner.add(String.format("%sfarewell_label%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getFarewellLabel()))));
+    }
+
+    // add `spoken_languages` to the URL query string
+    if (getSpokenLanguages() != null) {
+      for (int i = 0; i < getSpokenLanguages().size(); i++) {
+        joiner.add(String.format("%sspoken_languages%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
+            ApiClient.urlEncode(ApiClient.valueToString(getSpokenLanguages().get(i)))));
+      }
     }
 
     // add `default_invite_role_id` to the URL query string

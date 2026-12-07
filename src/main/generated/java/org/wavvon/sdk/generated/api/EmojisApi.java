@@ -20,6 +20,7 @@ import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.CreateAdminEmojiRequest;
 import org.wavvon.sdk.generated.model.ListEmojis200ResponseInner;
+import org.wavvon.sdk.generated.model.RenameAdminEmojiRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -84,7 +85,7 @@ public class EmojisApi {
   }
 
   /**
-   * Upload a custom emoji (admin)
+   * Upload a custom emoji (requires emojis.manage)
    * 
    * @param createAdminEmojiRequest  (required)
    * @throws ApiException if fails to make API call
@@ -94,7 +95,7 @@ public class EmojisApi {
   }
 
   /**
-   * Upload a custom emoji (admin)
+   * Upload a custom emoji (requires emojis.manage)
    * 
    * @param createAdminEmojiRequest  (required)
    * @return ApiResponse&lt;Void&gt;
@@ -165,7 +166,7 @@ public class EmojisApi {
   }
 
   /**
-   * Delete a custom emoji (admin)
+   * Delete a custom emoji (requires emojis.manage)
    * 
    * @param id  (required)
    * @throws ApiException if fails to make API call
@@ -175,7 +176,7 @@ public class EmojisApi {
   }
 
   /**
-   * Delete a custom emoji (admin)
+   * Delete a custom emoji (requires emojis.manage)
    * 
    * @param id  (required)
    * @return ApiResponse&lt;Void&gt;
@@ -384,6 +385,94 @@ public class EmojisApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Rename a custom emoji (requires emojis.manage)
+   * Edits in place, so the id and image URL stay. The name is held to what an upload is (non-empty) and stays unique on the hub. Advertised by the &#x60;content.edit&#x60; capability.
+   * @param id  (required)
+   * @param renameAdminEmojiRequest  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void renameAdminEmoji(String id, RenameAdminEmojiRequest renameAdminEmojiRequest) throws ApiException {
+    renameAdminEmojiWithHttpInfo(id, renameAdminEmojiRequest);
+  }
+
+  /**
+   * Rename a custom emoji (requires emojis.manage)
+   * Edits in place, so the id and image URL stay. The name is held to what an upload is (non-empty) and stays unique on the hub. Advertised by the &#x60;content.edit&#x60; capability.
+   * @param id  (required)
+   * @param renameAdminEmojiRequest  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> renameAdminEmojiWithHttpInfo(String id, RenameAdminEmojiRequest renameAdminEmojiRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = renameAdminEmojiRequestBuilder(id, renameAdminEmojiRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("renameAdminEmoji", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder renameAdminEmojiRequestBuilder(String id, RenameAdminEmojiRequest renameAdminEmojiRequest) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling renameAdminEmoji");
+    }
+    // verify the required parameter 'renameAdminEmojiRequest' is set
+    if (renameAdminEmojiRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'renameAdminEmojiRequest' when calling renameAdminEmoji");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/emojis/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(renameAdminEmojiRequest);
+      localVarRequestBuilder.method("PATCH", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }

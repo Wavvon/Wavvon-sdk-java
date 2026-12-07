@@ -30,6 +30,7 @@ import java.util.List;
 import org.wavvon.sdk.generated.model.GetUserProfile200ResponseBadgesInner;
 import org.wavvon.sdk.generated.model.GetUserProfile200ResponseExit;
 import org.wavvon.sdk.generated.model.GetUserProfile200ResponseRolesInner;
+import org.wavvon.sdk.generated.model.WornCrest;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -45,7 +46,8 @@ import org.wavvon.sdk.generated.ApiClient;
   GetUserProfile200Response.JSON_PROPERTY_ROLES,
   GetUserProfile200Response.JSON_PROPERTY_BADGES,
   GetUserProfile200Response.JSON_PROPERTY_FORMER_MEMBER,
-  GetUserProfile200Response.JSON_PROPERTY_EXIT
+  GetUserProfile200Response.JSON_PROPERTY_EXIT,
+  GetUserProfile200Response.JSON_PROPERTY_CREST
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class GetUserProfile200Response {
@@ -80,6 +82,10 @@ public class GetUserProfile200Response {
   public static final String JSON_PROPERTY_EXIT = "exit";
   @jakarta.annotation.Nullable
   private GetUserProfile200ResponseExit exit;
+
+  public static final String JSON_PROPERTY_CREST = "crest";
+  @jakarta.annotation.Nullable
+  private WornCrest crest;
 
   public GetUserProfile200Response() { 
   }
@@ -226,7 +232,7 @@ public class GetUserProfile200Response {
   }
 
   /**
-   * Get badges
+   * The member&#39;s active catalogue badges on this hub (an award whose certificate is neither revoked nor expired, of a badge an admin has not hidden), oldest award first. Behind the &#x60;badges.earned&#x60; capability; an older hub listed hub-to-hub badges here, which never matched a member.
    * @return badges
    */
   @jakarta.annotation.Nullable
@@ -292,6 +298,30 @@ public class GetUserProfile200Response {
   }
 
 
+  public GetUserProfile200Response crest(@jakarta.annotation.Nullable WornCrest crest) {
+    this.crest = crest;
+    return this;
+  }
+
+  /**
+   * Get crest
+   * @return crest
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_CREST)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public WornCrest getCrest() {
+    return crest;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_CREST)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setCrest(@jakarta.annotation.Nullable WornCrest crest) {
+    this.crest = crest;
+  }
+
+
   /**
    * Return true if this getUserProfile_200_response object is equal to o.
    */
@@ -311,12 +341,13 @@ public class GetUserProfile200Response {
         Objects.equals(this.roles, getUserProfile200Response.roles) &&
         Objects.equals(this.badges, getUserProfile200Response.badges) &&
         Objects.equals(this.formerMember, getUserProfile200Response.formerMember) &&
-        Objects.equals(this.exit, getUserProfile200Response.exit);
+        Objects.equals(this.exit, getUserProfile200Response.exit) &&
+        Objects.equals(this.crest, getUserProfile200Response.crest);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(publicKey, displayName, avatar, joinedAt, roles, badges, formerMember, exit);
+    return Objects.hash(publicKey, displayName, avatar, joinedAt, roles, badges, formerMember, exit, crest);
   }
 
   @Override
@@ -331,6 +362,7 @@ public class GetUserProfile200Response {
     sb.append("    badges: ").append(toIndentedString(badges)).append("\n");
     sb.append("    formerMember: ").append(toIndentedString(formerMember)).append("\n");
     sb.append("    exit: ").append(toIndentedString(exit)).append("\n");
+    sb.append("    crest: ").append(toIndentedString(crest)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -426,6 +458,11 @@ public class GetUserProfile200Response {
     // add `exit` to the URL query string
     if (getExit() != null) {
       joiner.add(getExit().toUrlQueryString(prefix + "exit" + suffix));
+    }
+
+    // add `crest` to the URL query string
+    if (getCrest() != null) {
+      joiner.add(getCrest().toUrlQueryString(prefix + "crest" + suffix));
     }
 
     return joiner.toString();

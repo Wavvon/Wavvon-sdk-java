@@ -20,7 +20,6 @@ import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.CreateHubIconRequest;
 import java.io.File;
-import org.wavvon.sdk.generated.model.GetAdminSettingsModeration200Response;
 import org.wavvon.sdk.generated.model.GetAdminSettingsTags200Response;
 import org.wavvon.sdk.generated.model.HubLanguagePack;
 import org.wavvon.sdk.generated.model.HubLanguages;
@@ -32,7 +31,6 @@ import org.wavvon.sdk.generated.model.PutHubDefaultLanguageRequest;
 import org.wavvon.sdk.generated.model.PutHubTheme200Response;
 import org.wavvon.sdk.generated.model.RejectHubPendingRequest;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsListingRequest;
-import org.wavvon.sdk.generated.model.UpdateAdminSettingsModerationRequest;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsTagsRequest;
 import org.wavvon.sdk.generated.model.UpdateHubIconRequest;
 import org.wavvon.sdk.generated.model.UpdateHubRequest;
@@ -479,83 +477,6 @@ public class HubApi {
   }
 
   /**
-   * Read the auto-moderation webhook settings (moderation.settings)
-   * 
-   * @return GetAdminSettingsModeration200Response
-   * @throws ApiException if fails to make API call
-   */
-  public GetAdminSettingsModeration200Response getAdminSettingsModeration() throws ApiException {
-    ApiResponse<GetAdminSettingsModeration200Response> localVarResponse = getAdminSettingsModerationWithHttpInfo();
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Read the auto-moderation webhook settings (moderation.settings)
-   * 
-   * @return ApiResponse&lt;GetAdminSettingsModeration200Response&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<GetAdminSettingsModeration200Response> getAdminSettingsModerationWithHttpInfo() throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getAdminSettingsModerationRequestBuilder();
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("getAdminSettingsModeration", localVarResponse);
-        }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<GetAdminSettingsModeration200Response>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        localVarResponse.body().close();
-
-        return new ApiResponse<GetAdminSettingsModeration200Response>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetAdminSettingsModeration200Response>() {})
-        );
-      } finally {
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder getAdminSettingsModerationRequestBuilder() throws ApiException {
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/admin/settings/moderation";
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
    * Get hub self-tags and NSFW flag (admin)
    * 
    * @return GetAdminSettingsTags200Response
@@ -795,7 +716,7 @@ public class HubApi {
 
   /**
    * Get hub settings (admin)
-   * Besides the settings, &#x60;attachments_usage&#x60; is &#x60;{used_bytes, cap_bytes, warning, evictions}&#x60;: disk used by attachment blobs against &#x60;attachments_cap_bytes&#x60;, whether it is at &#x60;attachments_warn_percent&#x60;, and the blobs evicted for space since the hub started. &#x60;stream_limits&#x60; is the same object as on &#x60;/info&#x60;, and &#x60;landing&#x60; the one on the invite preview.
+   * Besides the settings, &#x60;attachments_usage&#x60; is &#x60;{used_bytes, cap_bytes, warning, evictions}&#x60;: disk used by attachment blobs against &#x60;attachments_cap_bytes&#x60;, whether it is at &#x60;attachments_warn_percent&#x60;, and the blobs evicted for space since the hub started. &#x60;stream_limits&#x60; is the same object as on &#x60;/info&#x60;, and &#x60;landing&#x60; the one on the invite preview. &#x60;lobby_enabled&#x60; (boolean, default true) is the waiting-room switch set by &#x60;PATCH /admin/settings/lobby&#x60;, and &#x60;challenge_difficulty&#x60; (&#x60;easy&#x60; or &#x60;medium&#x60;, default &#x60;easy&#x60;) the anti-spam difficulty set by &#x60;PATCH /admin/settings/challenge&#x60;; both are advertised as the &#x60;settings.readback&#x60; capability. Requires &#x60;hub.settings&#x60;.
    * @throws ApiException if fails to make API call
    */
   public void getHubSettings() throws ApiException {
@@ -804,7 +725,7 @@ public class HubApi {
 
   /**
    * Get hub settings (admin)
-   * Besides the settings, &#x60;attachments_usage&#x60; is &#x60;{used_bytes, cap_bytes, warning, evictions}&#x60;: disk used by attachment blobs against &#x60;attachments_cap_bytes&#x60;, whether it is at &#x60;attachments_warn_percent&#x60;, and the blobs evicted for space since the hub started. &#x60;stream_limits&#x60; is the same object as on &#x60;/info&#x60;, and &#x60;landing&#x60; the one on the invite preview.
+   * Besides the settings, &#x60;attachments_usage&#x60; is &#x60;{used_bytes, cap_bytes, warning, evictions}&#x60;: disk used by attachment blobs against &#x60;attachments_cap_bytes&#x60;, whether it is at &#x60;attachments_warn_percent&#x60;, and the blobs evicted for space since the hub started. &#x60;stream_limits&#x60; is the same object as on &#x60;/info&#x60;, and &#x60;landing&#x60; the one on the invite preview. &#x60;lobby_enabled&#x60; (boolean, default true) is the waiting-room switch set by &#x60;PATCH /admin/settings/lobby&#x60;, and &#x60;challenge_difficulty&#x60; (&#x60;easy&#x60; or &#x60;medium&#x60;, default &#x60;easy&#x60;) the anti-spam difficulty set by &#x60;PATCH /admin/settings/challenge&#x60;; both are advertised as the &#x60;settings.readback&#x60; capability. Requires &#x60;hub.settings&#x60;.
    * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call
    */
@@ -1973,8 +1894,8 @@ public class HubApi {
   }
 
   /**
-   * Reject a pending joiner&#39;s application (hub.admission)
-   * The joiner stays pending, reads the reason at &#x60;GET /application/status&#x60;, and may apply again after a cooldown. They leave the approval queue until they do.
+   * Reject a pending joiner (hub.admission)
+   * Works for any pending joiner, with or without an application (hubs advertising &#x60;admission.rejectany&#x60;; older hubs answer 404 without one). The joiner stays pending, reads the optional reason at &#x60;GET /application/status&#x60;, and may apply again after a cooldown (seven days). They leave the approval queue until then; a joiner refused without an application re-enters the queue when the cooldown ends.
    * @param pubkey  (required)
    * @param rejectHubPendingRequest  (optional)
    * @throws ApiException if fails to make API call
@@ -1984,8 +1905,8 @@ public class HubApi {
   }
 
   /**
-   * Reject a pending joiner&#39;s application (hub.admission)
-   * The joiner stays pending, reads the reason at &#x60;GET /application/status&#x60;, and may apply again after a cooldown. They leave the approval queue until they do.
+   * Reject a pending joiner (hub.admission)
+   * Works for any pending joiner, with or without an application (hubs advertising &#x60;admission.rejectany&#x60;; older hubs answer 404 without one). The joiner stays pending, reads the optional reason at &#x60;GET /application/status&#x60;, and may apply again after a cooldown (seven days). They leave the approval queue until then; a joiner refused without an application re-enters the queue when the cooldown ends.
    * @param pubkey  (required)
    * @param rejectHubPendingRequest  (optional)
    * @return ApiResponse&lt;Void&gt;
@@ -2124,87 +2045,6 @@ public class HubApi {
 
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(updateAdminSettingsListingRequest);
-      localVarRequestBuilder.method("PATCH", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Set the auto-moderation webhook URL and HMAC secret (admin)
-   * 
-   * @param updateAdminSettingsModerationRequest  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void updateAdminSettingsModeration(UpdateAdminSettingsModerationRequest updateAdminSettingsModerationRequest) throws ApiException {
-    updateAdminSettingsModerationWithHttpInfo(updateAdminSettingsModerationRequest);
-  }
-
-  /**
-   * Set the auto-moderation webhook URL and HMAC secret (admin)
-   * 
-   * @param updateAdminSettingsModerationRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> updateAdminSettingsModerationWithHttpInfo(UpdateAdminSettingsModerationRequest updateAdminSettingsModerationRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = updateAdminSettingsModerationRequestBuilder(updateAdminSettingsModerationRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("updateAdminSettingsModeration", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder updateAdminSettingsModerationRequestBuilder(UpdateAdminSettingsModerationRequest updateAdminSettingsModerationRequest) throws ApiException {
-    // verify the required parameter 'updateAdminSettingsModerationRequest' is set
-    if (updateAdminSettingsModerationRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'updateAdminSettingsModerationRequest' when calling updateAdminSettingsModeration");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/admin/settings/moderation";
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(updateAdminSettingsModerationRequest);
       localVarRequestBuilder.method("PATCH", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);

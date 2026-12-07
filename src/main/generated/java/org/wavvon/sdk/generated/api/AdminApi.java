@@ -19,6 +19,7 @@ import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.LockdownSettings;
+import org.wavvon.sdk.generated.model.LockdownView;
 import org.wavvon.sdk.generated.model.WidgetSettings;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -86,21 +87,21 @@ public class AdminApi {
   /**
    * Raid lockdown settings (moderation.settings)
    * 
-   * @return LockdownSettings
+   * @return LockdownView
    * @throws ApiException if fails to make API call
    */
-  public LockdownSettings getLockdownSettings() throws ApiException {
-    ApiResponse<LockdownSettings> localVarResponse = getLockdownSettingsWithHttpInfo();
+  public LockdownView getLockdownSettings() throws ApiException {
+    ApiResponse<LockdownView> localVarResponse = getLockdownSettingsWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * Raid lockdown settings (moderation.settings)
    * 
-   * @return ApiResponse&lt;LockdownSettings&gt;
+   * @return ApiResponse&lt;LockdownView&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<LockdownSettings> getLockdownSettingsWithHttpInfo() throws ApiException {
+  public ApiResponse<LockdownView> getLockdownSettingsWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getLockdownSettingsRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -114,7 +115,7 @@ public class AdminApi {
           throw getApiException("getLockdownSettings", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<LockdownSettings>(
+          return new ApiResponse<LockdownView>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -124,10 +125,10 @@ public class AdminApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<LockdownSettings>(
+        return new ApiResponse<LockdownView>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<LockdownSettings>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<LockdownView>() {})
         );
       } finally {
       }

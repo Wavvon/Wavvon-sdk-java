@@ -36,7 +36,9 @@ import org.wavvon.sdk.generated.ApiClient;
   ListAdminBanlistSources200ResponseInner.JSON_PROPERTY_URL,
   ListAdminBanlistSources200ResponseInner.JSON_PROPERTY_POLICY,
   ListAdminBanlistSources200ResponseInner.JSON_PROPERTY_ADDED_AT,
-  ListAdminBanlistSources200ResponseInner.JSON_PROPERTY_ISSUER_PUBKEY
+  ListAdminBanlistSources200ResponseInner.JSON_PROPERTY_ISSUER_PUBKEY,
+  ListAdminBanlistSources200ResponseInner.JSON_PROPERTY_NAME,
+  ListAdminBanlistSources200ResponseInner.JSON_PROPERTY_ENTRY_COUNT
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class ListAdminBanlistSources200ResponseInner {
@@ -90,6 +92,14 @@ public class ListAdminBanlistSources200ResponseInner {
   public static final String JSON_PROPERTY_ISSUER_PUBKEY = "issuer_pubkey";
   @jakarta.annotation.Nullable
   private String issuerPubkey;
+
+  public static final String JSON_PROPERTY_NAME = "name";
+  @jakarta.annotation.Nullable
+  private String name;
+
+  public static final String JSON_PROPERTY_ENTRY_COUNT = "entry_count";
+  @jakarta.annotation.Nullable
+  private Long entryCount;
 
   public ListAdminBanlistSources200ResponseInner() { 
   }
@@ -190,6 +200,54 @@ public class ListAdminBanlistSources200ResponseInner {
   }
 
 
+  public ListAdminBanlistSources200ResponseInner name(@jakarta.annotation.Nullable String name) {
+    this.name = name;
+    return this;
+  }
+
+  /**
+   * The source hub&#39;s name from its &#x60;/info&#x60;, refreshed on each sync; null until a sync has reached it. Capability &#x60;moderation.pages&#x60;.
+   * @return name
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getName() {
+    return name;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setName(@jakarta.annotation.Nullable String name) {
+    this.name = name;
+  }
+
+
+  public ListAdminBanlistSources200ResponseInner entryCount(@jakarta.annotation.Nullable Long entryCount) {
+    this.entryCount = entryCount;
+    return this;
+  }
+
+  /**
+   * Entries this source&#39;s last sync left. Capability &#x60;moderation.pages&#x60;.
+   * @return entryCount
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ENTRY_COUNT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Long getEntryCount() {
+    return entryCount;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ENTRY_COUNT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setEntryCount(@jakarta.annotation.Nullable Long entryCount) {
+    this.entryCount = entryCount;
+  }
+
+
   /**
    * Return true if this listAdminBanlistSources_200_response_inner object is equal to o.
    */
@@ -205,12 +263,14 @@ public class ListAdminBanlistSources200ResponseInner {
     return Objects.equals(this.url, listAdminBanlistSources200ResponseInner.url) &&
         Objects.equals(this.policy, listAdminBanlistSources200ResponseInner.policy) &&
         Objects.equals(this.addedAt, listAdminBanlistSources200ResponseInner.addedAt) &&
-        Objects.equals(this.issuerPubkey, listAdminBanlistSources200ResponseInner.issuerPubkey);
+        Objects.equals(this.issuerPubkey, listAdminBanlistSources200ResponseInner.issuerPubkey) &&
+        Objects.equals(this.name, listAdminBanlistSources200ResponseInner.name) &&
+        Objects.equals(this.entryCount, listAdminBanlistSources200ResponseInner.entryCount);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(url, policy, addedAt, issuerPubkey);
+    return Objects.hash(url, policy, addedAt, issuerPubkey, name, entryCount);
   }
 
   @Override
@@ -221,6 +281,8 @@ public class ListAdminBanlistSources200ResponseInner {
     sb.append("    policy: ").append(toIndentedString(policy)).append("\n");
     sb.append("    addedAt: ").append(toIndentedString(addedAt)).append("\n");
     sb.append("    issuerPubkey: ").append(toIndentedString(issuerPubkey)).append("\n");
+    sb.append("    name: ").append(toIndentedString(name)).append("\n");
+    sb.append("    entryCount: ").append(toIndentedString(entryCount)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -286,6 +348,16 @@ public class ListAdminBanlistSources200ResponseInner {
     // add `issuer_pubkey` to the URL query string
     if (getIssuerPubkey() != null) {
       joiner.add(String.format("%sissuer_pubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIssuerPubkey()))));
+    }
+
+    // add `name` to the URL query string
+    if (getName() != null) {
+      joiner.add(String.format("%sname%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getName()))));
+    }
+
+    // add `entry_count` to the URL query string
+    if (getEntryCount() != null) {
+      joiner.add(String.format("%sentry_count%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getEntryCount()))));
     }
 
     return joiner.toString();

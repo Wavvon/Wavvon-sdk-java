@@ -30,75 +30,191 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * UpdateAdminSettingsModerationRequest
+ * AllianceRole
  */
 @JsonPropertyOrder({
-  UpdateAdminSettingsModerationRequest.JSON_PROPERTY_WEBHOOK_URL,
-  UpdateAdminSettingsModerationRequest.JSON_PROPERTY_WEBHOOK_SECRET
+  AllianceRole.JSON_PROPERTY_ID,
+  AllianceRole.JSON_PROPERTY_NAME,
+  AllianceRole.JSON_PROPERTY_COLOUR,
+  AllianceRole.JSON_PROPERTY_BUILTIN,
+  AllianceRole.JSON_PROPERTY_HOLDERS_HERE,
+  AllianceRole.JSON_PROPERTY_HOLDERS_TOTAL
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
-public class UpdateAdminSettingsModerationRequest {
-  public static final String JSON_PROPERTY_WEBHOOK_URL = "webhook_url";
-  @jakarta.annotation.Nullable
-  private String webhookUrl;
+public class AllianceRole {
+  public static final String JSON_PROPERTY_ID = "id";
+  @jakarta.annotation.Nonnull
+  private String id;
 
-  public static final String JSON_PROPERTY_WEBHOOK_SECRET = "webhook_secret";
-  @jakarta.annotation.Nullable
-  private String webhookSecret;
+  public static final String JSON_PROPERTY_NAME = "name";
+  @jakarta.annotation.Nonnull
+  private String name;
 
-  public UpdateAdminSettingsModerationRequest() { 
+  public static final String JSON_PROPERTY_COLOUR = "colour";
+  @jakarta.annotation.Nullable
+  private String colour;
+
+  public static final String JSON_PROPERTY_BUILTIN = "builtin";
+  @jakarta.annotation.Nonnull
+  private Boolean builtin;
+
+  public static final String JSON_PROPERTY_HOLDERS_HERE = "holders_here";
+  @jakarta.annotation.Nonnull
+  private Long holdersHere;
+
+  public static final String JSON_PROPERTY_HOLDERS_TOTAL = "holders_total";
+  @jakarta.annotation.Nonnull
+  private Long holdersTotal;
+
+  public AllianceRole() { 
   }
 
-  public UpdateAdminSettingsModerationRequest webhookUrl(@jakarta.annotation.Nullable String webhookUrl) {
-    this.webhookUrl = webhookUrl;
+  public AllianceRole id(@jakarta.annotation.Nonnull String id) {
+    this.id = id;
     return this;
   }
 
   /**
-   * Get webhookUrl
-   * @return webhookUrl
+   * Get id
+   * @return id
    */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_WEBHOOK_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getWebhookUrl() {
-    return webhookUrl;
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_ID)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public String getId() {
+    return id;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_WEBHOOK_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setWebhookUrl(@jakarta.annotation.Nullable String webhookUrl) {
-    this.webhookUrl = webhookUrl;
+  @JsonProperty(JSON_PROPERTY_ID)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(@jakarta.annotation.Nonnull String id) {
+    this.id = id;
   }
 
 
-  public UpdateAdminSettingsModerationRequest webhookSecret(@jakarta.annotation.Nullable String webhookSecret) {
-    this.webhookSecret = webhookSecret;
+  public AllianceRole name(@jakarta.annotation.Nonnull String name) {
+    this.name = name;
     return this;
   }
 
   /**
-   * Get webhookSecret
-   * @return webhookSecret
+   * Get name
+   * @return name
    */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_WEBHOOK_SECRET)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getWebhookSecret() {
-    return webhookSecret;
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_NAME)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public String getName() {
+    return name;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_WEBHOOK_SECRET)
+  @JsonProperty(JSON_PROPERTY_NAME)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setName(@jakarta.annotation.Nonnull String name) {
+    this.name = name;
+  }
+
+
+  public AllianceRole colour(@jakarta.annotation.Nullable String colour) {
+    this.colour = colour;
+    return this;
+  }
+
+  /**
+   * Get colour
+   * @return colour
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_COLOUR)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setWebhookSecret(@jakarta.annotation.Nullable String webhookSecret) {
-    this.webhookSecret = webhookSecret;
+  public String getColour() {
+    return colour;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_COLOUR)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setColour(@jakarta.annotation.Nullable String colour) {
+    this.colour = colour;
+  }
+
+
+  public AllianceRole builtin(@jakarta.annotation.Nonnull Boolean builtin) {
+    this.builtin = builtin;
+    return this;
+  }
+
+  /**
+   * True for \&quot;Alleati\&quot; only
+   * @return builtin
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_BUILTIN)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public Boolean getBuiltin() {
+    return builtin;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_BUILTIN)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setBuiltin(@jakarta.annotation.Nonnull Boolean builtin) {
+    this.builtin = builtin;
+  }
+
+
+  public AllianceRole holdersHere(@jakarta.annotation.Nonnull Long holdersHere) {
+    this.holdersHere = holdersHere;
+    return this;
+  }
+
+  /**
+   * Get holdersHere
+   * @return holdersHere
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_HOLDERS_HERE)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public Long getHoldersHere() {
+    return holdersHere;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_HOLDERS_HERE)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setHoldersHere(@jakarta.annotation.Nonnull Long holdersHere) {
+    this.holdersHere = holdersHere;
+  }
+
+
+  public AllianceRole holdersTotal(@jakarta.annotation.Nonnull Long holdersTotal) {
+    this.holdersTotal = holdersTotal;
+    return this;
+  }
+
+  /**
+   * Get holdersTotal
+   * @return holdersTotal
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_HOLDERS_TOTAL)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public Long getHoldersTotal() {
+    return holdersTotal;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_HOLDERS_TOTAL)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setHoldersTotal(@jakarta.annotation.Nonnull Long holdersTotal) {
+    this.holdersTotal = holdersTotal;
   }
 
 
   /**
-   * Return true if this updateAdminSettingsModeration_request object is equal to o.
+   * Return true if this AllianceRole object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -108,22 +224,30 @@ public class UpdateAdminSettingsModerationRequest {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    UpdateAdminSettingsModerationRequest updateAdminSettingsModerationRequest = (UpdateAdminSettingsModerationRequest) o;
-    return Objects.equals(this.webhookUrl, updateAdminSettingsModerationRequest.webhookUrl) &&
-        Objects.equals(this.webhookSecret, updateAdminSettingsModerationRequest.webhookSecret);
+    AllianceRole allianceRole = (AllianceRole) o;
+    return Objects.equals(this.id, allianceRole.id) &&
+        Objects.equals(this.name, allianceRole.name) &&
+        Objects.equals(this.colour, allianceRole.colour) &&
+        Objects.equals(this.builtin, allianceRole.builtin) &&
+        Objects.equals(this.holdersHere, allianceRole.holdersHere) &&
+        Objects.equals(this.holdersTotal, allianceRole.holdersTotal);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(webhookUrl, webhookSecret);
+    return Objects.hash(id, name, colour, builtin, holdersHere, holdersTotal);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class UpdateAdminSettingsModerationRequest {\n");
-    sb.append("    webhookUrl: ").append(toIndentedString(webhookUrl)).append("\n");
-    sb.append("    webhookSecret: ").append(toIndentedString(webhookSecret)).append("\n");
+    sb.append("class AllianceRole {\n");
+    sb.append("    id: ").append(toIndentedString(id)).append("\n");
+    sb.append("    name: ").append(toIndentedString(name)).append("\n");
+    sb.append("    colour: ").append(toIndentedString(colour)).append("\n");
+    sb.append("    builtin: ").append(toIndentedString(builtin)).append("\n");
+    sb.append("    holdersHere: ").append(toIndentedString(holdersHere)).append("\n");
+    sb.append("    holdersTotal: ").append(toIndentedString(holdersTotal)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -171,14 +295,34 @@ public class UpdateAdminSettingsModerationRequest {
 
     StringJoiner joiner = new StringJoiner("&");
 
-    // add `webhook_url` to the URL query string
-    if (getWebhookUrl() != null) {
-      joiner.add(String.format("%swebhook_url%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getWebhookUrl()))));
+    // add `id` to the URL query string
+    if (getId() != null) {
+      joiner.add(String.format("%sid%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getId()))));
     }
 
-    // add `webhook_secret` to the URL query string
-    if (getWebhookSecret() != null) {
-      joiner.add(String.format("%swebhook_secret%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getWebhookSecret()))));
+    // add `name` to the URL query string
+    if (getName() != null) {
+      joiner.add(String.format("%sname%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getName()))));
+    }
+
+    // add `colour` to the URL query string
+    if (getColour() != null) {
+      joiner.add(String.format("%scolour%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getColour()))));
+    }
+
+    // add `builtin` to the URL query string
+    if (getBuiltin() != null) {
+      joiner.add(String.format("%sbuiltin%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getBuiltin()))));
+    }
+
+    // add `holders_here` to the URL query string
+    if (getHoldersHere() != null) {
+      joiner.add(String.format("%sholders_here%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getHoldersHere()))));
+    }
+
+    // add `holders_total` to the URL query string
+    if (getHoldersTotal() != null) {
+      joiner.add(String.format("%sholders_total%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getHoldersTotal()))));
     }
 
     return joiner.toString();

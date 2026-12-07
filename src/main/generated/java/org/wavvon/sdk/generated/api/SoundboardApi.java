@@ -21,7 +21,11 @@ import org.wavvon.sdk.generated.Pair;
 import org.wavvon.sdk.generated.model.CreateAllianceVoiceGrantRequest;
 import org.wavvon.sdk.generated.model.CreateSoundboardSound201Response;
 import java.io.File;
+import org.wavvon.sdk.generated.model.GetSoundboardSettings200Response;
 import org.wavvon.sdk.generated.model.ListSoundboardSounds200ResponseInner;
+import org.wavvon.sdk.generated.model.UpdateSoundboardSettings200Response;
+import org.wavvon.sdk.generated.model.UpdateSoundboardSettingsRequest;
+import org.wavvon.sdk.generated.model.UpdateSoundboardSoundRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -93,7 +97,7 @@ public class SoundboardApi {
 
   /**
    * Upload a soundboard clip (manage_soundboard)
-   * Multipart upload: &#x60;name&#x60; (text), optional &#x60;emoji&#x60; (text), &#x60;audio&#x60; (Opus-in-Ogg file, ≤512 KB, ≤10s). Hubs cap at 50 clips.
+   * Multipart upload: &#x60;name&#x60; (text), optional &#x60;emoji&#x60; (text), &#x60;audio&#x60; (Opus-in-Ogg file). The duration and byte limits are the hub&#39;s (&#x60;GET /soundboard/settings&#x60;; 10 s and 512 KB by default). There is no cap on the number of clips.
    * @param name  (required)
    * @param audio  (required)
    * @param emoji  (optional)
@@ -107,7 +111,7 @@ public class SoundboardApi {
 
   /**
    * Upload a soundboard clip (manage_soundboard)
-   * Multipart upload: &#x60;name&#x60; (text), optional &#x60;emoji&#x60; (text), &#x60;audio&#x60; (Opus-in-Ogg file, ≤512 KB, ≤10s). Hubs cap at 50 clips.
+   * Multipart upload: &#x60;name&#x60; (text), optional &#x60;emoji&#x60; (text), &#x60;audio&#x60; (Opus-in-Ogg file). The duration and byte limits are the hub&#39;s (&#x60;GET /soundboard/settings&#x60;; 10 s and 512 KB by default). There is no cap on the number of clips.
    * @param name  (required)
    * @param audio  (required)
    * @param emoji  (optional)
@@ -284,6 +288,83 @@ public class SoundboardApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * The limits an uploaded clip is held to
+   * Any authenticated member may read. A client that trims a clip to fit reads the maximum here. Advertised by the &#x60;soundboard.cliplimit&#x60; capability.
+   * @return GetSoundboardSettings200Response
+   * @throws ApiException if fails to make API call
+   */
+  public GetSoundboardSettings200Response getSoundboardSettings() throws ApiException {
+    ApiResponse<GetSoundboardSettings200Response> localVarResponse = getSoundboardSettingsWithHttpInfo();
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The limits an uploaded clip is held to
+   * Any authenticated member may read. A client that trims a clip to fit reads the maximum here. Advertised by the &#x60;soundboard.cliplimit&#x60; capability.
+   * @return ApiResponse&lt;GetSoundboardSettings200Response&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<GetSoundboardSettings200Response> getSoundboardSettingsWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getSoundboardSettingsRequestBuilder();
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getSoundboardSettings", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<GetSoundboardSettings200Response>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<GetSoundboardSettings200Response>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetSoundboardSettings200Response>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getSoundboardSettingsRequestBuilder() throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/soundboard/settings";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
@@ -543,6 +624,191 @@ public class SoundboardApi {
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createAllianceVoiceGrantRequest);
       localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Set the maximum clip duration (manage_soundboard)
+   * Lowering it leaves clips already in the library alone; it applies to later uploads.
+   * @param updateSoundboardSettingsRequest  (required)
+   * @return UpdateSoundboardSettings200Response
+   * @throws ApiException if fails to make API call
+   */
+  public UpdateSoundboardSettings200Response updateSoundboardSettings(UpdateSoundboardSettingsRequest updateSoundboardSettingsRequest) throws ApiException {
+    ApiResponse<UpdateSoundboardSettings200Response> localVarResponse = updateSoundboardSettingsWithHttpInfo(updateSoundboardSettingsRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Set the maximum clip duration (manage_soundboard)
+   * Lowering it leaves clips already in the library alone; it applies to later uploads.
+   * @param updateSoundboardSettingsRequest  (required)
+   * @return ApiResponse&lt;UpdateSoundboardSettings200Response&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<UpdateSoundboardSettings200Response> updateSoundboardSettingsWithHttpInfo(UpdateSoundboardSettingsRequest updateSoundboardSettingsRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = updateSoundboardSettingsRequestBuilder(updateSoundboardSettingsRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("updateSoundboardSettings", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<UpdateSoundboardSettings200Response>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<UpdateSoundboardSettings200Response>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<UpdateSoundboardSettings200Response>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder updateSoundboardSettingsRequestBuilder(UpdateSoundboardSettingsRequest updateSoundboardSettingsRequest) throws ApiException {
+    // verify the required parameter 'updateSoundboardSettingsRequest' is set
+    if (updateSoundboardSettingsRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'updateSoundboardSettingsRequest' when calling updateSoundboardSettings");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/soundboard/settings";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(updateSoundboardSettingsRequest);
+      localVarRequestBuilder.method("PATCH", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Change a clip&#39;s icon (voice.soundboard.manage)
+   * Edits in place, so the id and audio stay. &#x60;emoji&#x60; null or empty clears the icon, as an upload without one. Publishes the hub event &#x60;soundboard.clip_updated&#x60;. Advertised by the &#x60;content.edit&#x60; capability.
+   * @param id  (required)
+   * @param updateSoundboardSoundRequest  (required)
+   * @return CreateSoundboardSound201Response
+   * @throws ApiException if fails to make API call
+   */
+  public CreateSoundboardSound201Response updateSoundboardSound(String id, UpdateSoundboardSoundRequest updateSoundboardSoundRequest) throws ApiException {
+    ApiResponse<CreateSoundboardSound201Response> localVarResponse = updateSoundboardSoundWithHttpInfo(id, updateSoundboardSoundRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Change a clip&#39;s icon (voice.soundboard.manage)
+   * Edits in place, so the id and audio stay. &#x60;emoji&#x60; null or empty clears the icon, as an upload without one. Publishes the hub event &#x60;soundboard.clip_updated&#x60;. Advertised by the &#x60;content.edit&#x60; capability.
+   * @param id  (required)
+   * @param updateSoundboardSoundRequest  (required)
+   * @return ApiResponse&lt;CreateSoundboardSound201Response&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<CreateSoundboardSound201Response> updateSoundboardSoundWithHttpInfo(String id, UpdateSoundboardSoundRequest updateSoundboardSoundRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = updateSoundboardSoundRequestBuilder(id, updateSoundboardSoundRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("updateSoundboardSound", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<CreateSoundboardSound201Response>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<CreateSoundboardSound201Response>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CreateSoundboardSound201Response>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder updateSoundboardSoundRequestBuilder(String id, UpdateSoundboardSoundRequest updateSoundboardSoundRequest) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling updateSoundboardSound");
+    }
+    // verify the required parameter 'updateSoundboardSoundRequest' is set
+    if (updateSoundboardSoundRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'updateSoundboardSoundRequest' when calling updateSoundboardSound");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/soundboard/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(updateSoundboardSoundRequest);
+      localVarRequestBuilder.method("PATCH", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
     }

@@ -27,6 +27,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.wavvon.sdk.generated.model.ListChannelPermissions200ResponseAllianceRolesInner;
 import org.wavvon.sdk.generated.model.ListChannelPermissions200ResponseRolesInner;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
@@ -37,7 +38,8 @@ import org.wavvon.sdk.generated.ApiClient;
  */
 @JsonPropertyOrder({
   ListChannelPermissions200Response.JSON_PROPERTY_CHANNEL_ID,
-  ListChannelPermissions200Response.JSON_PROPERTY_ROLES
+  ListChannelPermissions200Response.JSON_PROPERTY_ROLES,
+  ListChannelPermissions200Response.JSON_PROPERTY_ALLIANCE_ROLES
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class ListChannelPermissions200Response {
@@ -48,6 +50,10 @@ public class ListChannelPermissions200Response {
   public static final String JSON_PROPERTY_ROLES = "roles";
   @jakarta.annotation.Nullable
   private List<ListChannelPermissions200ResponseRolesInner> roles = new ArrayList<>();
+
+  public static final String JSON_PROPERTY_ALLIANCE_ROLES = "alliance_roles";
+  @jakarta.annotation.Nullable
+  private List<ListChannelPermissions200ResponseAllianceRolesInner> allianceRoles = new ArrayList<>();
 
   public ListChannelPermissions200Response() { 
   }
@@ -108,6 +114,38 @@ public class ListChannelPermissions200Response {
   }
 
 
+  public ListChannelPermissions200Response allianceRoles(@jakarta.annotation.Nullable List<ListChannelPermissions200ResponseAllianceRolesInner> allianceRoles) {
+    this.allianceRoles = allianceRoles;
+    return this;
+  }
+
+  public ListChannelPermissions200Response addAllianceRolesItem(ListChannelPermissions200ResponseAllianceRolesInner allianceRolesItem) {
+    if (this.allianceRoles == null) {
+      this.allianceRoles = new ArrayList<>();
+    }
+    this.allianceRoles.add(allianceRolesItem);
+    return this;
+  }
+
+  /**
+   * For each alliance this channel is shared into: the base role \&quot;Alleati\&quot; (&#x60;builtin&#x60;) and the alliance&#39;s roles, each with the same fields as a role above plus &#x60;alliance_id&#x60; and &#x60;alliance_name&#x60;. Visitors from allied hubs get exactly what these grant, never &#x60;@everyone&#x60;&#39;s.
+   * @return allianceRoles
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ALLIANCE_ROLES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<ListChannelPermissions200ResponseAllianceRolesInner> getAllianceRoles() {
+    return allianceRoles;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ALLIANCE_ROLES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setAllianceRoles(@jakarta.annotation.Nullable List<ListChannelPermissions200ResponseAllianceRolesInner> allianceRoles) {
+    this.allianceRoles = allianceRoles;
+  }
+
+
   /**
    * Return true if this listChannelPermissions_200_response object is equal to o.
    */
@@ -121,12 +159,13 @@ public class ListChannelPermissions200Response {
     }
     ListChannelPermissions200Response listChannelPermissions200Response = (ListChannelPermissions200Response) o;
     return Objects.equals(this.channelId, listChannelPermissions200Response.channelId) &&
-        Objects.equals(this.roles, listChannelPermissions200Response.roles);
+        Objects.equals(this.roles, listChannelPermissions200Response.roles) &&
+        Objects.equals(this.allianceRoles, listChannelPermissions200Response.allianceRoles);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(channelId, roles);
+    return Objects.hash(channelId, roles, allianceRoles);
   }
 
   @Override
@@ -135,6 +174,7 @@ public class ListChannelPermissions200Response {
     sb.append("class ListChannelPermissions200Response {\n");
     sb.append("    channelId: ").append(toIndentedString(channelId)).append("\n");
     sb.append("    roles: ").append(toIndentedString(roles)).append("\n");
+    sb.append("    allianceRoles: ").append(toIndentedString(allianceRoles)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -192,6 +232,16 @@ public class ListChannelPermissions200Response {
       for (int i = 0; i < getRoles().size(); i++) {
         if (getRoles().get(i) != null) {
           joiner.add(getRoles().get(i).toUrlQueryString(String.format("%sroles%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
+    }
+
+    // add `alliance_roles` to the URL query string
+    if (getAllianceRoles() != null) {
+      for (int i = 0; i < getAllianceRoles().size(); i++) {
+        if (getAllianceRoles().get(i) != null) {
+          joiner.add(getAllianceRoles().get(i).toUrlQueryString(String.format("%salliance_roles%s%s", prefix, suffix,
           "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix))));
         }
       }

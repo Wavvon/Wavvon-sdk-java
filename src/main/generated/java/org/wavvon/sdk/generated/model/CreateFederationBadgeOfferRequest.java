@@ -35,6 +35,7 @@ import org.wavvon.sdk.generated.ApiClient;
 @JsonPropertyOrder({
   CreateFederationBadgeOfferRequest.JSON_PROPERTY_FROM_HUB_PUBKEY,
   CreateFederationBadgeOfferRequest.JSON_PROPERTY_FROM_HUB_URL,
+  CreateFederationBadgeOfferRequest.JSON_PROPERTY_FROM_HUB_NAME,
   CreateFederationBadgeOfferRequest.JSON_PROPERTY_LABEL,
   CreateFederationBadgeOfferRequest.JSON_PROPERTY_NOTE,
   CreateFederationBadgeOfferRequest.JSON_PROPERTY_PAYLOAD,
@@ -49,6 +50,10 @@ public class CreateFederationBadgeOfferRequest {
   public static final String JSON_PROPERTY_FROM_HUB_URL = "from_hub_url";
   @jakarta.annotation.Nonnull
   private String fromHubUrl;
+
+  public static final String JSON_PROPERTY_FROM_HUB_NAME = "from_hub_name";
+  @jakarta.annotation.Nullable
+  private String fromHubName;
 
   public static final String JSON_PROPERTY_LABEL = "label";
   @jakarta.annotation.Nonnull
@@ -114,6 +119,30 @@ public class CreateFederationBadgeOfferRequest {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setFromHubUrl(@jakarta.annotation.Nonnull String fromHubUrl) {
     this.fromHubUrl = fromHubUrl;
+  }
+
+
+  public CreateFederationBadgeOfferRequest fromHubName(@jakarta.annotation.Nullable String fromHubName) {
+    this.fromHubName = fromHubName;
+    return this;
+  }
+
+  /**
+   * The issuer&#39;s display name, at most 200 characters. Not signed, like &#x60;label&#x60;; shown beside the badge, never trusted.
+   * @return fromHubName
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_FROM_HUB_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getFromHubName() {
+    return fromHubName;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_FROM_HUB_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setFromHubName(@jakarta.annotation.Nullable String fromHubName) {
+    this.fromHubName = fromHubName;
   }
 
 
@@ -227,6 +256,7 @@ public class CreateFederationBadgeOfferRequest {
     CreateFederationBadgeOfferRequest createFederationBadgeOfferRequest = (CreateFederationBadgeOfferRequest) o;
     return Objects.equals(this.fromHubPubkey, createFederationBadgeOfferRequest.fromHubPubkey) &&
         Objects.equals(this.fromHubUrl, createFederationBadgeOfferRequest.fromHubUrl) &&
+        Objects.equals(this.fromHubName, createFederationBadgeOfferRequest.fromHubName) &&
         Objects.equals(this.label, createFederationBadgeOfferRequest.label) &&
         Objects.equals(this.note, createFederationBadgeOfferRequest.note) &&
         Objects.equals(this.payload, createFederationBadgeOfferRequest.payload) &&
@@ -235,7 +265,7 @@ public class CreateFederationBadgeOfferRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(fromHubPubkey, fromHubUrl, label, note, payload, signature);
+    return Objects.hash(fromHubPubkey, fromHubUrl, fromHubName, label, note, payload, signature);
   }
 
   @Override
@@ -244,6 +274,7 @@ public class CreateFederationBadgeOfferRequest {
     sb.append("class CreateFederationBadgeOfferRequest {\n");
     sb.append("    fromHubPubkey: ").append(toIndentedString(fromHubPubkey)).append("\n");
     sb.append("    fromHubUrl: ").append(toIndentedString(fromHubUrl)).append("\n");
+    sb.append("    fromHubName: ").append(toIndentedString(fromHubName)).append("\n");
     sb.append("    label: ").append(toIndentedString(label)).append("\n");
     sb.append("    note: ").append(toIndentedString(note)).append("\n");
     sb.append("    payload: ").append(toIndentedString(payload)).append("\n");
@@ -303,6 +334,11 @@ public class CreateFederationBadgeOfferRequest {
     // add `from_hub_url` to the URL query string
     if (getFromHubUrl() != null) {
       joiner.add(String.format("%sfrom_hub_url%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getFromHubUrl()))));
+    }
+
+    // add `from_hub_name` to the URL query string
+    if (getFromHubName() != null) {
+      joiner.add(String.format("%sfrom_hub_name%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getFromHubName()))));
     }
 
     // add `label` to the URL query string
