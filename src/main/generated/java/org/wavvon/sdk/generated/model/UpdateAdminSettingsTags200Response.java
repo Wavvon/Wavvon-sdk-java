@@ -24,52 +24,130 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * PutHubDefaultLanguageRequest
+ * UpdateAdminSettingsTags200Response
  */
 @JsonPropertyOrder({
-  PutHubDefaultLanguageRequest.JSON_PROPERTY_CODE
+  UpdateAdminSettingsTags200Response.JSON_PROPERTY_TAGS,
+  UpdateAdminSettingsTags200Response.JSON_PROPERTY_NSFW,
+  UpdateAdminSettingsTags200Response.JSON_PROPERTY_EMOJI
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
-public class PutHubDefaultLanguageRequest {
-  public static final String JSON_PROPERTY_CODE = "code";
+public class UpdateAdminSettingsTags200Response {
+  public static final String JSON_PROPERTY_TAGS = "tags";
   @jakarta.annotation.Nullable
-  private String code;
+  private List<String> tags = new ArrayList<>();
 
-  public PutHubDefaultLanguageRequest() { 
+  public static final String JSON_PROPERTY_NSFW = "nsfw";
+  @jakarta.annotation.Nullable
+  private Boolean nsfw;
+
+  public static final String JSON_PROPERTY_EMOJI = "emoji";
+  @jakarta.annotation.Nullable
+  private Map<String, String> emoji = new HashMap<>();
+
+  public UpdateAdminSettingsTags200Response() { 
   }
 
-  public PutHubDefaultLanguageRequest code(@jakarta.annotation.Nullable String code) {
-    this.code = code;
+  public UpdateAdminSettingsTags200Response tags(@jakarta.annotation.Nullable List<String> tags) {
+    this.tags = tags;
+    return this;
+  }
+
+  public UpdateAdminSettingsTags200Response addTagsItem(String tagsItem) {
+    if (this.tags == null) {
+      this.tags = new ArrayList<>();
+    }
+    this.tags.add(tagsItem);
     return this;
   }
 
   /**
-   * null clears the default
-   * @return code
+   * Get tags
+   * @return tags
    */
   @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_CODE)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public String getCode() {
-    return code;
+  @JsonProperty(JSON_PROPERTY_TAGS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<String> getTags() {
+    return tags;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_CODE)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setCode(@jakarta.annotation.Nullable String code) {
-    this.code = code;
+  @JsonProperty(JSON_PROPERTY_TAGS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTags(@jakarta.annotation.Nullable List<String> tags) {
+    this.tags = tags;
+  }
+
+
+  public UpdateAdminSettingsTags200Response nsfw(@jakarta.annotation.Nullable Boolean nsfw) {
+    this.nsfw = nsfw;
+    return this;
+  }
+
+  /**
+   * Get nsfw
+   * @return nsfw
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_NSFW)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getNsfw() {
+    return nsfw;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_NSFW)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setNsfw(@jakarta.annotation.Nullable Boolean nsfw) {
+    this.nsfw = nsfw;
+  }
+
+
+  public UpdateAdminSettingsTags200Response emoji(@jakarta.annotation.Nullable Map<String, String> emoji) {
+    this.emoji = emoji;
+    return this;
+  }
+
+  public UpdateAdminSettingsTags200Response putEmojiItem(String key, String emojiItem) {
+    if (this.emoji == null) {
+      this.emoji = new HashMap<>();
+    }
+    this.emoji.put(key, emojiItem);
+    return this;
+  }
+
+  /**
+   * Get emoji
+   * @return emoji
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_EMOJI)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Map<String, String> getEmoji() {
+    return emoji;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_EMOJI)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setEmoji(@jakarta.annotation.Nullable Map<String, String> emoji) {
+    this.emoji = emoji;
   }
 
 
   /**
-   * Return true if this putHubDefaultLanguage_request object is equal to o.
+   * Return true if this updateAdminSettingsTags_200_response object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -79,20 +157,24 @@ public class PutHubDefaultLanguageRequest {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    PutHubDefaultLanguageRequest putHubDefaultLanguageRequest = (PutHubDefaultLanguageRequest) o;
-    return Objects.equals(this.code, putHubDefaultLanguageRequest.code);
+    UpdateAdminSettingsTags200Response updateAdminSettingsTags200Response = (UpdateAdminSettingsTags200Response) o;
+    return Objects.equals(this.tags, updateAdminSettingsTags200Response.tags) &&
+        Objects.equals(this.nsfw, updateAdminSettingsTags200Response.nsfw) &&
+        Objects.equals(this.emoji, updateAdminSettingsTags200Response.emoji);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code);
+    return Objects.hash(tags, nsfw, emoji);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class PutHubDefaultLanguageRequest {\n");
-    sb.append("    code: ").append(toIndentedString(code)).append("\n");
+    sb.append("class UpdateAdminSettingsTags200Response {\n");
+    sb.append("    tags: ").append(toIndentedString(tags)).append("\n");
+    sb.append("    nsfw: ").append(toIndentedString(nsfw)).append("\n");
+    sb.append("    emoji: ").append(toIndentedString(emoji)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -140,9 +222,27 @@ public class PutHubDefaultLanguageRequest {
 
     StringJoiner joiner = new StringJoiner("&");
 
-    // add `code` to the URL query string
-    if (getCode() != null) {
-      joiner.add(String.format("%scode%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCode()))));
+    // add `tags` to the URL query string
+    if (getTags() != null) {
+      for (int i = 0; i < getTags().size(); i++) {
+        joiner.add(String.format("%stags%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
+            ApiClient.urlEncode(ApiClient.valueToString(getTags().get(i)))));
+      }
+    }
+
+    // add `nsfw` to the URL query string
+    if (getNsfw() != null) {
+      joiner.add(String.format("%snsfw%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getNsfw()))));
+    }
+
+    // add `emoji` to the URL query string
+    if (getEmoji() != null) {
+      for (String _key : getEmoji().keySet()) {
+        joiner.add(String.format("%semoji%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, _key, containerSuffix),
+            getEmoji().get(_key), ApiClient.urlEncode(ApiClient.valueToString(getEmoji().get(_key)))));
+      }
     }
 
     return joiner.toString();

@@ -36,45 +36,16 @@ import org.wavvon.sdk.generated.ApiClient;
  * HubLanguages
  */
 @JsonPropertyOrder({
-  HubLanguages.JSON_PROPERTY_DEFAULT,
   HubLanguages.JSON_PROPERTY_PACKS
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class HubLanguages {
-  public static final String JSON_PROPERTY_DEFAULT = "default";
-  @jakarta.annotation.Nullable
-  private String _default;
-
   public static final String JSON_PROPERTY_PACKS = "packs";
   @jakarta.annotation.Nonnull
   private List<HubLanguagePack> packs = new ArrayList<>();
 
   public HubLanguages() { 
   }
-
-  public HubLanguages _default(@jakarta.annotation.Nullable String _default) {
-    this._default = _default;
-    return this;
-  }
-
-  /**
-   * The default language code, or null
-   * @return _default
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_DEFAULT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getDefault() {
-    return _default;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_DEFAULT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setDefault(@jakarta.annotation.Nullable String _default) {
-    this._default = _default;
-  }
-
 
   public HubLanguages packs(@jakarta.annotation.Nonnull List<HubLanguagePack> packs) {
     this.packs = packs;
@@ -120,20 +91,18 @@ public class HubLanguages {
       return false;
     }
     HubLanguages hubLanguages = (HubLanguages) o;
-    return Objects.equals(this._default, hubLanguages._default) &&
-        Objects.equals(this.packs, hubLanguages.packs);
+    return Objects.equals(this.packs, hubLanguages.packs);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(_default, packs);
+    return Objects.hash(packs);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class HubLanguages {\n");
-    sb.append("    _default: ").append(toIndentedString(_default)).append("\n");
     sb.append("    packs: ").append(toIndentedString(packs)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -181,11 +150,6 @@ public class HubLanguages {
     }
 
     StringJoiner joiner = new StringJoiner("&");
-
-    // add `default` to the URL query string
-    if (getDefault() != null) {
-      joiner.add(String.format("%sdefault%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getDefault()))));
-    }
 
     // add `packs` to the URL query string
     if (getPacks() != null) {

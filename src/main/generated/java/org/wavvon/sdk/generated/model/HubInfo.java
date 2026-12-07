@@ -26,7 +26,9 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.wavvon.sdk.generated.model.HubInfoBadgesInner;
 import org.wavvon.sdk.generated.model.HubInfoCertRequirement;
 import org.wavvon.sdk.generated.model.HubInfoMessageDisclosuresInner;
@@ -58,6 +60,7 @@ import org.wavvon.sdk.generated.ApiClient;
   HubInfo.JSON_PROPERTY_CHALLENGE_MODE,
   HubInfo.JSON_PROPERTY_FARM_URL,
   HubInfo.JSON_PROPERTY_SELF_TAGS,
+  HubInfo.JSON_PROPERTY_SELF_TAG_EMOJI,
   HubInfo.JSON_PROPERTY_SPOKEN_LANGUAGES,
   HubInfo.JSON_PROPERTY_NSFW,
   HubInfo.JSON_PROPERTY_BADGES,
@@ -68,7 +71,7 @@ import org.wavvon.sdk.generated.ApiClient;
   HubInfo.JSON_PROPERTY_LAN_MODE,
   HubInfo.JSON_PROPERTY_LAN_TLS,
   HubInfo.JSON_PROPERTY_LAN_FINGERPRINT,
-  HubInfo.JSON_PROPERTY_FAREWELL_LABEL,
+  HubInfo.JSON_PROPERTY_CREATED_AT,
   HubInfo.JSON_PROPERTY_TIMEZONE,
   HubInfo.JSON_PROPERTY_BIRTHDAYS_ENABLED,
   HubInfo.JSON_PROPERTY_MAX_ATTACHMENT_BYTES,
@@ -179,6 +182,10 @@ public class HubInfo {
   @jakarta.annotation.Nonnull
   private List<String> selfTags = new ArrayList<>();
 
+  public static final String JSON_PROPERTY_SELF_TAG_EMOJI = "self_tag_emoji";
+  @jakarta.annotation.Nullable
+  private Map<String, String> selfTagEmoji = new HashMap<>();
+
   public static final String JSON_PROPERTY_SPOKEN_LANGUAGES = "spoken_languages";
   @jakarta.annotation.Nullable
   private List<String> spokenLanguages = new ArrayList<>();
@@ -219,9 +226,9 @@ public class HubInfo {
   @jakarta.annotation.Nullable
   private String lanFingerprint;
 
-  public static final String JSON_PROPERTY_FAREWELL_LABEL = "farewell_label";
+  public static final String JSON_PROPERTY_CREATED_AT = "created_at";
   @jakarta.annotation.Nullable
-  private String farewellLabel;
+  private Long createdAt;
 
   public static final String JSON_PROPERTY_TIMEZONE = "timezone";
   @jakarta.annotation.Nullable
@@ -650,6 +657,38 @@ public class HubInfo {
   }
 
 
+  public HubInfo selfTagEmoji(@jakarta.annotation.Nullable Map<String, String> selfTagEmoji) {
+    this.selfTagEmoji = selfTagEmoji;
+    return this;
+  }
+
+  public HubInfo putSelfTagEmojiItem(String key, String selfTagEmojiItem) {
+    if (this.selfTagEmoji == null) {
+      this.selfTagEmoji = new HashMap<>();
+    }
+    this.selfTagEmoji.put(key, selfTagEmojiItem);
+    return this;
+  }
+
+  /**
+   * Optional emoji per self-tag, keyed by tag; presentation only (&#x60;hub.tagemoji&#x60;).
+   * @return selfTagEmoji
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_SELF_TAG_EMOJI)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Map<String, String> getSelfTagEmoji() {
+    return selfTagEmoji;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_SELF_TAG_EMOJI)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setSelfTagEmoji(@jakarta.annotation.Nullable Map<String, String> selfTagEmoji) {
+    this.selfTagEmoji = selfTagEmoji;
+  }
+
+
   public HubInfo spokenLanguages(@jakarta.annotation.Nullable List<String> spokenLanguages) {
     this.spokenLanguages = spokenLanguages;
     return this;
@@ -906,27 +945,27 @@ public class HubInfo {
   }
 
 
-  public HubInfo farewellLabel(@jakarta.annotation.Nullable String farewellLabel) {
-    this.farewellLabel = farewellLabel;
+  public HubInfo createdAt(@jakarta.annotation.Nullable Long createdAt) {
+    this.createdAt = createdAt;
     return this;
   }
 
   /**
-   * Omitted unless set.
-   * @return farewellLabel
+   * When the hub was created, unix seconds. Recorded once; for a hub that predates the field it is the earliest timestamp the database holds. Omitted when unknown (capability &#x60;hub.createdat&#x60;).
+   * @return createdAt
    */
   @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_FAREWELL_LABEL)
+  @JsonProperty(JSON_PROPERTY_CREATED_AT)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getFarewellLabel() {
-    return farewellLabel;
+  public Long getCreatedAt() {
+    return createdAt;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_FAREWELL_LABEL)
+  @JsonProperty(JSON_PROPERTY_CREATED_AT)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setFarewellLabel(@jakarta.annotation.Nullable String farewellLabel) {
-    this.farewellLabel = farewellLabel;
+  public void setCreatedAt(@jakarta.annotation.Nullable Long createdAt) {
+    this.createdAt = createdAt;
   }
 
 
@@ -1054,6 +1093,7 @@ public class HubInfo {
         Objects.equals(this.challengeMode, hubInfo.challengeMode) &&
         Objects.equals(this.farmUrl, hubInfo.farmUrl) &&
         Objects.equals(this.selfTags, hubInfo.selfTags) &&
+        Objects.equals(this.selfTagEmoji, hubInfo.selfTagEmoji) &&
         Objects.equals(this.spokenLanguages, hubInfo.spokenLanguages) &&
         Objects.equals(this.nsfw, hubInfo.nsfw) &&
         Objects.equals(this.badges, hubInfo.badges) &&
@@ -1064,7 +1104,7 @@ public class HubInfo {
         Objects.equals(this.lanMode, hubInfo.lanMode) &&
         Objects.equals(this.lanTls, hubInfo.lanTls) &&
         Objects.equals(this.lanFingerprint, hubInfo.lanFingerprint) &&
-        Objects.equals(this.farewellLabel, hubInfo.farewellLabel) &&
+        Objects.equals(this.createdAt, hubInfo.createdAt) &&
         Objects.equals(this.timezone, hubInfo.timezone) &&
         Objects.equals(this.birthdaysEnabled, hubInfo.birthdaysEnabled) &&
         Objects.equals(this.maxAttachmentBytes, hubInfo.maxAttachmentBytes) &&
@@ -1073,7 +1113,7 @@ public class HubInfo {
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, description, icon, publicKey, version, capabilities, canonicalUrl, landing, theme, languages, messageDisclosures, inviteOnly, minSecurityLevel, challengeMode, farmUrl, selfTags, spokenLanguages, nsfw, badges, certRequirement, sfuUrl, emojiCount, rotation, lanMode, lanTls, lanFingerprint, farewellLabel, timezone, birthdaysEnabled, maxAttachmentBytes, streamLimits);
+    return Objects.hash(name, description, icon, publicKey, version, capabilities, canonicalUrl, landing, theme, languages, messageDisclosures, inviteOnly, minSecurityLevel, challengeMode, farmUrl, selfTags, selfTagEmoji, spokenLanguages, nsfw, badges, certRequirement, sfuUrl, emojiCount, rotation, lanMode, lanTls, lanFingerprint, createdAt, timezone, birthdaysEnabled, maxAttachmentBytes, streamLimits);
   }
 
   @Override
@@ -1096,6 +1136,7 @@ public class HubInfo {
     sb.append("    challengeMode: ").append(toIndentedString(challengeMode)).append("\n");
     sb.append("    farmUrl: ").append(toIndentedString(farmUrl)).append("\n");
     sb.append("    selfTags: ").append(toIndentedString(selfTags)).append("\n");
+    sb.append("    selfTagEmoji: ").append(toIndentedString(selfTagEmoji)).append("\n");
     sb.append("    spokenLanguages: ").append(toIndentedString(spokenLanguages)).append("\n");
     sb.append("    nsfw: ").append(toIndentedString(nsfw)).append("\n");
     sb.append("    badges: ").append(toIndentedString(badges)).append("\n");
@@ -1106,7 +1147,7 @@ public class HubInfo {
     sb.append("    lanMode: ").append(toIndentedString(lanMode)).append("\n");
     sb.append("    lanTls: ").append(toIndentedString(lanTls)).append("\n");
     sb.append("    lanFingerprint: ").append(toIndentedString(lanFingerprint)).append("\n");
-    sb.append("    farewellLabel: ").append(toIndentedString(farewellLabel)).append("\n");
+    sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
     sb.append("    timezone: ").append(toIndentedString(timezone)).append("\n");
     sb.append("    birthdaysEnabled: ").append(toIndentedString(birthdaysEnabled)).append("\n");
     sb.append("    maxAttachmentBytes: ").append(toIndentedString(maxAttachmentBytes)).append("\n");
@@ -1251,6 +1292,15 @@ public class HubInfo {
       }
     }
 
+    // add `self_tag_emoji` to the URL query string
+    if (getSelfTagEmoji() != null) {
+      for (String _key : getSelfTagEmoji().keySet()) {
+        joiner.add(String.format("%sself_tag_emoji%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, _key, containerSuffix),
+            getSelfTagEmoji().get(_key), ApiClient.urlEncode(ApiClient.valueToString(getSelfTagEmoji().get(_key)))));
+      }
+    }
+
     // add `spoken_languages` to the URL query string
     if (getSpokenLanguages() != null) {
       for (int i = 0; i < getSpokenLanguages().size(); i++) {
@@ -1310,9 +1360,9 @@ public class HubInfo {
       joiner.add(String.format("%slan_fingerprint%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getLanFingerprint()))));
     }
 
-    // add `farewell_label` to the URL query string
-    if (getFarewellLabel() != null) {
-      joiner.add(String.format("%sfarewell_label%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getFarewellLabel()))));
+    // add `created_at` to the URL query string
+    if (getCreatedAt() != null) {
+      joiner.add(String.format("%screated_at%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCreatedAt()))));
     }
 
     // add `timezone` to the URL query string

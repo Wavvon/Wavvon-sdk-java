@@ -27,10 +27,10 @@ import org.wavvon.sdk.generated.model.ListHubPending200ResponseInner;
 import org.wavvon.sdk.generated.model.MemberAdminInfo;
 import org.wavvon.sdk.generated.model.PatchAdminSettingsChallengeRequest;
 import org.wavvon.sdk.generated.model.PatchAdminSettingsLobbyRequest;
-import org.wavvon.sdk.generated.model.PutHubDefaultLanguageRequest;
 import org.wavvon.sdk.generated.model.PutHubTheme200Response;
 import org.wavvon.sdk.generated.model.RejectHubPendingRequest;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsListingRequest;
+import org.wavvon.sdk.generated.model.UpdateAdminSettingsTags200Response;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsTagsRequest;
 import org.wavvon.sdk.generated.model.UpdateHubIconRequest;
 import org.wavvon.sdk.generated.model.UpdateHubRequest;
@@ -1032,11 +1032,12 @@ public class HubApi {
    * The online widget as a page for an iframe
    * Script-free HTML whose Content-Security-Policy allows any site to frame it. Capability &#x60;hub.widget&#x60;.
    * @param theme  (optional)
+   * @param lang Language of the page&#39;s own words (en, it, es, de; a region such as it-IT reads as its language). Anything else falls back to English. (optional)
    * @return String
    * @throws ApiException if fails to make API call
    */
-  public String getWidgetPage(String theme) throws ApiException {
-    ApiResponse<String> localVarResponse = getWidgetPageWithHttpInfo(theme);
+  public String getWidgetPage(String theme, String lang) throws ApiException {
+    ApiResponse<String> localVarResponse = getWidgetPageWithHttpInfo(theme, lang);
     return localVarResponse.getData();
   }
 
@@ -1044,11 +1045,12 @@ public class HubApi {
    * The online widget as a page for an iframe
    * Script-free HTML whose Content-Security-Policy allows any site to frame it. Capability &#x60;hub.widget&#x60;.
    * @param theme  (optional)
+   * @param lang Language of the page&#39;s own words (en, it, es, de; a region such as it-IT reads as its language). Anything else falls back to English. (optional)
    * @return ApiResponse&lt;String&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<String> getWidgetPageWithHttpInfo(String theme) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getWidgetPageRequestBuilder(theme);
+  public ApiResponse<String> getWidgetPageWithHttpInfo(String theme, String lang) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getWidgetPageRequestBuilder(theme, lang);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1087,7 +1089,7 @@ public class HubApi {
     }
   }
 
-  private HttpRequest.Builder getWidgetPageRequestBuilder(String theme) throws ApiException {
+  private HttpRequest.Builder getWidgetPageRequestBuilder(String theme, String lang) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -1098,6 +1100,8 @@ public class HubApi {
     String localVarQueryParameterBaseName;
     localVarQueryParameterBaseName = "theme";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("theme", theme));
+    localVarQueryParameterBaseName = "lang";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("lang", lang));
 
     if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
       StringJoiner queryJoiner = new StringJoiner("&");
@@ -1627,95 +1631,6 @@ public class HubApi {
   }
 
   /**
-   * Set or clear the hub default language (owner only)
-   * A BCP-47 code: a stored pack&#39;s, or a language the client ships. The user&#39;s own choice always wins over it.
-   * @param putHubDefaultLanguageRequest  (required)
-   * @return HubLanguages
-   * @throws ApiException if fails to make API call
-   */
-  public HubLanguages putHubDefaultLanguage(PutHubDefaultLanguageRequest putHubDefaultLanguageRequest) throws ApiException {
-    ApiResponse<HubLanguages> localVarResponse = putHubDefaultLanguageWithHttpInfo(putHubDefaultLanguageRequest);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Set or clear the hub default language (owner only)
-   * A BCP-47 code: a stored pack&#39;s, or a language the client ships. The user&#39;s own choice always wins over it.
-   * @param putHubDefaultLanguageRequest  (required)
-   * @return ApiResponse&lt;HubLanguages&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<HubLanguages> putHubDefaultLanguageWithHttpInfo(PutHubDefaultLanguageRequest putHubDefaultLanguageRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = putHubDefaultLanguageRequestBuilder(putHubDefaultLanguageRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("putHubDefaultLanguage", localVarResponse);
-        }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<HubLanguages>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        localVarResponse.body().close();
-
-        return new ApiResponse<HubLanguages>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HubLanguages>() {})
-        );
-      } finally {
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder putHubDefaultLanguageRequestBuilder(PutHubDefaultLanguageRequest putHubDefaultLanguageRequest) throws ApiException {
-    // verify the required parameter 'putHubDefaultLanguageRequest' is set
-    if (putHubDefaultLanguageRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'putHubDefaultLanguageRequest' when calling putHubDefaultLanguage");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/hub/languages/default";
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(putHubDefaultLanguageRequest);
-      localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
    * Upload a language pack (owner only)
    * The body is a &#x60;.wavvonlang&#x60; package (language-packs.md). The hub checks the envelope only: a zip holding &#x60;lang.json&#x60; alone, format and version, a BCP-47 code, a 1-48 character name, string-only &#x60;strings&#x60;, 512 KB. Locked keys and placeholders are the client&#39;s to enforce. A pack with the code of one already stored replaces it. Advertised as &#x60;hub.languages&#x60;.
    * @param body  (required)
@@ -2060,22 +1975,24 @@ public class HubApi {
 
   /**
    * Replace hub self-tags (admin)
-   * Max 12 tags, each 1–32 chars of &#x60;a-z0-9-&#x60; after normalisation. Reserved words (verified, certified, official, partner, admin) are rejected. Returns the normalised tag list.
+   * Max 12 tags, each 1–32 chars of &#x60;a-z0-9-&#x60; after normalisation. Reserved words (verified, certified, official, partner, admin) are rejected. Returns the normalised tag list. &#x60;emoji&#x60; (&#x60;hub.tagemoji&#x60;), when present, replaces the per-tag emoji map: each key must be one of &#x60;tags&#x60;, each value a single emoji, and an empty value clears it; when absent, the emoji of every tag that stays is kept. The emoji is presentation only and never part of the tag.
    * @param updateAdminSettingsTagsRequest  (required)
+   * @return UpdateAdminSettingsTags200Response
    * @throws ApiException if fails to make API call
    */
-  public void updateAdminSettingsTags(UpdateAdminSettingsTagsRequest updateAdminSettingsTagsRequest) throws ApiException {
-    updateAdminSettingsTagsWithHttpInfo(updateAdminSettingsTagsRequest);
+  public UpdateAdminSettingsTags200Response updateAdminSettingsTags(UpdateAdminSettingsTagsRequest updateAdminSettingsTagsRequest) throws ApiException {
+    ApiResponse<UpdateAdminSettingsTags200Response> localVarResponse = updateAdminSettingsTagsWithHttpInfo(updateAdminSettingsTagsRequest);
+    return localVarResponse.getData();
   }
 
   /**
    * Replace hub self-tags (admin)
-   * Max 12 tags, each 1–32 chars of &#x60;a-z0-9-&#x60; after normalisation. Reserved words (verified, certified, official, partner, admin) are rejected. Returns the normalised tag list.
+   * Max 12 tags, each 1–32 chars of &#x60;a-z0-9-&#x60; after normalisation. Reserved words (verified, certified, official, partner, admin) are rejected. Returns the normalised tag list. &#x60;emoji&#x60; (&#x60;hub.tagemoji&#x60;), when present, replaces the per-tag emoji map: each key must be one of &#x60;tags&#x60;, each value a single emoji, and an empty value clears it; when absent, the emoji of every tag that stays is kept. The emoji is presentation only and never part of the tag.
    * @param updateAdminSettingsTagsRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;UpdateAdminSettingsTags200Response&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> updateAdminSettingsTagsWithHttpInfo(UpdateAdminSettingsTagsRequest updateAdminSettingsTagsRequest) throws ApiException {
+  public ApiResponse<UpdateAdminSettingsTags200Response> updateAdminSettingsTagsWithHttpInfo(UpdateAdminSettingsTagsRequest updateAdminSettingsTagsRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = updateAdminSettingsTagsRequestBuilder(updateAdminSettingsTagsRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -2088,17 +2005,23 @@ public class HubApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("updateAdminSettingsTags", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<UpdateAdminSettingsTags200Response>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<UpdateAdminSettingsTags200Response>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<UpdateAdminSettingsTags200Response>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
