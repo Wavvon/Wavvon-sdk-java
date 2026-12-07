@@ -836,7 +836,7 @@ public class ChannelsApi {
 
   /**
    * Replace a role&#39;s permission overwrites on a channel (manage_roles)
-   * Cannot grant &#x60;admin&#x60; via an overwrite, cannot edit a role at or above the caller&#39;s own priority, and can only allow permissions the caller effectively holds on the channel.
+   * Cannot grant &#x60;admin&#x60; via an overwrite, cannot edit a role at or above the caller&#39;s own priority, and can only allow permissions the caller effectively holds on the channel. &#x60;role_id&#x60; may also be an alliance role id or the base role of an alliance (&#x60;alleati-{alliance_id}&#x60;): then only channel-scoped permissions may be named, and never &#x60;moderation.ban.temporary&#x60; or &#x60;moderation.ban.permanent&#x60;; a hub-scoped permission is refused with 400.
    * @param channelId  (required)
    * @param roleId  (required)
    * @param listChannelPermissions200ResponseRolesInnerOverwrites  (required)
@@ -848,7 +848,7 @@ public class ChannelsApi {
 
   /**
    * Replace a role&#39;s permission overwrites on a channel (manage_roles)
-   * Cannot grant &#x60;admin&#x60; via an overwrite, cannot edit a role at or above the caller&#39;s own priority, and can only allow permissions the caller effectively holds on the channel.
+   * Cannot grant &#x60;admin&#x60; via an overwrite, cannot edit a role at or above the caller&#39;s own priority, and can only allow permissions the caller effectively holds on the channel. &#x60;role_id&#x60; may also be an alliance role id or the base role of an alliance (&#x60;alleati-{alliance_id}&#x60;): then only channel-scoped permissions may be named, and never &#x60;moderation.ban.temporary&#x60; or &#x60;moderation.ban.permanent&#x60;; a hub-scoped permission is refused with 400.
    * @param channelId  (required)
    * @param roleId  (required)
    * @param listChannelPermissions200ResponseRolesInnerOverwrites  (required)

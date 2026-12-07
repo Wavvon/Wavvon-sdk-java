@@ -25,6 +25,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.Arrays;
+import org.wavvon.sdk.generated.model.WornCrest;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -42,7 +43,8 @@ import org.wavvon.sdk.generated.ApiClient;
   UserInfo.JSON_PROPERTY_GROUP_ROLE,
   UserInfo.JSON_PROPERTY_GROUP_ROLE_PRIORITY,
   UserInfo.JSON_PROPERTY_BIRTHDAY,
-  UserInfo.JSON_PROPERTY_NAME_COLOR
+  UserInfo.JSON_PROPERTY_NAME_COLOR,
+  UserInfo.JSON_PROPERTY_CREST
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class UserInfo {
@@ -85,6 +87,10 @@ public class UserInfo {
   public static final String JSON_PROPERTY_NAME_COLOR = "name_color";
   @jakarta.annotation.Nullable
   private String nameColor;
+
+  public static final String JSON_PROPERTY_CREST = "crest";
+  @jakarta.annotation.Nullable
+  private WornCrest crest;
 
   public UserInfo() { 
   }
@@ -329,6 +335,30 @@ public class UserInfo {
   }
 
 
+  public UserInfo crest(@jakarta.annotation.Nullable WornCrest crest) {
+    this.crest = crest;
+    return this;
+  }
+
+  /**
+   * Get crest
+   * @return crest
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_CREST)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public WornCrest getCrest() {
+    return crest;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_CREST)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setCrest(@jakarta.annotation.Nullable WornCrest crest) {
+    this.crest = crest;
+  }
+
+
   /**
    * Return true if this UserInfo object is equal to o.
    */
@@ -350,12 +380,13 @@ public class UserInfo {
         Objects.equals(this.groupRole, userInfo.groupRole) &&
         Objects.equals(this.groupRolePriority, userInfo.groupRolePriority) &&
         Objects.equals(this.birthday, userInfo.birthday) &&
-        Objects.equals(this.nameColor, userInfo.nameColor);
+        Objects.equals(this.nameColor, userInfo.nameColor) &&
+        Objects.equals(this.crest, userInfo.crest);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(publicKey, displayName, avatar, online, status, statusCustom, groupRole, groupRolePriority, birthday, nameColor);
+    return Objects.hash(publicKey, displayName, avatar, online, status, statusCustom, groupRole, groupRolePriority, birthday, nameColor, crest);
   }
 
   @Override
@@ -372,6 +403,7 @@ public class UserInfo {
     sb.append("    groupRolePriority: ").append(toIndentedString(groupRolePriority)).append("\n");
     sb.append("    birthday: ").append(toIndentedString(birthday)).append("\n");
     sb.append("    nameColor: ").append(toIndentedString(nameColor)).append("\n");
+    sb.append("    crest: ").append(toIndentedString(crest)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -467,6 +499,11 @@ public class UserInfo {
     // add `name_color` to the URL query string
     if (getNameColor() != null) {
       joiner.add(String.format("%sname_color%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getNameColor()))));
+    }
+
+    // add `crest` to the URL query string
+    if (getCrest() != null) {
+      joiner.add(getCrest().toUrlQueryString(prefix + "crest" + suffix));
     }
 
     return joiner.toString();

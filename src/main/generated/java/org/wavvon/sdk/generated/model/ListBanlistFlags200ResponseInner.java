@@ -36,6 +36,7 @@ import org.wavvon.sdk.generated.ApiClient;
   ListBanlistFlags200ResponseInner.JSON_PROPERTY_ID,
   ListBanlistFlags200ResponseInner.JSON_PROPERTY_SUBJECT_PUBKEY,
   ListBanlistFlags200ResponseInner.JSON_PROPERTY_SOURCE_HUB_PUBKEY,
+  ListBanlistFlags200ResponseInner.JSON_PROPERTY_SOURCE_NAME,
   ListBanlistFlags200ResponseInner.JSON_PROPERTY_REASON,
   ListBanlistFlags200ResponseInner.JSON_PROPERTY_LISTED_AT,
   ListBanlistFlags200ResponseInner.JSON_PROPERTY_RAISED_AT,
@@ -54,6 +55,10 @@ public class ListBanlistFlags200ResponseInner {
   public static final String JSON_PROPERTY_SOURCE_HUB_PUBKEY = "source_hub_pubkey";
   @jakarta.annotation.Nullable
   private String sourceHubPubkey;
+
+  public static final String JSON_PROPERTY_SOURCE_NAME = "source_name";
+  @jakarta.annotation.Nullable
+  private String sourceName;
 
   public static final String JSON_PROPERTY_REASON = "reason";
   @jakarta.annotation.Nullable
@@ -181,6 +186,30 @@ public class ListBanlistFlags200ResponseInner {
   }
 
 
+  public ListBanlistFlags200ResponseInner sourceName(@jakarta.annotation.Nullable String sourceName) {
+    this.sourceName = sourceName;
+    return this;
+  }
+
+  /**
+   * The followed source&#39;s hub name, while it is followed and a sync has reached it. Capability &#x60;moderation.pages&#x60;.
+   * @return sourceName
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_SOURCE_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getSourceName() {
+    return sourceName;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_SOURCE_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setSourceName(@jakarta.annotation.Nullable String sourceName) {
+    this.sourceName = sourceName;
+  }
+
+
   public ListBanlistFlags200ResponseInner reason(@jakarta.annotation.Nullable String reason) {
     this.reason = reason;
     return this;
@@ -292,6 +321,7 @@ public class ListBanlistFlags200ResponseInner {
     return Objects.equals(this.id, listBanlistFlags200ResponseInner.id) &&
         Objects.equals(this.subjectPubkey, listBanlistFlags200ResponseInner.subjectPubkey) &&
         Objects.equals(this.sourceHubPubkey, listBanlistFlags200ResponseInner.sourceHubPubkey) &&
+        Objects.equals(this.sourceName, listBanlistFlags200ResponseInner.sourceName) &&
         Objects.equals(this.reason, listBanlistFlags200ResponseInner.reason) &&
         Objects.equals(this.listedAt, listBanlistFlags200ResponseInner.listedAt) &&
         Objects.equals(this.raisedAt, listBanlistFlags200ResponseInner.raisedAt) &&
@@ -300,7 +330,7 @@ public class ListBanlistFlags200ResponseInner {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, subjectPubkey, sourceHubPubkey, reason, listedAt, raisedAt, status);
+    return Objects.hash(id, subjectPubkey, sourceHubPubkey, sourceName, reason, listedAt, raisedAt, status);
   }
 
   @Override
@@ -310,6 +340,7 @@ public class ListBanlistFlags200ResponseInner {
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    subjectPubkey: ").append(toIndentedString(subjectPubkey)).append("\n");
     sb.append("    sourceHubPubkey: ").append(toIndentedString(sourceHubPubkey)).append("\n");
+    sb.append("    sourceName: ").append(toIndentedString(sourceName)).append("\n");
     sb.append("    reason: ").append(toIndentedString(reason)).append("\n");
     sb.append("    listedAt: ").append(toIndentedString(listedAt)).append("\n");
     sb.append("    raisedAt: ").append(toIndentedString(raisedAt)).append("\n");
@@ -374,6 +405,11 @@ public class ListBanlistFlags200ResponseInner {
     // add `source_hub_pubkey` to the URL query string
     if (getSourceHubPubkey() != null) {
       joiner.add(String.format("%ssource_hub_pubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSourceHubPubkey()))));
+    }
+
+    // add `source_name` to the URL query string
+    if (getSourceName() != null) {
+      joiner.add(String.format("%ssource_name%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSourceName()))));
     }
 
     // add `reason` to the URL query string

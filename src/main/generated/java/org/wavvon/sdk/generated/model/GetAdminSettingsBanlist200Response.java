@@ -27,7 +27,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import org.wavvon.sdk.generated.model.CreateAdminBanlistSource201Response;
+import org.wavvon.sdk.generated.model.GetAdminSettingsBanlist200ResponseSourcesInner;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -47,7 +47,7 @@ public class GetAdminSettingsBanlist200Response {
 
   public static final String JSON_PROPERTY_SOURCES = "sources";
   @jakarta.annotation.Nullable
-  private List<CreateAdminBanlistSource201Response> sources = new ArrayList<>();
+  private List<GetAdminSettingsBanlist200ResponseSourcesInner> sources = new ArrayList<>();
 
   public GetAdminSettingsBanlist200Response() { 
   }
@@ -76,12 +76,12 @@ public class GetAdminSettingsBanlist200Response {
   }
 
 
-  public GetAdminSettingsBanlist200Response sources(@jakarta.annotation.Nullable List<CreateAdminBanlistSource201Response> sources) {
+  public GetAdminSettingsBanlist200Response sources(@jakarta.annotation.Nullable List<GetAdminSettingsBanlist200ResponseSourcesInner> sources) {
     this.sources = sources;
     return this;
   }
 
-  public GetAdminSettingsBanlist200Response addSourcesItem(CreateAdminBanlistSource201Response sourcesItem) {
+  public GetAdminSettingsBanlist200Response addSourcesItem(GetAdminSettingsBanlist200ResponseSourcesInner sourcesItem) {
     if (this.sources == null) {
       this.sources = new ArrayList<>();
     }
@@ -96,14 +96,14 @@ public class GetAdminSettingsBanlist200Response {
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_SOURCES)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public List<CreateAdminBanlistSource201Response> getSources() {
+  public List<GetAdminSettingsBanlist200ResponseSourcesInner> getSources() {
     return sources;
   }
 
 
   @JsonProperty(JSON_PROPERTY_SOURCES)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSources(@jakarta.annotation.Nullable List<CreateAdminBanlistSource201Response> sources) {
+  public void setSources(@jakarta.annotation.Nullable List<GetAdminSettingsBanlist200ResponseSourcesInner> sources) {
     this.sources = sources;
   }
 

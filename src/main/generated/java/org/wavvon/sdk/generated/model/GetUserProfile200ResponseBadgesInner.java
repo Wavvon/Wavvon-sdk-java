@@ -34,7 +34,10 @@ import org.wavvon.sdk.generated.ApiClient;
  */
 @JsonPropertyOrder({
   GetUserProfile200ResponseBadgesInner.JSON_PROPERTY_ID,
-  GetUserProfile200ResponseBadgesInner.JSON_PROPERTY_LABEL
+  GetUserProfile200ResponseBadgesInner.JSON_PROPERTY_LABEL,
+  GetUserProfile200ResponseBadgesInner.JSON_PROPERTY_ICON,
+  GetUserProfile200ResponseBadgesInner.JSON_PROPERTY_PROGRAM_PUBKEY,
+  GetUserProfile200ResponseBadgesInner.JSON_PROPERTY_HIDDEN
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class GetUserProfile200ResponseBadgesInner {
@@ -46,6 +49,18 @@ public class GetUserProfile200ResponseBadgesInner {
   @jakarta.annotation.Nullable
   private String label;
 
+  public static final String JSON_PROPERTY_ICON = "icon";
+  @jakarta.annotation.Nullable
+  private String icon;
+
+  public static final String JSON_PROPERTY_PROGRAM_PUBKEY = "program_pubkey";
+  @jakarta.annotation.Nullable
+  private String programPubkey;
+
+  public static final String JSON_PROPERTY_HIDDEN = "hidden";
+  @jakarta.annotation.Nullable
+  private Boolean hidden;
+
   public GetUserProfile200ResponseBadgesInner() { 
   }
 
@@ -55,7 +70,7 @@ public class GetUserProfile200ResponseBadgesInner {
   }
 
   /**
-   * Get id
+   * The catalogue badge id (&#x60;GET /badges/defs&#x60;), stable across levels: the id &#x60;PATCH /me&#x60; &#x60;hidden_badges&#x60; names.
    * @return id
    */
   @jakarta.annotation.Nullable
@@ -79,7 +94,7 @@ public class GetUserProfile200ResponseBadgesInner {
   }
 
   /**
-   * Get label
+   * The name of the level held, else the badge&#39;s name.
    * @return label
    */
   @jakarta.annotation.Nullable
@@ -97,6 +112,78 @@ public class GetUserProfile200ResponseBadgesInner {
   }
 
 
+  public GetUserProfile200ResponseBadgesInner icon(@jakarta.annotation.Nullable String icon) {
+    this.icon = icon;
+    return this;
+  }
+
+  /**
+   * The badge&#39;s icon, when it has one.
+   * @return icon
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ICON)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getIcon() {
+    return icon;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ICON)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setIcon(@jakarta.annotation.Nullable String icon) {
+    this.icon = icon;
+  }
+
+
+  public GetUserProfile200ResponseBadgesInner programPubkey(@jakarta.annotation.Nullable String programPubkey) {
+    this.programPubkey = programPubkey;
+    return this;
+  }
+
+  /**
+   * The program that owns the badge, when a program made it.
+   * @return programPubkey
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_PROGRAM_PUBKEY)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getProgramPubkey() {
+    return programPubkey;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_PROGRAM_PUBKEY)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setProgramPubkey(@jakarta.annotation.Nullable String programPubkey) {
+    this.programPubkey = programPubkey;
+  }
+
+
+  public GetUserProfile200ResponseBadgesInner hidden(@jakarta.annotation.Nullable Boolean hidden) {
+    this.hidden = hidden;
+    return this;
+  }
+
+  /**
+   * Only present, and true, on the holder&#39;s own read of a badge they hid from others. Everyone else&#39;s read omits hidden badges. Behind the &#x60;badges.hide&#x60; capability.
+   * @return hidden
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_HIDDEN)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getHidden() {
+    return hidden;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_HIDDEN)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setHidden(@jakarta.annotation.Nullable Boolean hidden) {
+    this.hidden = hidden;
+  }
+
+
   /**
    * Return true if this getUserProfile_200_response_badges_inner object is equal to o.
    */
@@ -110,12 +197,15 @@ public class GetUserProfile200ResponseBadgesInner {
     }
     GetUserProfile200ResponseBadgesInner getUserProfile200ResponseBadgesInner = (GetUserProfile200ResponseBadgesInner) o;
     return Objects.equals(this.id, getUserProfile200ResponseBadgesInner.id) &&
-        Objects.equals(this.label, getUserProfile200ResponseBadgesInner.label);
+        Objects.equals(this.label, getUserProfile200ResponseBadgesInner.label) &&
+        Objects.equals(this.icon, getUserProfile200ResponseBadgesInner.icon) &&
+        Objects.equals(this.programPubkey, getUserProfile200ResponseBadgesInner.programPubkey) &&
+        Objects.equals(this.hidden, getUserProfile200ResponseBadgesInner.hidden);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, label);
+    return Objects.hash(id, label, icon, programPubkey, hidden);
   }
 
   @Override
@@ -124,6 +214,9 @@ public class GetUserProfile200ResponseBadgesInner {
     sb.append("class GetUserProfile200ResponseBadgesInner {\n");
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    label: ").append(toIndentedString(label)).append("\n");
+    sb.append("    icon: ").append(toIndentedString(icon)).append("\n");
+    sb.append("    programPubkey: ").append(toIndentedString(programPubkey)).append("\n");
+    sb.append("    hidden: ").append(toIndentedString(hidden)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -179,6 +272,21 @@ public class GetUserProfile200ResponseBadgesInner {
     // add `label` to the URL query string
     if (getLabel() != null) {
       joiner.add(String.format("%slabel%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getLabel()))));
+    }
+
+    // add `icon` to the URL query string
+    if (getIcon() != null) {
+      joiner.add(String.format("%sicon%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIcon()))));
+    }
+
+    // add `program_pubkey` to the URL query string
+    if (getProgramPubkey() != null) {
+      joiner.add(String.format("%sprogram_pubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getProgramPubkey()))));
+    }
+
+    // add `hidden` to the URL query string
+    if (getHidden() != null) {
+      joiner.add(String.format("%shidden%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getHidden()))));
     }
 
     return joiner.toString();

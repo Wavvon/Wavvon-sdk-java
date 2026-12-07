@@ -37,6 +37,7 @@ import org.wavvon.sdk.generated.ApiClient;
  */
 @JsonPropertyOrder({
   UpdateMeRequest.JSON_PROPERTY_DISPLAY_NAME,
+  UpdateMeRequest.JSON_PROPERTY_CREST_HUB_URL,
   UpdateMeRequest.JSON_PROPERTY_AVATAR,
   UpdateMeRequest.JSON_PROPERTY_BIO,
   UpdateMeRequest.JSON_PROPERTY_PRONOUNS,
@@ -46,6 +47,7 @@ import org.wavvon.sdk.generated.ApiClient;
   UpdateMeRequest.JSON_PROPERTY_COVER,
   UpdateMeRequest.JSON_PROPERTY_FAVORITE_HUBS,
   UpdateMeRequest.JSON_PROPERTY_SHOW_HUBS,
+  UpdateMeRequest.JSON_PROPERTY_HIDDEN_BADGES,
   UpdateMeRequest.JSON_PROPERTY_FINDABLE_BY_ALLIES,
   UpdateMeRequest.JSON_PROPERTY_WIDGET_HIDDEN,
   UpdateMeRequest.JSON_PROPERTY_BIRTHDAY,
@@ -56,6 +58,10 @@ public class UpdateMeRequest {
   public static final String JSON_PROPERTY_DISPLAY_NAME = "display_name";
   @jakarta.annotation.Nullable
   private String displayName;
+
+  public static final String JSON_PROPERTY_CREST_HUB_URL = "crest_hub_url";
+  @jakarta.annotation.Nullable
+  private String crestHubUrl;
 
   public static final String JSON_PROPERTY_AVATAR = "avatar";
   @jakarta.annotation.Nullable
@@ -92,6 +98,10 @@ public class UpdateMeRequest {
   public static final String JSON_PROPERTY_SHOW_HUBS = "show_hubs";
   @jakarta.annotation.Nullable
   private Boolean showHubs;
+
+  public static final String JSON_PROPERTY_HIDDEN_BADGES = "hidden_badges";
+  @jakarta.annotation.Nullable
+  private List<String> hiddenBadges = new ArrayList<>();
 
   public static final String JSON_PROPERTY_FINDABLE_BY_ALLIES = "findable_by_allies";
   @jakarta.annotation.Nullable
@@ -133,6 +143,30 @@ public class UpdateMeRequest {
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public void setDisplayName(@jakarta.annotation.Nullable String displayName) {
     this.displayName = displayName;
+  }
+
+
+  public UpdateMeRequest crestHubUrl(@jakarta.annotation.Nullable String crestHubUrl) {
+    this.crestHubUrl = crestHubUrl;
+    return this;
+  }
+
+  /**
+   * The hub whose crest to wear here; empty for none. Refused (400) when that hub says the caller holds none.
+   * @return crestHubUrl
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_CREST_HUB_URL)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getCrestHubUrl() {
+    return crestHubUrl;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_CREST_HUB_URL)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setCrestHubUrl(@jakarta.annotation.Nullable String crestHubUrl) {
+    this.crestHubUrl = crestHubUrl;
   }
 
 
@@ -360,6 +394,38 @@ public class UpdateMeRequest {
   }
 
 
+  public UpdateMeRequest hiddenBadges(@jakarta.annotation.Nullable List<String> hiddenBadges) {
+    this.hiddenBadges = hiddenBadges;
+    return this;
+  }
+
+  public UpdateMeRequest addHiddenBadgesItem(String hiddenBadgesItem) {
+    if (this.hiddenBadges == null) {
+      this.hiddenBadges = new ArrayList<>();
+    }
+    this.hiddenBadges.add(hiddenBadgesItem);
+    return this;
+  }
+
+  /**
+   * Ids of badges (the &#x60;id&#x60; in &#x60;GET /users/{pubkey}/profile&#x60; badges) to hide from other members on this hub&#39;s card. Full replacement; &#x60;[]&#x60; unhides all. At most 200 non-empty ids, else 400. Behind the &#x60;badges.hide&#x60; capability.
+   * @return hiddenBadges
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_HIDDEN_BADGES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<String> getHiddenBadges() {
+    return hiddenBadges;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_HIDDEN_BADGES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setHiddenBadges(@jakarta.annotation.Nullable List<String> hiddenBadges) {
+    this.hiddenBadges = hiddenBadges;
+  }
+
+
   public UpdateMeRequest findableByAllies(@jakarta.annotation.Nullable Boolean findableByAllies) {
     this.findableByAllies = findableByAllies;
     return this;
@@ -469,6 +535,7 @@ public class UpdateMeRequest {
     }
     UpdateMeRequest updateMeRequest = (UpdateMeRequest) o;
     return Objects.equals(this.displayName, updateMeRequest.displayName) &&
+        Objects.equals(this.crestHubUrl, updateMeRequest.crestHubUrl) &&
         Objects.equals(this.avatar, updateMeRequest.avatar) &&
         Objects.equals(this.bio, updateMeRequest.bio) &&
         Objects.equals(this.pronouns, updateMeRequest.pronouns) &&
@@ -478,6 +545,7 @@ public class UpdateMeRequest {
         Objects.equals(this.cover, updateMeRequest.cover) &&
         Objects.equals(this.favoriteHubs, updateMeRequest.favoriteHubs) &&
         Objects.equals(this.showHubs, updateMeRequest.showHubs) &&
+        Objects.equals(this.hiddenBadges, updateMeRequest.hiddenBadges) &&
         Objects.equals(this.findableByAllies, updateMeRequest.findableByAllies) &&
         Objects.equals(this.widgetHidden, updateMeRequest.widgetHidden) &&
         Objects.equals(this.birthday, updateMeRequest.birthday) &&
@@ -486,7 +554,7 @@ public class UpdateMeRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(displayName, avatar, bio, pronouns, statusMessage, activities, accentColor, cover, favoriteHubs, showHubs, findableByAllies, widgetHidden, birthday, nameColor);
+    return Objects.hash(displayName, crestHubUrl, avatar, bio, pronouns, statusMessage, activities, accentColor, cover, favoriteHubs, showHubs, hiddenBadges, findableByAllies, widgetHidden, birthday, nameColor);
   }
 
   @Override
@@ -494,6 +562,7 @@ public class UpdateMeRequest {
     StringBuilder sb = new StringBuilder();
     sb.append("class UpdateMeRequest {\n");
     sb.append("    displayName: ").append(toIndentedString(displayName)).append("\n");
+    sb.append("    crestHubUrl: ").append(toIndentedString(crestHubUrl)).append("\n");
     sb.append("    avatar: ").append(toIndentedString(avatar)).append("\n");
     sb.append("    bio: ").append(toIndentedString(bio)).append("\n");
     sb.append("    pronouns: ").append(toIndentedString(pronouns)).append("\n");
@@ -503,6 +572,7 @@ public class UpdateMeRequest {
     sb.append("    cover: ").append(toIndentedString(cover)).append("\n");
     sb.append("    favoriteHubs: ").append(toIndentedString(favoriteHubs)).append("\n");
     sb.append("    showHubs: ").append(toIndentedString(showHubs)).append("\n");
+    sb.append("    hiddenBadges: ").append(toIndentedString(hiddenBadges)).append("\n");
     sb.append("    findableByAllies: ").append(toIndentedString(findableByAllies)).append("\n");
     sb.append("    widgetHidden: ").append(toIndentedString(widgetHidden)).append("\n");
     sb.append("    birthday: ").append(toIndentedString(birthday)).append("\n");
@@ -559,6 +629,11 @@ public class UpdateMeRequest {
       joiner.add(String.format("%sdisplay_name%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getDisplayName()))));
     }
 
+    // add `crest_hub_url` to the URL query string
+    if (getCrestHubUrl() != null) {
+      joiner.add(String.format("%screst_hub_url%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCrestHubUrl()))));
+    }
+
     // add `avatar` to the URL query string
     if (getAvatar() != null) {
       joiner.add(String.format("%savatar%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAvatar()))));
@@ -607,6 +682,15 @@ public class UpdateMeRequest {
     // add `show_hubs` to the URL query string
     if (getShowHubs() != null) {
       joiner.add(String.format("%sshow_hubs%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getShowHubs()))));
+    }
+
+    // add `hidden_badges` to the URL query string
+    if (getHiddenBadges() != null) {
+      for (int i = 0; i < getHiddenBadges().size(); i++) {
+        joiner.add(String.format("%shidden_badges%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
+            ApiClient.urlEncode(ApiClient.valueToString(getHiddenBadges().get(i)))));
+      }
     }
 
     // add `findable_by_allies` to the URL query string

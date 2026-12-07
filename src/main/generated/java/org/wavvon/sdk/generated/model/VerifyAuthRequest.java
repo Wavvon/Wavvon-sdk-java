@@ -177,7 +177,7 @@ public class VerifyAuthRequest {
   }
 
   /**
-   * Required for invite-only hubs
+   * Required for invite-only hubs. An invite bound to the caller&#39;s key (&#x60;bound_pubkey&#x60;, answering to the presented key, its canonical identity or its master) also stands in for the admission challenge and seats the caller &#x60;approved&#x60;, skipping &#x60;require_approval&#x60; and the join application; the member may then declare an app profile without &#x60;apps.register&#x60; (capability &#x60;apps.boundinvite&#x60;). A ban-evasion match is still held pending.
    * @return inviteCode
    */
   @jakarta.annotation.Nullable

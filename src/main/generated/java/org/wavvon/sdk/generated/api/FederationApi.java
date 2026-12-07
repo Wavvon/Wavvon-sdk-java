@@ -18,6 +18,7 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
+import org.wavvon.sdk.generated.model.AllianceRoleEntry;
 import org.wavvon.sdk.generated.model.CreateAdminBanlistOverride201Response;
 import org.wavvon.sdk.generated.model.CreateAdminBanlistOverrideRequest;
 import org.wavvon.sdk.generated.model.CreateAdminBanlistSource201Response;
@@ -41,6 +42,7 @@ import org.wavvon.sdk.generated.model.ListAdminBanlistOverrides200ResponseInner;
 import org.wavvon.sdk.generated.model.ListAdminBanlistSources200ResponseInner;
 import org.wavvon.sdk.generated.model.ListBanlistFlags200ResponseInner;
 import org.wavvon.sdk.generated.model.PostDetail;
+import org.wavvon.sdk.generated.model.PushFederationAllianceRolesRequest;
 import org.wavvon.sdk.generated.model.ReplyView;
 import org.wavvon.sdk.generated.model.SignAdminDirectoryListingRequest;
 import org.wavvon.sdk.generated.model.UpdateAdminBanlistSourcesRequest;
@@ -612,7 +614,7 @@ public class FederationApi {
 
   /**
    * A peer hub creates a post in a shared forum channel
-   * Requires &#x60;forum_remote_write &#x3D; posts_and_replies&#x60;.
+   * Requires &#x60;forum.posts.create&#x60; for the visitor on the channel.
    * @param channelId  (required)
    * @param createFederationForumChannelPostRequest  (required)
    * @return PostDetail
@@ -625,7 +627,7 @@ public class FederationApi {
 
   /**
    * A peer hub creates a post in a shared forum channel
-   * Requires &#x60;forum_remote_write &#x3D; posts_and_replies&#x60;.
+   * Requires &#x60;forum.posts.create&#x60; for the visitor on the channel.
    * @param channelId  (required)
    * @param createFederationForumChannelPostRequest  (required)
    * @return ApiResponse&lt;PostDetail&gt;
@@ -1493,6 +1495,104 @@ public class FederationApi {
   }
 
   /**
+   * A member hub asks for this hub&#39;s copy of an alliance&#39;s role list
+   * Tombstones included, so a hub that missed a removal does not bring the role back.
+   * @param allianceId  (required)
+   * @return List&lt;AllianceRoleEntry&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<AllianceRoleEntry> getFederationAllianceRoles(String allianceId) throws ApiException {
+    ApiResponse<List<AllianceRoleEntry>> localVarResponse = getFederationAllianceRolesWithHttpInfo(allianceId);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * A member hub asks for this hub&#39;s copy of an alliance&#39;s role list
+   * Tombstones included, so a hub that missed a removal does not bring the role back.
+   * @param allianceId  (required)
+   * @return ApiResponse&lt;List&lt;AllianceRoleEntry&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<AllianceRoleEntry>> getFederationAllianceRolesWithHttpInfo(String allianceId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getFederationAllianceRolesRequestBuilder(allianceId);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getFederationAllianceRoles", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<AllianceRoleEntry>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<AllianceRoleEntry>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<AllianceRoleEntry>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getFederationAllianceRolesRequestBuilder(String allianceId) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling getFederationAllianceRoles");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/alliance-roles";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "alliance_id";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("alliance_id", allianceId));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Signed export of this hub&#39;s ban list (public)
    * Subscribing hubs poll this feed; the Ed25519 signature is the authority. Served only while the owner has &#x60;publish_banlist&#x60; on (off by default, &#x60;PATCH /admin/settings/banlist&#x60;); 404 otherwise.
    * @return GetFederationBanlist200Response
@@ -2089,8 +2189,89 @@ public class FederationApi {
   }
 
   /**
+   * A member hub pushes changed alliance roles
+   * Last write wins by &#x60;updated_at&#x60;; a &#x60;deleted&#x60; entry removes the role, its holders and the channel permissions naming it. Only a hub in the alliance may push, and an id belonging to another alliance is ignored.
+   * @param pushFederationAllianceRolesRequest  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void pushFederationAllianceRoles(PushFederationAllianceRolesRequest pushFederationAllianceRolesRequest) throws ApiException {
+    pushFederationAllianceRolesWithHttpInfo(pushFederationAllianceRolesRequest);
+  }
+
+  /**
+   * A member hub pushes changed alliance roles
+   * Last write wins by &#x60;updated_at&#x60;; a &#x60;deleted&#x60; entry removes the role, its holders and the channel permissions naming it. Only a hub in the alliance may push, and an id belonging to another alliance is ignored.
+   * @param pushFederationAllianceRolesRequest  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> pushFederationAllianceRolesWithHttpInfo(PushFederationAllianceRolesRequest pushFederationAllianceRolesRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = pushFederationAllianceRolesRequestBuilder(pushFederationAllianceRolesRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("pushFederationAllianceRoles", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder pushFederationAllianceRolesRequestBuilder(PushFederationAllianceRolesRequest pushFederationAllianceRolesRequest) throws ApiException {
+    // verify the required parameter 'pushFederationAllianceRolesRequest' is set
+    if (pushFederationAllianceRolesRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'pushFederationAllianceRolesRequest' when calling pushFederationAllianceRoles");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/alliance-roles";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(pushFederationAllianceRolesRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Sign a directory entry for the hub discovery service
-   * Returns &#x60;canonical_payload&#x60; (sorted keys: bio, hub_url, invite_code when given, language, nonce, tags, and &#x60;theme_preview_url&#x60; when the hub has a default theme with a preview), the hub key and its signature.
+   * Returns &#x60;canonical_payload&#x60; (sorted keys: bio, hub_url, invite_code when given, languages, nonce, tags, and &#x60;theme_preview_url&#x60; when the hub has a default theme with a preview), the hub key and its signature.
    * @param signAdminDirectoryListingRequest  (required)
    * @throws ApiException if fails to make API call
    */
@@ -2100,7 +2281,7 @@ public class FederationApi {
 
   /**
    * Sign a directory entry for the hub discovery service
-   * Returns &#x60;canonical_payload&#x60; (sorted keys: bio, hub_url, invite_code when given, language, nonce, tags, and &#x60;theme_preview_url&#x60; when the hub has a default theme with a preview), the hub key and its signature.
+   * Returns &#x60;canonical_payload&#x60; (sorted keys: bio, hub_url, invite_code when given, languages, nonce, tags, and &#x60;theme_preview_url&#x60; when the hub has a default theme with a preview), the hub key and its signature.
    * @param signAdminDirectoryListingRequest  (required)
    * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call

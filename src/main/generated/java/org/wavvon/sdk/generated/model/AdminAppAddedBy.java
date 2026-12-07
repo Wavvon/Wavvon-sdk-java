@@ -30,133 +30,75 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * GetAdminSettingsModeration200Response
+ * The identity that made the invite bound to this program&#39;s key, when there is one.
  */
 @JsonPropertyOrder({
-  GetAdminSettingsModeration200Response.JSON_PROPERTY_WEBHOOK_URL,
-  GetAdminSettingsModeration200Response.JSON_PROPERTY_WEBHOOK_SECRET_SET,
-  GetAdminSettingsModeration200Response.JSON_PROPERTY_CIRCUIT_OPEN,
-  GetAdminSettingsModeration200Response.JSON_PROPERTY_CIRCUIT_OPEN_UNTIL
+  AdminAppAddedBy.JSON_PROPERTY_PUBKEY,
+  AdminAppAddedBy.JSON_PROPERTY_DISPLAY_NAME
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
-public class GetAdminSettingsModeration200Response {
-  public static final String JSON_PROPERTY_WEBHOOK_URL = "webhook_url";
-  @jakarta.annotation.Nullable
-  private String webhookUrl;
-
-  public static final String JSON_PROPERTY_WEBHOOK_SECRET_SET = "webhook_secret_set";
+public class AdminAppAddedBy {
+  public static final String JSON_PROPERTY_PUBKEY = "pubkey";
   @jakarta.annotation.Nonnull
-  private Boolean webhookSecretSet;
+  private String pubkey;
 
-  public static final String JSON_PROPERTY_CIRCUIT_OPEN = "circuit_open";
-  @jakarta.annotation.Nonnull
-  private Boolean circuitOpen;
-
-  public static final String JSON_PROPERTY_CIRCUIT_OPEN_UNTIL = "circuit_open_until";
+  public static final String JSON_PROPERTY_DISPLAY_NAME = "display_name";
   @jakarta.annotation.Nullable
-  private Long circuitOpenUntil;
+  private String displayName;
 
-  public GetAdminSettingsModeration200Response() { 
+  public AdminAppAddedBy() { 
   }
 
-  public GetAdminSettingsModeration200Response webhookUrl(@jakarta.annotation.Nullable String webhookUrl) {
-    this.webhookUrl = webhookUrl;
+  public AdminAppAddedBy pubkey(@jakarta.annotation.Nonnull String pubkey) {
+    this.pubkey = pubkey;
     return this;
   }
 
   /**
-   * Omitted unless set.
-   * @return webhookUrl
+   * Get pubkey
+   * @return pubkey
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_PUBKEY)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public String getPubkey() {
+    return pubkey;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_PUBKEY)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setPubkey(@jakarta.annotation.Nonnull String pubkey) {
+    this.pubkey = pubkey;
+  }
+
+
+  public AdminAppAddedBy displayName(@jakarta.annotation.Nullable String displayName) {
+    this.displayName = displayName;
+    return this;
+  }
+
+  /**
+   * Get displayName
+   * @return displayName
    */
   @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_WEBHOOK_URL)
+  @JsonProperty(JSON_PROPERTY_DISPLAY_NAME)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getWebhookUrl() {
-    return webhookUrl;
+  public String getDisplayName() {
+    return displayName;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_WEBHOOK_URL)
+  @JsonProperty(JSON_PROPERTY_DISPLAY_NAME)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setWebhookUrl(@jakarta.annotation.Nullable String webhookUrl) {
-    this.webhookUrl = webhookUrl;
-  }
-
-
-  public GetAdminSettingsModeration200Response webhookSecretSet(@jakarta.annotation.Nonnull Boolean webhookSecretSet) {
-    this.webhookSecretSet = webhookSecretSet;
-    return this;
-  }
-
-  /**
-   * Get webhookSecretSet
-   * @return webhookSecretSet
-   */
-  @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_WEBHOOK_SECRET_SET)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public Boolean getWebhookSecretSet() {
-    return webhookSecretSet;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_WEBHOOK_SECRET_SET)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setWebhookSecretSet(@jakarta.annotation.Nonnull Boolean webhookSecretSet) {
-    this.webhookSecretSet = webhookSecretSet;
-  }
-
-
-  public GetAdminSettingsModeration200Response circuitOpen(@jakarta.annotation.Nonnull Boolean circuitOpen) {
-    this.circuitOpen = circuitOpen;
-    return this;
-  }
-
-  /**
-   * Get circuitOpen
-   * @return circuitOpen
-   */
-  @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_CIRCUIT_OPEN)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public Boolean getCircuitOpen() {
-    return circuitOpen;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_CIRCUIT_OPEN)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setCircuitOpen(@jakarta.annotation.Nonnull Boolean circuitOpen) {
-    this.circuitOpen = circuitOpen;
-  }
-
-
-  public GetAdminSettingsModeration200Response circuitOpenUntil(@jakarta.annotation.Nullable Long circuitOpenUntil) {
-    this.circuitOpenUntil = circuitOpenUntil;
-    return this;
-  }
-
-  /**
-   * Get circuitOpenUntil
-   * @return circuitOpenUntil
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_CIRCUIT_OPEN_UNTIL)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public Long getCircuitOpenUntil() {
-    return circuitOpenUntil;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_CIRCUIT_OPEN_UNTIL)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setCircuitOpenUntil(@jakarta.annotation.Nullable Long circuitOpenUntil) {
-    this.circuitOpenUntil = circuitOpenUntil;
+  public void setDisplayName(@jakarta.annotation.Nullable String displayName) {
+    this.displayName = displayName;
   }
 
 
   /**
-   * Return true if this getAdminSettingsModeration_200_response object is equal to o.
+   * Return true if this AdminApp_added_by object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -166,26 +108,22 @@ public class GetAdminSettingsModeration200Response {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    GetAdminSettingsModeration200Response getAdminSettingsModeration200Response = (GetAdminSettingsModeration200Response) o;
-    return Objects.equals(this.webhookUrl, getAdminSettingsModeration200Response.webhookUrl) &&
-        Objects.equals(this.webhookSecretSet, getAdminSettingsModeration200Response.webhookSecretSet) &&
-        Objects.equals(this.circuitOpen, getAdminSettingsModeration200Response.circuitOpen) &&
-        Objects.equals(this.circuitOpenUntil, getAdminSettingsModeration200Response.circuitOpenUntil);
+    AdminAppAddedBy adminAppAddedBy = (AdminAppAddedBy) o;
+    return Objects.equals(this.pubkey, adminAppAddedBy.pubkey) &&
+        Objects.equals(this.displayName, adminAppAddedBy.displayName);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(webhookUrl, webhookSecretSet, circuitOpen, circuitOpenUntil);
+    return Objects.hash(pubkey, displayName);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class GetAdminSettingsModeration200Response {\n");
-    sb.append("    webhookUrl: ").append(toIndentedString(webhookUrl)).append("\n");
-    sb.append("    webhookSecretSet: ").append(toIndentedString(webhookSecretSet)).append("\n");
-    sb.append("    circuitOpen: ").append(toIndentedString(circuitOpen)).append("\n");
-    sb.append("    circuitOpenUntil: ").append(toIndentedString(circuitOpenUntil)).append("\n");
+    sb.append("class AdminAppAddedBy {\n");
+    sb.append("    pubkey: ").append(toIndentedString(pubkey)).append("\n");
+    sb.append("    displayName: ").append(toIndentedString(displayName)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -233,24 +171,14 @@ public class GetAdminSettingsModeration200Response {
 
     StringJoiner joiner = new StringJoiner("&");
 
-    // add `webhook_url` to the URL query string
-    if (getWebhookUrl() != null) {
-      joiner.add(String.format("%swebhook_url%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getWebhookUrl()))));
+    // add `pubkey` to the URL query string
+    if (getPubkey() != null) {
+      joiner.add(String.format("%spubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPubkey()))));
     }
 
-    // add `webhook_secret_set` to the URL query string
-    if (getWebhookSecretSet() != null) {
-      joiner.add(String.format("%swebhook_secret_set%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getWebhookSecretSet()))));
-    }
-
-    // add `circuit_open` to the URL query string
-    if (getCircuitOpen() != null) {
-      joiner.add(String.format("%scircuit_open%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCircuitOpen()))));
-    }
-
-    // add `circuit_open_until` to the URL query string
-    if (getCircuitOpenUntil() != null) {
-      joiner.add(String.format("%scircuit_open_until%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCircuitOpenUntil()))));
+    // add `display_name` to the URL query string
+    if (getDisplayName() != null) {
+      joiner.add(String.format("%sdisplay_name%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getDisplayName()))));
     }
 
     return joiner.toString();

@@ -37,6 +37,7 @@ import org.wavvon.sdk.generated.ApiClient;
   ListPendingBadges200ResponseInner.JSON_PROPERTY_ID,
   ListPendingBadges200ResponseInner.JSON_PROPERTY_FROM_HUB_PUBKEY,
   ListPendingBadges200ResponseInner.JSON_PROPERTY_FROM_HUB_URL,
+  ListPendingBadges200ResponseInner.JSON_PROPERTY_FROM_HUB_NAME,
   ListPendingBadges200ResponseInner.JSON_PROPERTY_LABEL,
   ListPendingBadges200ResponseInner.JSON_PROPERTY_NOTE,
   ListPendingBadges200ResponseInner.JSON_PROPERTY_PAYLOAD,
@@ -56,6 +57,10 @@ public class ListPendingBadges200ResponseInner {
   @jakarta.annotation.Nullable
   private String fromHubUrl;
 
+  public static final String JSON_PROPERTY_FROM_HUB_NAME = "from_hub_name";
+  @jakarta.annotation.Nullable
+  private String fromHubName;
+
   public static final String JSON_PROPERTY_LABEL = "label";
   @jakarta.annotation.Nullable
   private String label;
@@ -70,7 +75,7 @@ public class ListPendingBadges200ResponseInner {
 
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
   @jakarta.annotation.Nullable
-  private String createdAt;
+  private Long createdAt;
 
   public ListPendingBadges200ResponseInner() { 
   }
@@ -147,6 +152,30 @@ public class ListPendingBadges200ResponseInner {
   }
 
 
+  public ListPendingBadges200ResponseInner fromHubName(@jakarta.annotation.Nullable String fromHubName) {
+    this.fromHubName = fromHubName;
+    return this;
+  }
+
+  /**
+   * The issuing hub&#39;s name as it sent it with the offer; null when it did not. Capability &#x60;links.names&#x60;.
+   * @return fromHubName
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_FROM_HUB_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getFromHubName() {
+    return fromHubName;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_FROM_HUB_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setFromHubName(@jakarta.annotation.Nullable String fromHubName) {
+    this.fromHubName = fromHubName;
+  }
+
+
   public ListPendingBadges200ResponseInner label(@jakarta.annotation.Nullable String label) {
     this.label = label;
     return this;
@@ -219,7 +248,7 @@ public class ListPendingBadges200ResponseInner {
   }
 
 
-  public ListPendingBadges200ResponseInner createdAt(@jakarta.annotation.Nullable String createdAt) {
+  public ListPendingBadges200ResponseInner createdAt(@jakarta.annotation.Nullable Long createdAt) {
     this.createdAt = createdAt;
     return this;
   }
@@ -231,14 +260,14 @@ public class ListPendingBadges200ResponseInner {
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getCreatedAt() {
+  public Long getCreatedAt() {
     return createdAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedAt(@jakarta.annotation.Nullable String createdAt) {
+  public void setCreatedAt(@jakarta.annotation.Nullable Long createdAt) {
     this.createdAt = createdAt;
   }
 
@@ -258,6 +287,7 @@ public class ListPendingBadges200ResponseInner {
     return Objects.equals(this.id, listPendingBadges200ResponseInner.id) &&
         Objects.equals(this.fromHubPubkey, listPendingBadges200ResponseInner.fromHubPubkey) &&
         Objects.equals(this.fromHubUrl, listPendingBadges200ResponseInner.fromHubUrl) &&
+        Objects.equals(this.fromHubName, listPendingBadges200ResponseInner.fromHubName) &&
         Objects.equals(this.label, listPendingBadges200ResponseInner.label) &&
         Objects.equals(this.note, listPendingBadges200ResponseInner.note) &&
         Objects.equals(this.payload, listPendingBadges200ResponseInner.payload) &&
@@ -266,7 +296,7 @@ public class ListPendingBadges200ResponseInner {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, fromHubPubkey, fromHubUrl, label, note, payload, createdAt);
+    return Objects.hash(id, fromHubPubkey, fromHubUrl, fromHubName, label, note, payload, createdAt);
   }
 
   @Override
@@ -276,6 +306,7 @@ public class ListPendingBadges200ResponseInner {
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    fromHubPubkey: ").append(toIndentedString(fromHubPubkey)).append("\n");
     sb.append("    fromHubUrl: ").append(toIndentedString(fromHubUrl)).append("\n");
+    sb.append("    fromHubName: ").append(toIndentedString(fromHubName)).append("\n");
     sb.append("    label: ").append(toIndentedString(label)).append("\n");
     sb.append("    note: ").append(toIndentedString(note)).append("\n");
     sb.append("    payload: ").append(toIndentedString(payload)).append("\n");
@@ -340,6 +371,11 @@ public class ListPendingBadges200ResponseInner {
     // add `from_hub_url` to the URL query string
     if (getFromHubUrl() != null) {
       joiner.add(String.format("%sfrom_hub_url%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getFromHubUrl()))));
+    }
+
+    // add `from_hub_name` to the URL query string
+    if (getFromHubName() != null) {
+      joiner.add(String.format("%sfrom_hub_name%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getFromHubName()))));
     }
 
     // add `label` to the URL query string

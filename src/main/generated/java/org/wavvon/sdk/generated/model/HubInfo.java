@@ -29,6 +29,7 @@ import java.util.Arrays;
 import java.util.List;
 import org.wavvon.sdk.generated.model.HubInfoBadgesInner;
 import org.wavvon.sdk.generated.model.HubInfoCertRequirement;
+import org.wavvon.sdk.generated.model.HubInfoMessageDisclosuresInner;
 import org.wavvon.sdk.generated.model.HubInfoTheme;
 import org.wavvon.sdk.generated.model.HubLanguages;
 import org.wavvon.sdk.generated.model.Landing;
@@ -51,11 +52,13 @@ import org.wavvon.sdk.generated.ApiClient;
   HubInfo.JSON_PROPERTY_LANDING,
   HubInfo.JSON_PROPERTY_THEME,
   HubInfo.JSON_PROPERTY_LANGUAGES,
+  HubInfo.JSON_PROPERTY_MESSAGE_DISCLOSURES,
   HubInfo.JSON_PROPERTY_INVITE_ONLY,
   HubInfo.JSON_PROPERTY_MIN_SECURITY_LEVEL,
   HubInfo.JSON_PROPERTY_CHALLENGE_MODE,
   HubInfo.JSON_PROPERTY_FARM_URL,
   HubInfo.JSON_PROPERTY_SELF_TAGS,
+  HubInfo.JSON_PROPERTY_SPOKEN_LANGUAGES,
   HubInfo.JSON_PROPERTY_NSFW,
   HubInfo.JSON_PROPERTY_BADGES,
   HubInfo.JSON_PROPERTY_CERT_REQUIREMENT,
@@ -65,8 +68,6 @@ import org.wavvon.sdk.generated.ApiClient;
   HubInfo.JSON_PROPERTY_LAN_MODE,
   HubInfo.JSON_PROPERTY_LAN_TLS,
   HubInfo.JSON_PROPERTY_LAN_FINGERPRINT,
-  HubInfo.JSON_PROPERTY_WELCOME_LABEL,
-  HubInfo.JSON_PROPERTY_WELCOME_INVITE_URL,
   HubInfo.JSON_PROPERTY_FAREWELL_LABEL,
   HubInfo.JSON_PROPERTY_TIMEZONE,
   HubInfo.JSON_PROPERTY_BIRTHDAYS_ENABLED,
@@ -114,6 +115,10 @@ public class HubInfo {
   public static final String JSON_PROPERTY_LANGUAGES = "languages";
   @jakarta.annotation.Nullable
   private HubLanguages languages;
+
+  public static final String JSON_PROPERTY_MESSAGE_DISCLOSURES = "message_disclosures";
+  @jakarta.annotation.Nullable
+  private List<HubInfoMessageDisclosuresInner> messageDisclosures = new ArrayList<>();
 
   public static final String JSON_PROPERTY_INVITE_ONLY = "invite_only";
   @jakarta.annotation.Nonnull
@@ -174,6 +179,10 @@ public class HubInfo {
   @jakarta.annotation.Nonnull
   private List<String> selfTags = new ArrayList<>();
 
+  public static final String JSON_PROPERTY_SPOKEN_LANGUAGES = "spoken_languages";
+  @jakarta.annotation.Nullable
+  private List<String> spokenLanguages = new ArrayList<>();
+
   public static final String JSON_PROPERTY_NSFW = "nsfw";
   @jakarta.annotation.Nonnull
   private Boolean nsfw;
@@ -209,14 +218,6 @@ public class HubInfo {
   public static final String JSON_PROPERTY_LAN_FINGERPRINT = "lan_fingerprint";
   @jakarta.annotation.Nullable
   private String lanFingerprint;
-
-  public static final String JSON_PROPERTY_WELCOME_LABEL = "welcome_label";
-  @jakarta.annotation.Nullable
-  private String welcomeLabel;
-
-  public static final String JSON_PROPERTY_WELCOME_INVITE_URL = "welcome_invite_url";
-  @jakarta.annotation.Nullable
-  private String welcomeInviteUrl;
 
   public static final String JSON_PROPERTY_FAREWELL_LABEL = "farewell_label";
   @jakarta.annotation.Nullable
@@ -489,6 +490,38 @@ public class HubInfo {
   }
 
 
+  public HubInfo messageDisclosures(@jakarta.annotation.Nullable List<HubInfoMessageDisclosuresInner> messageDisclosures) {
+    this.messageDisclosures = messageDisclosures;
+    return this;
+  }
+
+  public HubInfo addMessageDisclosuresItem(HubInfoMessageDisclosuresInner messageDisclosuresItem) {
+    if (this.messageDisclosures == null) {
+      this.messageDisclosures = new ArrayList<>();
+    }
+    this.messageDisclosures.add(messageDisclosuresItem);
+    return this;
+  }
+
+  /**
+   * Capability &#x60;webhooks.disclosure&#x60;. One entry per active outgoing webhook subscribed to a &#x60;message.*&#x60; event: where message content leaves the hub. Derived from the subscriptions, never a setting, so an admin cannot switch it off. Webhooks that receive no message content are not listed. Omitted while the list is empty.
+   * @return messageDisclosures
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_MESSAGE_DISCLOSURES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<HubInfoMessageDisclosuresInner> getMessageDisclosures() {
+    return messageDisclosures;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_MESSAGE_DISCLOSURES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setMessageDisclosures(@jakarta.annotation.Nullable List<HubInfoMessageDisclosuresInner> messageDisclosures) {
+    this.messageDisclosures = messageDisclosures;
+  }
+
+
   public HubInfo inviteOnly(@jakarta.annotation.Nonnull Boolean inviteOnly) {
     this.inviteOnly = inviteOnly;
     return this;
@@ -614,6 +647,38 @@ public class HubInfo {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setSelfTags(@jakarta.annotation.Nonnull List<String> selfTags) {
     this.selfTags = selfTags;
+  }
+
+
+  public HubInfo spokenLanguages(@jakarta.annotation.Nullable List<String> spokenLanguages) {
+    this.spokenLanguages = spokenLanguages;
+    return this;
+  }
+
+  public HubInfo addSpokenLanguagesItem(String spokenLanguagesItem) {
+    if (this.spokenLanguages == null) {
+      this.spokenLanguages = new ArrayList<>();
+    }
+    this.spokenLanguages.add(spokenLanguagesItem);
+    return this;
+  }
+
+  /**
+   * Language codes spoken on the hub.
+   * @return spokenLanguages
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_SPOKEN_LANGUAGES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<String> getSpokenLanguages() {
+    return spokenLanguages;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_SPOKEN_LANGUAGES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setSpokenLanguages(@jakarta.annotation.Nullable List<String> spokenLanguages) {
+    this.spokenLanguages = spokenLanguages;
   }
 
 
@@ -841,54 +906,6 @@ public class HubInfo {
   }
 
 
-  public HubInfo welcomeLabel(@jakarta.annotation.Nullable String welcomeLabel) {
-    this.welcomeLabel = welcomeLabel;
-    return this;
-  }
-
-  /**
-   * Omitted unless set.
-   * @return welcomeLabel
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_WELCOME_LABEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getWelcomeLabel() {
-    return welcomeLabel;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_WELCOME_LABEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setWelcomeLabel(@jakarta.annotation.Nullable String welcomeLabel) {
-    this.welcomeLabel = welcomeLabel;
-  }
-
-
-  public HubInfo welcomeInviteUrl(@jakarta.annotation.Nullable String welcomeInviteUrl) {
-    this.welcomeInviteUrl = welcomeInviteUrl;
-    return this;
-  }
-
-  /**
-   * Omitted unless set.
-   * @return welcomeInviteUrl
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_WELCOME_INVITE_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getWelcomeInviteUrl() {
-    return welcomeInviteUrl;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_WELCOME_INVITE_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setWelcomeInviteUrl(@jakarta.annotation.Nullable String welcomeInviteUrl) {
-    this.welcomeInviteUrl = welcomeInviteUrl;
-  }
-
-
   public HubInfo farewellLabel(@jakarta.annotation.Nullable String farewellLabel) {
     this.farewellLabel = farewellLabel;
     return this;
@@ -1031,11 +1048,13 @@ public class HubInfo {
         Objects.equals(this.landing, hubInfo.landing) &&
         Objects.equals(this.theme, hubInfo.theme) &&
         Objects.equals(this.languages, hubInfo.languages) &&
+        Objects.equals(this.messageDisclosures, hubInfo.messageDisclosures) &&
         Objects.equals(this.inviteOnly, hubInfo.inviteOnly) &&
         Objects.equals(this.minSecurityLevel, hubInfo.minSecurityLevel) &&
         Objects.equals(this.challengeMode, hubInfo.challengeMode) &&
         Objects.equals(this.farmUrl, hubInfo.farmUrl) &&
         Objects.equals(this.selfTags, hubInfo.selfTags) &&
+        Objects.equals(this.spokenLanguages, hubInfo.spokenLanguages) &&
         Objects.equals(this.nsfw, hubInfo.nsfw) &&
         Objects.equals(this.badges, hubInfo.badges) &&
         Objects.equals(this.certRequirement, hubInfo.certRequirement) &&
@@ -1045,8 +1064,6 @@ public class HubInfo {
         Objects.equals(this.lanMode, hubInfo.lanMode) &&
         Objects.equals(this.lanTls, hubInfo.lanTls) &&
         Objects.equals(this.lanFingerprint, hubInfo.lanFingerprint) &&
-        Objects.equals(this.welcomeLabel, hubInfo.welcomeLabel) &&
-        Objects.equals(this.welcomeInviteUrl, hubInfo.welcomeInviteUrl) &&
         Objects.equals(this.farewellLabel, hubInfo.farewellLabel) &&
         Objects.equals(this.timezone, hubInfo.timezone) &&
         Objects.equals(this.birthdaysEnabled, hubInfo.birthdaysEnabled) &&
@@ -1056,7 +1073,7 @@ public class HubInfo {
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, description, icon, publicKey, version, capabilities, canonicalUrl, landing, theme, languages, inviteOnly, minSecurityLevel, challengeMode, farmUrl, selfTags, nsfw, badges, certRequirement, sfuUrl, emojiCount, rotation, lanMode, lanTls, lanFingerprint, welcomeLabel, welcomeInviteUrl, farewellLabel, timezone, birthdaysEnabled, maxAttachmentBytes, streamLimits);
+    return Objects.hash(name, description, icon, publicKey, version, capabilities, canonicalUrl, landing, theme, languages, messageDisclosures, inviteOnly, minSecurityLevel, challengeMode, farmUrl, selfTags, spokenLanguages, nsfw, badges, certRequirement, sfuUrl, emojiCount, rotation, lanMode, lanTls, lanFingerprint, farewellLabel, timezone, birthdaysEnabled, maxAttachmentBytes, streamLimits);
   }
 
   @Override
@@ -1073,11 +1090,13 @@ public class HubInfo {
     sb.append("    landing: ").append(toIndentedString(landing)).append("\n");
     sb.append("    theme: ").append(toIndentedString(theme)).append("\n");
     sb.append("    languages: ").append(toIndentedString(languages)).append("\n");
+    sb.append("    messageDisclosures: ").append(toIndentedString(messageDisclosures)).append("\n");
     sb.append("    inviteOnly: ").append(toIndentedString(inviteOnly)).append("\n");
     sb.append("    minSecurityLevel: ").append(toIndentedString(minSecurityLevel)).append("\n");
     sb.append("    challengeMode: ").append(toIndentedString(challengeMode)).append("\n");
     sb.append("    farmUrl: ").append(toIndentedString(farmUrl)).append("\n");
     sb.append("    selfTags: ").append(toIndentedString(selfTags)).append("\n");
+    sb.append("    spokenLanguages: ").append(toIndentedString(spokenLanguages)).append("\n");
     sb.append("    nsfw: ").append(toIndentedString(nsfw)).append("\n");
     sb.append("    badges: ").append(toIndentedString(badges)).append("\n");
     sb.append("    certRequirement: ").append(toIndentedString(certRequirement)).append("\n");
@@ -1087,8 +1106,6 @@ public class HubInfo {
     sb.append("    lanMode: ").append(toIndentedString(lanMode)).append("\n");
     sb.append("    lanTls: ").append(toIndentedString(lanTls)).append("\n");
     sb.append("    lanFingerprint: ").append(toIndentedString(lanFingerprint)).append("\n");
-    sb.append("    welcomeLabel: ").append(toIndentedString(welcomeLabel)).append("\n");
-    sb.append("    welcomeInviteUrl: ").append(toIndentedString(welcomeInviteUrl)).append("\n");
     sb.append("    farewellLabel: ").append(toIndentedString(farewellLabel)).append("\n");
     sb.append("    timezone: ").append(toIndentedString(timezone)).append("\n");
     sb.append("    birthdaysEnabled: ").append(toIndentedString(birthdaysEnabled)).append("\n");
@@ -1195,6 +1212,16 @@ public class HubInfo {
       joiner.add(getLanguages().toUrlQueryString(prefix + "languages" + suffix));
     }
 
+    // add `message_disclosures` to the URL query string
+    if (getMessageDisclosures() != null) {
+      for (int i = 0; i < getMessageDisclosures().size(); i++) {
+        if (getMessageDisclosures().get(i) != null) {
+          joiner.add(getMessageDisclosures().get(i).toUrlQueryString(String.format("%smessage_disclosures%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
+    }
+
     // add `invite_only` to the URL query string
     if (getInviteOnly() != null) {
       joiner.add(String.format("%sinvite_only%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getInviteOnly()))));
@@ -1221,6 +1248,15 @@ public class HubInfo {
         joiner.add(String.format("%sself_tags%s%s=%s", prefix, suffix,
             "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
             ApiClient.urlEncode(ApiClient.valueToString(getSelfTags().get(i)))));
+      }
+    }
+
+    // add `spoken_languages` to the URL query string
+    if (getSpokenLanguages() != null) {
+      for (int i = 0; i < getSpokenLanguages().size(); i++) {
+        joiner.add(String.format("%sspoken_languages%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
+            ApiClient.urlEncode(ApiClient.valueToString(getSpokenLanguages().get(i)))));
       }
     }
 
@@ -1272,16 +1308,6 @@ public class HubInfo {
     // add `lan_fingerprint` to the URL query string
     if (getLanFingerprint() != null) {
       joiner.add(String.format("%slan_fingerprint%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getLanFingerprint()))));
-    }
-
-    // add `welcome_label` to the URL query string
-    if (getWelcomeLabel() != null) {
-      joiner.add(String.format("%swelcome_label%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getWelcomeLabel()))));
-    }
-
-    // add `welcome_invite_url` to the URL query string
-    if (getWelcomeInviteUrl() != null) {
-      joiner.add(String.format("%swelcome_invite_url%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getWelcomeInviteUrl()))));
     }
 
     // add `farewell_label` to the URL query string

@@ -34,9 +34,7 @@ import org.wavvon.sdk.generated.ApiClient;
  */
 @JsonPropertyOrder({
   CreateAllianceChannelRequest.JSON_PROPERTY_CHANNEL_ID,
-  CreateAllianceChannelRequest.JSON_PROPERTY_INCLUDE_DESCENDANTS,
-  CreateAllianceChannelRequest.JSON_PROPERTY_FORUM_REMOTE_WRITE,
-  CreateAllianceChannelRequest.JSON_PROPERTY_VOICE_REMOTE_JOIN
+  CreateAllianceChannelRequest.JSON_PROPERTY_INCLUDE_DESCENDANTS
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class CreateAllianceChannelRequest {
@@ -47,86 +45,6 @@ public class CreateAllianceChannelRequest {
   public static final String JSON_PROPERTY_INCLUDE_DESCENDANTS = "include_descendants";
   @jakarta.annotation.Nullable
   private Boolean includeDescendants = false;
-
-  /**
-   * Federated forum writes into this channel (forum.md §9). Default replies_only.
-   */
-  public enum ForumRemoteWriteEnum {
-    NONE(String.valueOf("none")),
-    
-    REPLIES_ONLY(String.valueOf("replies_only")),
-    
-    POSTS_AND_REPLIES(String.valueOf("posts_and_replies"));
-
-    private String value;
-
-    ForumRemoteWriteEnum(String value) {
-      this.value = value;
-    }
-
-    @JsonValue
-    public String getValue() {
-      return value;
-    }
-
-    @Override
-    public String toString() {
-      return String.valueOf(value);
-    }
-
-    @JsonCreator
-    public static ForumRemoteWriteEnum fromValue(String value) {
-      for (ForumRemoteWriteEnum b : ForumRemoteWriteEnum.values()) {
-        if (b.value.equals(value)) {
-          return b;
-        }
-      }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
-    }
-  }
-
-  public static final String JSON_PROPERTY_FORUM_REMOTE_WRITE = "forum_remote_write";
-  @jakarta.annotation.Nullable
-  private ForumRemoteWriteEnum forumRemoteWrite;
-
-  /**
-   * Whether members of allied hubs may join voice here (alliances.md). Default allowed; &#x60;none&#x60; refuses the grant at redemption with &#x60;voice_remote_join_disabled&#x60;.
-   */
-  public enum VoiceRemoteJoinEnum {
-    ALLOWED(String.valueOf("allowed")),
-    
-    NONE(String.valueOf("none"));
-
-    private String value;
-
-    VoiceRemoteJoinEnum(String value) {
-      this.value = value;
-    }
-
-    @JsonValue
-    public String getValue() {
-      return value;
-    }
-
-    @Override
-    public String toString() {
-      return String.valueOf(value);
-    }
-
-    @JsonCreator
-    public static VoiceRemoteJoinEnum fromValue(String value) {
-      for (VoiceRemoteJoinEnum b : VoiceRemoteJoinEnum.values()) {
-        if (b.value.equals(value)) {
-          return b;
-        }
-      }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
-    }
-  }
-
-  public static final String JSON_PROPERTY_VOICE_REMOTE_JOIN = "voice_remote_join";
-  @jakarta.annotation.Nullable
-  private VoiceRemoteJoinEnum voiceRemoteJoin;
 
   public CreateAllianceChannelRequest() { 
   }
@@ -179,54 +97,6 @@ public class CreateAllianceChannelRequest {
   }
 
 
-  public CreateAllianceChannelRequest forumRemoteWrite(@jakarta.annotation.Nullable ForumRemoteWriteEnum forumRemoteWrite) {
-    this.forumRemoteWrite = forumRemoteWrite;
-    return this;
-  }
-
-  /**
-   * Federated forum writes into this channel (forum.md §9). Default replies_only.
-   * @return forumRemoteWrite
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_FORUM_REMOTE_WRITE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public ForumRemoteWriteEnum getForumRemoteWrite() {
-    return forumRemoteWrite;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_FORUM_REMOTE_WRITE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setForumRemoteWrite(@jakarta.annotation.Nullable ForumRemoteWriteEnum forumRemoteWrite) {
-    this.forumRemoteWrite = forumRemoteWrite;
-  }
-
-
-  public CreateAllianceChannelRequest voiceRemoteJoin(@jakarta.annotation.Nullable VoiceRemoteJoinEnum voiceRemoteJoin) {
-    this.voiceRemoteJoin = voiceRemoteJoin;
-    return this;
-  }
-
-  /**
-   * Whether members of allied hubs may join voice here (alliances.md). Default allowed; &#x60;none&#x60; refuses the grant at redemption with &#x60;voice_remote_join_disabled&#x60;.
-   * @return voiceRemoteJoin
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_VOICE_REMOTE_JOIN)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public VoiceRemoteJoinEnum getVoiceRemoteJoin() {
-    return voiceRemoteJoin;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_VOICE_REMOTE_JOIN)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setVoiceRemoteJoin(@jakarta.annotation.Nullable VoiceRemoteJoinEnum voiceRemoteJoin) {
-    this.voiceRemoteJoin = voiceRemoteJoin;
-  }
-
-
   /**
    * Return true if this createAllianceChannel_request object is equal to o.
    */
@@ -240,14 +110,12 @@ public class CreateAllianceChannelRequest {
     }
     CreateAllianceChannelRequest createAllianceChannelRequest = (CreateAllianceChannelRequest) o;
     return Objects.equals(this.channelId, createAllianceChannelRequest.channelId) &&
-        Objects.equals(this.includeDescendants, createAllianceChannelRequest.includeDescendants) &&
-        Objects.equals(this.forumRemoteWrite, createAllianceChannelRequest.forumRemoteWrite) &&
-        Objects.equals(this.voiceRemoteJoin, createAllianceChannelRequest.voiceRemoteJoin);
+        Objects.equals(this.includeDescendants, createAllianceChannelRequest.includeDescendants);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(channelId, includeDescendants, forumRemoteWrite, voiceRemoteJoin);
+    return Objects.hash(channelId, includeDescendants);
   }
 
   @Override
@@ -256,8 +124,6 @@ public class CreateAllianceChannelRequest {
     sb.append("class CreateAllianceChannelRequest {\n");
     sb.append("    channelId: ").append(toIndentedString(channelId)).append("\n");
     sb.append("    includeDescendants: ").append(toIndentedString(includeDescendants)).append("\n");
-    sb.append("    forumRemoteWrite: ").append(toIndentedString(forumRemoteWrite)).append("\n");
-    sb.append("    voiceRemoteJoin: ").append(toIndentedString(voiceRemoteJoin)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -313,16 +179,6 @@ public class CreateAllianceChannelRequest {
     // add `include_descendants` to the URL query string
     if (getIncludeDescendants() != null) {
       joiner.add(String.format("%sinclude_descendants%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIncludeDescendants()))));
-    }
-
-    // add `forum_remote_write` to the URL query string
-    if (getForumRemoteWrite() != null) {
-      joiner.add(String.format("%sforum_remote_write%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getForumRemoteWrite()))));
-    }
-
-    // add `voice_remote_join` to the URL query string
-    if (getVoiceRemoteJoin() != null) {
-      joiner.add(String.format("%svoice_remote_join%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getVoiceRemoteJoin()))));
     }
 
     return joiner.toString();

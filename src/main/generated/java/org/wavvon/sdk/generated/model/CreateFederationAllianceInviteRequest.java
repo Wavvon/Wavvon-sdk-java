@@ -24,7 +24,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -40,7 +42,9 @@ import org.wavvon.sdk.generated.ApiClient;
   CreateFederationAllianceInviteRequest.JSON_PROPERTY_FROM_HUB_NAME,
   CreateFederationAllianceInviteRequest.JSON_PROPERTY_FROM_HUB_PUBLIC_KEY,
   CreateFederationAllianceInviteRequest.JSON_PROPERTY_INVITE_TOKEN,
-  CreateFederationAllianceInviteRequest.JSON_PROPERTY_MESSAGE
+  CreateFederationAllianceInviteRequest.JSON_PROPERTY_MESSAGE,
+  CreateFederationAllianceInviteRequest.JSON_PROPERTY_MEMBER_HUB_NAMES,
+  CreateFederationAllianceInviteRequest.JSON_PROPERTY_SHARED_CHANNEL_COUNT
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class CreateFederationAllianceInviteRequest {
@@ -75,6 +79,14 @@ public class CreateFederationAllianceInviteRequest {
   public static final String JSON_PROPERTY_MESSAGE = "message";
   @jakarta.annotation.Nullable
   private String message;
+
+  public static final String JSON_PROPERTY_MEMBER_HUB_NAMES = "member_hub_names";
+  @jakarta.annotation.Nullable
+  private List<String> memberHubNames = new ArrayList<>();
+
+  public static final String JSON_PROPERTY_SHARED_CHANNEL_COUNT = "shared_channel_count";
+  @jakarta.annotation.Nullable
+  private Long sharedChannelCount;
 
   public CreateFederationAllianceInviteRequest() { 
   }
@@ -271,6 +283,63 @@ public class CreateFederationAllianceInviteRequest {
   }
 
 
+  public CreateFederationAllianceInviteRequest memberHubNames(@jakarta.annotation.Nullable List<String> memberHubNames) {
+    this.memberHubNames = memberHubNames;
+    return this;
+  }
+
+  public CreateFederationAllianceInviteRequest addMemberHubNamesItem(String memberHubNamesItem) {
+    if (this.memberHubNames == null) {
+      this.memberHubNames = new ArrayList<>();
+    }
+    this.memberHubNames.add(memberHubNamesItem);
+    return this;
+  }
+
+  /**
+   * The alliance&#39;s member hubs, oldest first, the sender included. At most 256 names of 200 characters.
+   * @return memberHubNames
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_MEMBER_HUB_NAMES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<String> getMemberHubNames() {
+    return memberHubNames;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_MEMBER_HUB_NAMES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setMemberHubNames(@jakarta.annotation.Nullable List<String> memberHubNames) {
+    this.memberHubNames = memberHubNames;
+  }
+
+
+  public CreateFederationAllianceInviteRequest sharedChannelCount(@jakarta.annotation.Nullable Long sharedChannelCount) {
+    this.sharedChannelCount = sharedChannelCount;
+    return this;
+  }
+
+  /**
+   * Channels the members share into the alliance, categories not counted.
+   * minimum: 0
+   * @return sharedChannelCount
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_SHARED_CHANNEL_COUNT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Long getSharedChannelCount() {
+    return sharedChannelCount;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_SHARED_CHANNEL_COUNT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setSharedChannelCount(@jakarta.annotation.Nullable Long sharedChannelCount) {
+    this.sharedChannelCount = sharedChannelCount;
+  }
+
+
   /**
    * Return true if this createFederationAllianceInvite_request object is equal to o.
    */
@@ -290,12 +359,14 @@ public class CreateFederationAllianceInviteRequest {
         Objects.equals(this.fromHubName, createFederationAllianceInviteRequest.fromHubName) &&
         Objects.equals(this.fromHubPublicKey, createFederationAllianceInviteRequest.fromHubPublicKey) &&
         Objects.equals(this.inviteToken, createFederationAllianceInviteRequest.inviteToken) &&
-        Objects.equals(this.message, createFederationAllianceInviteRequest.message);
+        Objects.equals(this.message, createFederationAllianceInviteRequest.message) &&
+        Objects.equals(this.memberHubNames, createFederationAllianceInviteRequest.memberHubNames) &&
+        Objects.equals(this.sharedChannelCount, createFederationAllianceInviteRequest.sharedChannelCount);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, allianceId, allianceName, fromHubUrl, fromHubName, fromHubPublicKey, inviteToken, message);
+    return Objects.hash(id, allianceId, allianceName, fromHubUrl, fromHubName, fromHubPublicKey, inviteToken, message, memberHubNames, sharedChannelCount);
   }
 
   @Override
@@ -310,6 +381,8 @@ public class CreateFederationAllianceInviteRequest {
     sb.append("    fromHubPublicKey: ").append(toIndentedString(fromHubPublicKey)).append("\n");
     sb.append("    inviteToken: ").append(toIndentedString(inviteToken)).append("\n");
     sb.append("    message: ").append(toIndentedString(message)).append("\n");
+    sb.append("    memberHubNames: ").append(toIndentedString(memberHubNames)).append("\n");
+    sb.append("    sharedChannelCount: ").append(toIndentedString(sharedChannelCount)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -395,6 +468,20 @@ public class CreateFederationAllianceInviteRequest {
     // add `message` to the URL query string
     if (getMessage() != null) {
       joiner.add(String.format("%smessage%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMessage()))));
+    }
+
+    // add `member_hub_names` to the URL query string
+    if (getMemberHubNames() != null) {
+      for (int i = 0; i < getMemberHubNames().size(); i++) {
+        joiner.add(String.format("%smember_hub_names%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
+            ApiClient.urlEncode(ApiClient.valueToString(getMemberHubNames().get(i)))));
+      }
+    }
+
+    // add `shared_channel_count` to the URL query string
+    if (getSharedChannelCount() != null) {
+      joiner.add(String.format("%sshared_channel_count%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSharedChannelCount()))));
     }
 
     return joiner.toString();

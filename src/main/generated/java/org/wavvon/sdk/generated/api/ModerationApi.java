@@ -693,7 +693,7 @@ public class ModerationApi {
 
   /**
    * Unban (moderation.ban.permanent)
-   * Lifts either kind. It stays on the permanent permission because removing a ban is never the escalation the split guards against.
+   * Lifts either kind. It stays on the permanent permission because removing a ban is never the escalation the split guards against. Lifting a ban records &#x60;member.unbanned&#x60; (actor, the unbanned key as target); a key that was not banned records nothing.
    * @param pubkey  (required)
    * @throws ApiException if fails to make API call
    */
@@ -703,7 +703,7 @@ public class ModerationApi {
 
   /**
    * Unban (moderation.ban.permanent)
-   * Lifts either kind. It stays on the permanent permission because removing a ban is never the escalation the split guards against.
+   * Lifts either kind. It stays on the permanent permission because removing a ban is never the escalation the split guards against. Lifting a ban records &#x60;member.unbanned&#x60; (actor, the unbanned key as target); a key that was not banned records nothing.
    * @param pubkey  (required)
    * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call
@@ -1164,6 +1164,7 @@ public class ModerationApi {
    * Pages backwards: each page holds entries older than &#x60;cursor&#x60;. Apps that replay the log forwards use &#x60;GET /me/events&#x60;.
    * @param eventType  (optional)
    * @param actor Only entries by this public key (optional)
+   * @param staffOnly Only what administrators and moderators did: &#x60;channel.created&#x60;, &#x60;channel.deleted&#x60;, &#x60;channel.permission_overwrite.set&#x60; / &#x60;.cleared&#x60;, &#x60;forum.post_deleted_by_visitor&#x60;, &#x60;forum.reply_deleted_by_visitor&#x60;, &#x60;hub.lockdown&#x60;, &#x60;hub.updated&#x60;, &#x60;invite.created&#x60;, &#x60;member.banned&#x60;, &#x60;member.kicked&#x60;, &#x60;member.unbanned&#x60;, &#x60;message.deleted_by_moderator&#x60;, &#x60;message.deleted_by_visitor&#x60;, &#x60;role.appearance_updated&#x60;, &#x60;role.assigned&#x60;, &#x60;role.unassigned&#x60;, &#x60;role_category.created&#x60; / &#x60;.updated&#x60; / &#x60;.deleted&#x60;, &#x60;voice.kicked&#x60;. Capability &#x60;moderation.pages&#x60;. (optional, default to false)
    * @param since Unix timestamp lower bound (optional)
    * @param until Unix timestamp upper bound (optional)
    * @param cursor &#x60;seq&#x60; of the oldest entry already shown (optional)
@@ -1171,8 +1172,8 @@ public class ModerationApi {
    * @return List&lt;ListAdminAuditLog200ResponseInner&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListAdminAuditLog200ResponseInner> listAdminAuditLog(String eventType, String actor, Long since, Long until, Long cursor, Long limit) throws ApiException {
-    ApiResponse<List<ListAdminAuditLog200ResponseInner>> localVarResponse = listAdminAuditLogWithHttpInfo(eventType, actor, since, until, cursor, limit);
+  public List<ListAdminAuditLog200ResponseInner> listAdminAuditLog(String eventType, String actor, Boolean staffOnly, Long since, Long until, Long cursor, Long limit) throws ApiException {
+    ApiResponse<List<ListAdminAuditLog200ResponseInner>> localVarResponse = listAdminAuditLogWithHttpInfo(eventType, actor, staffOnly, since, until, cursor, limit);
     return localVarResponse.getData();
   }
 
@@ -1181,6 +1182,7 @@ public class ModerationApi {
    * Pages backwards: each page holds entries older than &#x60;cursor&#x60;. Apps that replay the log forwards use &#x60;GET /me/events&#x60;.
    * @param eventType  (optional)
    * @param actor Only entries by this public key (optional)
+   * @param staffOnly Only what administrators and moderators did: &#x60;channel.created&#x60;, &#x60;channel.deleted&#x60;, &#x60;channel.permission_overwrite.set&#x60; / &#x60;.cleared&#x60;, &#x60;forum.post_deleted_by_visitor&#x60;, &#x60;forum.reply_deleted_by_visitor&#x60;, &#x60;hub.lockdown&#x60;, &#x60;hub.updated&#x60;, &#x60;invite.created&#x60;, &#x60;member.banned&#x60;, &#x60;member.kicked&#x60;, &#x60;member.unbanned&#x60;, &#x60;message.deleted_by_moderator&#x60;, &#x60;message.deleted_by_visitor&#x60;, &#x60;role.appearance_updated&#x60;, &#x60;role.assigned&#x60;, &#x60;role.unassigned&#x60;, &#x60;role_category.created&#x60; / &#x60;.updated&#x60; / &#x60;.deleted&#x60;, &#x60;voice.kicked&#x60;. Capability &#x60;moderation.pages&#x60;. (optional, default to false)
    * @param since Unix timestamp lower bound (optional)
    * @param until Unix timestamp upper bound (optional)
    * @param cursor &#x60;seq&#x60; of the oldest entry already shown (optional)
@@ -1188,8 +1190,8 @@ public class ModerationApi {
    * @return ApiResponse&lt;List&lt;ListAdminAuditLog200ResponseInner&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListAdminAuditLog200ResponseInner>> listAdminAuditLogWithHttpInfo(String eventType, String actor, Long since, Long until, Long cursor, Long limit) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = listAdminAuditLogRequestBuilder(eventType, actor, since, until, cursor, limit);
+  public ApiResponse<List<ListAdminAuditLog200ResponseInner>> listAdminAuditLogWithHttpInfo(String eventType, String actor, Boolean staffOnly, Long since, Long until, Long cursor, Long limit) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listAdminAuditLogRequestBuilder(eventType, actor, staffOnly, since, until, cursor, limit);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1228,7 +1230,7 @@ public class ModerationApi {
     }
   }
 
-  private HttpRequest.Builder listAdminAuditLogRequestBuilder(String eventType, String actor, Long since, Long until, Long cursor, Long limit) throws ApiException {
+  private HttpRequest.Builder listAdminAuditLogRequestBuilder(String eventType, String actor, Boolean staffOnly, Long since, Long until, Long cursor, Long limit) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -1241,6 +1243,8 @@ public class ModerationApi {
     localVarQueryParams.addAll(ApiClient.parameterToPairs("event_type", eventType));
     localVarQueryParameterBaseName = "actor";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("actor", actor));
+    localVarQueryParameterBaseName = "staff_only";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("staff_only", staffOnly));
     localVarQueryParameterBaseName = "since";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("since", since));
     localVarQueryParameterBaseName = "until";
@@ -2369,7 +2373,7 @@ public class ModerationApi {
 
   /**
    * Review a report — dismiss, delete the message, or ban the sender (admin)
-   * 
+   * &#x60;delete_message&#x60; publishes &#x60;message.deleted_by_moderator&#x60; (with &#x60;report_id&#x60; in the payload). &#x60;ban_user&#x60; is a permanent ban on the same terms as &#x60;POST /moderation/bans&#x60;: it needs &#x60;moderation.ban.permanent&#x60; and a rank above the author&#39;s, ends the membership, and publishes &#x60;member.banned&#x60; (with &#x60;report_id&#x60;). Capability &#x60;moderation.pages&#x60;.
    * @param id  (required)
    * @param reviewAdminReportRequest  (required)
    * @throws ApiException if fails to make API call
@@ -2380,7 +2384,7 @@ public class ModerationApi {
 
   /**
    * Review a report — dismiss, delete the message, or ban the sender (admin)
-   * 
+   * &#x60;delete_message&#x60; publishes &#x60;message.deleted_by_moderator&#x60; (with &#x60;report_id&#x60; in the payload). &#x60;ban_user&#x60; is a permanent ban on the same terms as &#x60;POST /moderation/bans&#x60;: it needs &#x60;moderation.ban.permanent&#x60; and a rank above the author&#39;s, ends the membership, and publishes &#x60;member.banned&#x60; (with &#x60;report_id&#x60;). Capability &#x60;moderation.pages&#x60;.
    * @param id  (required)
    * @param reviewAdminReportRequest  (required)
    * @return ApiResponse&lt;Void&gt;

@@ -39,7 +39,8 @@ import org.wavvon.sdk.generated.ApiClient;
   ListAdminRecoveryPending200ResponseInner.JSON_PROPERTY_REASON,
   ListAdminRecoveryPending200ResponseInner.JSON_PROPERTY_STATUS,
   ListAdminRecoveryPending200ResponseInner.JSON_PROPERTY_CREATED_AT,
-  ListAdminRecoveryPending200ResponseInner.JSON_PROPERTY_ATTESTATION_COUNT
+  ListAdminRecoveryPending200ResponseInner.JSON_PROPERTY_ATTESTATION_COUNT,
+  ListAdminRecoveryPending200ResponseInner.JSON_PROPERTY_THRESHOLD
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class ListAdminRecoveryPending200ResponseInner {
@@ -70,6 +71,10 @@ public class ListAdminRecoveryPending200ResponseInner {
   public static final String JSON_PROPERTY_ATTESTATION_COUNT = "attestation_count";
   @jakarta.annotation.Nullable
   private Long attestationCount;
+
+  public static final String JSON_PROPERTY_THRESHOLD = "threshold";
+  @jakarta.annotation.Nullable
+  private Long threshold;
 
   public ListAdminRecoveryPending200ResponseInner() { 
   }
@@ -242,6 +247,30 @@ public class ListAdminRecoveryPending200ResponseInner {
   }
 
 
+  public ListAdminRecoveryPending200ResponseInner threshold(@jakarta.annotation.Nullable Long threshold) {
+    this.threshold = threshold;
+    return this;
+  }
+
+  /**
+   * Attestations the old key&#39;s recovery contacts must give, the number &#x60;attestation_count&#x60; is measured against; 0 when the old key has no recovery settings. Capability &#x60;settings.readback&#x60;.
+   * @return threshold
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_THRESHOLD)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Long getThreshold() {
+    return threshold;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_THRESHOLD)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setThreshold(@jakarta.annotation.Nullable Long threshold) {
+    this.threshold = threshold;
+  }
+
+
   /**
    * Return true if this listAdminRecoveryPending_200_response_inner object is equal to o.
    */
@@ -260,12 +289,13 @@ public class ListAdminRecoveryPending200ResponseInner {
         Objects.equals(this.reason, listAdminRecoveryPending200ResponseInner.reason) &&
         Objects.equals(this.status, listAdminRecoveryPending200ResponseInner.status) &&
         Objects.equals(this.createdAt, listAdminRecoveryPending200ResponseInner.createdAt) &&
-        Objects.equals(this.attestationCount, listAdminRecoveryPending200ResponseInner.attestationCount);
+        Objects.equals(this.attestationCount, listAdminRecoveryPending200ResponseInner.attestationCount) &&
+        Objects.equals(this.threshold, listAdminRecoveryPending200ResponseInner.threshold);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, oldPubkey, newPubkey, reason, status, createdAt, attestationCount);
+    return Objects.hash(id, oldPubkey, newPubkey, reason, status, createdAt, attestationCount, threshold);
   }
 
   @Override
@@ -279,6 +309,7 @@ public class ListAdminRecoveryPending200ResponseInner {
     sb.append("    status: ").append(toIndentedString(status)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
     sb.append("    attestationCount: ").append(toIndentedString(attestationCount)).append("\n");
+    sb.append("    threshold: ").append(toIndentedString(threshold)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -359,6 +390,11 @@ public class ListAdminRecoveryPending200ResponseInner {
     // add `attestation_count` to the URL query string
     if (getAttestationCount() != null) {
       joiner.add(String.format("%sattestation_count%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAttestationCount()))));
+    }
+
+    // add `threshold` to the URL query string
+    if (getThreshold() != null) {
+      joiner.add(String.format("%sthreshold%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getThreshold()))));
     }
 
     return joiner.toString();

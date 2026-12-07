@@ -48,6 +48,7 @@ import org.wavvon.sdk.generated.ApiClient;
   MeInfo.JSON_PROPERTY_COVER,
   MeInfo.JSON_PROPERTY_FAVORITE_HUBS,
   MeInfo.JSON_PROPERTY_SHOW_HUBS,
+  MeInfo.JSON_PROPERTY_HIDDEN_BADGES,
   MeInfo.JSON_PROPERTY_FINDABLE_BY_ALLIES,
   MeInfo.JSON_PROPERTY_WIDGET_HIDDEN,
   MeInfo.JSON_PROPERTY_APPROVAL_STATUS,
@@ -100,6 +101,10 @@ public class MeInfo {
   public static final String JSON_PROPERTY_SHOW_HUBS = "show_hubs";
   @jakarta.annotation.Nonnull
   private Boolean showHubs;
+
+  public static final String JSON_PROPERTY_HIDDEN_BADGES = "hidden_badges";
+  @jakarta.annotation.Nullable
+  private List<String> hiddenBadges = new ArrayList<>();
 
   public static final String JSON_PROPERTY_FINDABLE_BY_ALLIES = "findable_by_allies";
   @jakarta.annotation.Nonnull
@@ -435,6 +440,38 @@ public class MeInfo {
   }
 
 
+  public MeInfo hiddenBadges(@jakarta.annotation.Nullable List<String> hiddenBadges) {
+    this.hiddenBadges = hiddenBadges;
+    return this;
+  }
+
+  public MeInfo addHiddenBadgesItem(String hiddenBadgesItem) {
+    if (this.hiddenBadges == null) {
+      this.hiddenBadges = new ArrayList<>();
+    }
+    this.hiddenBadges.add(hiddenBadgesItem);
+    return this;
+  }
+
+  /**
+   * Badge ids hidden from other members on this card. Hubs advertising &#x60;badges.hide&#x60;.
+   * @return hiddenBadges
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_HIDDEN_BADGES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<String> getHiddenBadges() {
+    return hiddenBadges;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_HIDDEN_BADGES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setHiddenBadges(@jakarta.annotation.Nullable List<String> hiddenBadges) {
+    this.hiddenBadges = hiddenBadges;
+  }
+
+
   public MeInfo findableByAllies(@jakarta.annotation.Nonnull Boolean findableByAllies) {
     this.findableByAllies = findableByAllies;
     return this;
@@ -610,6 +647,7 @@ public class MeInfo {
         Objects.equals(this.cover, meInfo.cover) &&
         Objects.equals(this.favoriteHubs, meInfo.favoriteHubs) &&
         Objects.equals(this.showHubs, meInfo.showHubs) &&
+        Objects.equals(this.hiddenBadges, meInfo.hiddenBadges) &&
         Objects.equals(this.findableByAllies, meInfo.findableByAllies) &&
         Objects.equals(this.widgetHidden, meInfo.widgetHidden) &&
         Objects.equals(this.approvalStatus, meInfo.approvalStatus) &&
@@ -620,7 +658,7 @@ public class MeInfo {
 
   @Override
   public int hashCode() {
-    return Objects.hash(publicKey, displayName, avatar, bio, pronouns, statusMessage, activities, accentColor, cover, favoriteHubs, showHubs, findableByAllies, widgetHidden, approvalStatus, roles, birthday, nameColor);
+    return Objects.hash(publicKey, displayName, avatar, bio, pronouns, statusMessage, activities, accentColor, cover, favoriteHubs, showHubs, hiddenBadges, findableByAllies, widgetHidden, approvalStatus, roles, birthday, nameColor);
   }
 
   @Override
@@ -638,6 +676,7 @@ public class MeInfo {
     sb.append("    cover: ").append(toIndentedString(cover)).append("\n");
     sb.append("    favoriteHubs: ").append(toIndentedString(favoriteHubs)).append("\n");
     sb.append("    showHubs: ").append(toIndentedString(showHubs)).append("\n");
+    sb.append("    hiddenBadges: ").append(toIndentedString(hiddenBadges)).append("\n");
     sb.append("    findableByAllies: ").append(toIndentedString(findableByAllies)).append("\n");
     sb.append("    widgetHidden: ").append(toIndentedString(widgetHidden)).append("\n");
     sb.append("    approvalStatus: ").append(toIndentedString(approvalStatus)).append("\n");
@@ -749,6 +788,15 @@ public class MeInfo {
     // add `show_hubs` to the URL query string
     if (getShowHubs() != null) {
       joiner.add(String.format("%sshow_hubs%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getShowHubs()))));
+    }
+
+    // add `hidden_badges` to the URL query string
+    if (getHiddenBadges() != null) {
+      for (int i = 0; i < getHiddenBadges().size(); i++) {
+        joiner.add(String.format("%shidden_badges%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
+            ApiClient.urlEncode(ApiClient.valueToString(getHiddenBadges().get(i)))));
+      }
     }
 
     // add `findable_by_allies` to the URL query string

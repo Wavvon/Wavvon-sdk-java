@@ -37,6 +37,7 @@ import org.wavvon.sdk.generated.ApiClient;
   ListAdminReports200ResponseInner.JSON_PROPERTY_MESSAGE_ID,
   ListAdminReports200ResponseInner.JSON_PROPERTY_MESSAGE_CONTENT,
   ListAdminReports200ResponseInner.JSON_PROPERTY_CHANNEL_ID,
+  ListAdminReports200ResponseInner.JSON_PROPERTY_MESSAGE_AUTHOR_PUBKEY,
   ListAdminReports200ResponseInner.JSON_PROPERTY_REPORTER_PUBKEY,
   ListAdminReports200ResponseInner.JSON_PROPERTY_REASON,
   ListAdminReports200ResponseInner.JSON_PROPERTY_REPORTED_AT,
@@ -59,6 +60,10 @@ public class ListAdminReports200ResponseInner {
   public static final String JSON_PROPERTY_CHANNEL_ID = "channel_id";
   @jakarta.annotation.Nullable
   private String channelId;
+
+  public static final String JSON_PROPERTY_MESSAGE_AUTHOR_PUBKEY = "message_author_pubkey";
+  @jakarta.annotation.Nullable
+  private String messageAuthorPubkey;
 
   public static final String JSON_PROPERTY_REPORTER_PUBKEY = "reporter_pubkey";
   @jakarta.annotation.Nullable
@@ -175,6 +180,30 @@ public class ListAdminReports200ResponseInner {
   }
 
 
+  public ListAdminReports200ResponseInner messageAuthorPubkey(@jakarta.annotation.Nullable String messageAuthorPubkey) {
+    this.messageAuthorPubkey = messageAuthorPubkey;
+    return this;
+  }
+
+  /**
+   * Who wrote the reported message. Capability &#x60;moderation.pages&#x60;.
+   * @return messageAuthorPubkey
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_MESSAGE_AUTHOR_PUBKEY)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getMessageAuthorPubkey() {
+    return messageAuthorPubkey;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_MESSAGE_AUTHOR_PUBKEY)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setMessageAuthorPubkey(@jakarta.annotation.Nullable String messageAuthorPubkey) {
+    this.messageAuthorPubkey = messageAuthorPubkey;
+  }
+
+
   public ListAdminReports200ResponseInner reporterPubkey(@jakarta.annotation.Nullable String reporterPubkey) {
     this.reporterPubkey = reporterPubkey;
     return this;
@@ -287,6 +316,7 @@ public class ListAdminReports200ResponseInner {
         Objects.equals(this.messageId, listAdminReports200ResponseInner.messageId) &&
         Objects.equals(this.messageContent, listAdminReports200ResponseInner.messageContent) &&
         Objects.equals(this.channelId, listAdminReports200ResponseInner.channelId) &&
+        Objects.equals(this.messageAuthorPubkey, listAdminReports200ResponseInner.messageAuthorPubkey) &&
         Objects.equals(this.reporterPubkey, listAdminReports200ResponseInner.reporterPubkey) &&
         Objects.equals(this.reason, listAdminReports200ResponseInner.reason) &&
         Objects.equals(this.reportedAt, listAdminReports200ResponseInner.reportedAt) &&
@@ -295,7 +325,7 @@ public class ListAdminReports200ResponseInner {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, messageId, messageContent, channelId, reporterPubkey, reason, reportedAt, status);
+    return Objects.hash(id, messageId, messageContent, channelId, messageAuthorPubkey, reporterPubkey, reason, reportedAt, status);
   }
 
   @Override
@@ -306,6 +336,7 @@ public class ListAdminReports200ResponseInner {
     sb.append("    messageId: ").append(toIndentedString(messageId)).append("\n");
     sb.append("    messageContent: ").append(toIndentedString(messageContent)).append("\n");
     sb.append("    channelId: ").append(toIndentedString(channelId)).append("\n");
+    sb.append("    messageAuthorPubkey: ").append(toIndentedString(messageAuthorPubkey)).append("\n");
     sb.append("    reporterPubkey: ").append(toIndentedString(reporterPubkey)).append("\n");
     sb.append("    reason: ").append(toIndentedString(reason)).append("\n");
     sb.append("    reportedAt: ").append(toIndentedString(reportedAt)).append("\n");
@@ -375,6 +406,11 @@ public class ListAdminReports200ResponseInner {
     // add `channel_id` to the URL query string
     if (getChannelId() != null) {
       joiner.add(String.format("%schannel_id%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getChannelId()))));
+    }
+
+    // add `message_author_pubkey` to the URL query string
+    if (getMessageAuthorPubkey() != null) {
+      joiner.add(String.format("%smessage_author_pubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMessageAuthorPubkey()))));
     }
 
     // add `reporter_pubkey` to the URL query string
