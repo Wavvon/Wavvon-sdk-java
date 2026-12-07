@@ -42,7 +42,6 @@ import org.wavvon.sdk.generated.ApiClient;
   UpdateHubRequest.JSON_PROPERTY_REQUIRE_APPROVAL,
   UpdateHubRequest.JSON_PROPERTY_MIN_SECURITY_LEVEL,
   UpdateHubRequest.JSON_PROPERTY_MAX_CHANNEL_DEPTH,
-  UpdateHubRequest.JSON_PROPERTY_FAREWELL_LABEL,
   UpdateHubRequest.JSON_PROPERTY_SPOKEN_LANGUAGES,
   UpdateHubRequest.JSON_PROPERTY_DEFAULT_INVITE_ROLE_ID,
   UpdateHubRequest.JSON_PROPERTY_TIMEZONE,
@@ -94,10 +93,6 @@ public class UpdateHubRequest {
   public static final String JSON_PROPERTY_MAX_CHANNEL_DEPTH = "max_channel_depth";
   @jakarta.annotation.Nullable
   private Integer maxChannelDepth;
-
-  public static final String JSON_PROPERTY_FAREWELL_LABEL = "farewell_label";
-  @jakarta.annotation.Nullable
-  private String farewellLabel;
 
   public static final String JSON_PROPERTY_SPOKEN_LANGUAGES = "spoken_languages";
   @jakarta.annotation.Nullable
@@ -343,30 +338,6 @@ public class UpdateHubRequest {
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public void setMaxChannelDepth(@jakarta.annotation.Nullable Integer maxChannelDepth) {
     this.maxChannelDepth = maxChannelDepth;
-  }
-
-
-  public UpdateHubRequest farewellLabel(@jakarta.annotation.Nullable String farewellLabel) {
-    this.farewellLabel = farewellLabel;
-    return this;
-  }
-
-  /**
-   * Get farewellLabel
-   * @return farewellLabel
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_FAREWELL_LABEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getFarewellLabel() {
-    return farewellLabel;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_FAREWELL_LABEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setFarewellLabel(@jakarta.annotation.Nullable String farewellLabel) {
-    this.farewellLabel = farewellLabel;
   }
 
 
@@ -1004,7 +975,6 @@ public class UpdateHubRequest {
         Objects.equals(this.requireApproval, updateHubRequest.requireApproval) &&
         Objects.equals(this.minSecurityLevel, updateHubRequest.minSecurityLevel) &&
         Objects.equals(this.maxChannelDepth, updateHubRequest.maxChannelDepth) &&
-        Objects.equals(this.farewellLabel, updateHubRequest.farewellLabel) &&
         Objects.equals(this.spokenLanguages, updateHubRequest.spokenLanguages) &&
         Objects.equals(this.defaultInviteRoleId, updateHubRequest.defaultInviteRoleId) &&
         Objects.equals(this.timezone, updateHubRequest.timezone) &&
@@ -1034,7 +1004,7 @@ public class UpdateHubRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, description, icon, requireApproval, minSecurityLevel, maxChannelDepth, farewellLabel, spokenLanguages, defaultInviteRoleId, timezone, birthdaysEnabled, afkChannelId, afkTimeoutSecs, maxAttachmentBytes, maxUploadBytes, streamLimits, landingImage, landingColors, maxAttachmentsPerMessage, attachmentsCapBytes, attachmentsWarnPercent, attachmentsRetentionDays, maxPreviewImageBytes, nameColorMode, stickersMaxFileBytes, stickersPacksCapBytes, stickersPacksWarnPercent, stickersCopiesCapBytes, stickersPerPack, stickerPacksPerHub, stickersOrphanGcDays, stickersExport);
+    return Objects.hash(name, description, icon, requireApproval, minSecurityLevel, maxChannelDepth, spokenLanguages, defaultInviteRoleId, timezone, birthdaysEnabled, afkChannelId, afkTimeoutSecs, maxAttachmentBytes, maxUploadBytes, streamLimits, landingImage, landingColors, maxAttachmentsPerMessage, attachmentsCapBytes, attachmentsWarnPercent, attachmentsRetentionDays, maxPreviewImageBytes, nameColorMode, stickersMaxFileBytes, stickersPacksCapBytes, stickersPacksWarnPercent, stickersCopiesCapBytes, stickersPerPack, stickerPacksPerHub, stickersOrphanGcDays, stickersExport);
   }
 
   @Override
@@ -1047,7 +1017,6 @@ public class UpdateHubRequest {
     sb.append("    requireApproval: ").append(toIndentedString(requireApproval)).append("\n");
     sb.append("    minSecurityLevel: ").append(toIndentedString(minSecurityLevel)).append("\n");
     sb.append("    maxChannelDepth: ").append(toIndentedString(maxChannelDepth)).append("\n");
-    sb.append("    farewellLabel: ").append(toIndentedString(farewellLabel)).append("\n");
     sb.append("    spokenLanguages: ").append(toIndentedString(spokenLanguages)).append("\n");
     sb.append("    defaultInviteRoleId: ").append(toIndentedString(defaultInviteRoleId)).append("\n");
     sb.append("    timezone: ").append(toIndentedString(timezone)).append("\n");
@@ -1148,11 +1117,6 @@ public class UpdateHubRequest {
     // add `max_channel_depth` to the URL query string
     if (getMaxChannelDepth() != null) {
       joiner.add(String.format("%smax_channel_depth%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMaxChannelDepth()))));
-    }
-
-    // add `farewell_label` to the URL query string
-    if (getFarewellLabel() != null) {
-      joiner.add(String.format("%sfarewell_label%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getFarewellLabel()))));
     }
 
     // add `spoken_languages` to the URL query string
