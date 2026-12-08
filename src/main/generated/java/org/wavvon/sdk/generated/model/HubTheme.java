@@ -31,15 +31,27 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * PutHubTheme200Response
+ * HubTheme
  */
 @JsonPropertyOrder({
-  PutHubTheme200Response.JSON_PROPERTY_SHA256,
-  PutHubTheme200Response.JSON_PROPERTY_HAS_PREVIEW,
-  PutHubTheme200Response.JSON_PROPERTY_UPLOADED_AT
+  HubTheme.JSON_PROPERTY_ID,
+  HubTheme.JSON_PROPERTY_NAME,
+  HubTheme.JSON_PROPERTY_SHA256,
+  HubTheme.JSON_PROPERTY_HAS_PREVIEW,
+  HubTheme.JSON_PROPERTY_IN_USE,
+  HubTheme.JSON_PROPERTY_UPLOADED_AT,
+  HubTheme.JSON_PROPERTY_UPDATED_AT
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
-public class PutHubTheme200Response {
+public class HubTheme {
+  public static final String JSON_PROPERTY_ID = "id";
+  @jakarta.annotation.Nonnull
+  private String id;
+
+  public static final String JSON_PROPERTY_NAME = "name";
+  @jakarta.annotation.Nonnull
+  private String name;
+
   public static final String JSON_PROPERTY_SHA256 = "sha256";
   @jakarta.annotation.Nonnull
   private String sha256;
@@ -48,20 +60,76 @@ public class PutHubTheme200Response {
   @jakarta.annotation.Nonnull
   private Boolean hasPreview;
 
+  public static final String JSON_PROPERTY_IN_USE = "in_use";
+  @jakarta.annotation.Nonnull
+  private Boolean inUse;
+
   public static final String JSON_PROPERTY_UPLOADED_AT = "uploaded_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private OffsetDateTime uploadedAt;
 
-  public PutHubTheme200Response() { 
+  public static final String JSON_PROPERTY_UPDATED_AT = "updated_at";
+  @jakarta.annotation.Nonnull
+  private OffsetDateTime updatedAt;
+
+  public HubTheme() { 
   }
 
-  public PutHubTheme200Response sha256(@jakarta.annotation.Nonnull String sha256) {
+  public HubTheme id(@jakarta.annotation.Nonnull String id) {
+    this.id = id;
+    return this;
+  }
+
+  /**
+   * Short URL-safe random id
+   * @return id
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_ID)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public String getId() {
+    return id;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ID)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(@jakarta.annotation.Nonnull String id) {
+    this.id = id;
+  }
+
+
+  public HubTheme name(@jakarta.annotation.Nonnull String name) {
+    this.name = name;
+    return this;
+  }
+
+  /**
+   * The package manifest&#39;s name
+   * @return name
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_NAME)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public String getName() {
+    return name;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_NAME)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setName(@jakarta.annotation.Nonnull String name) {
+    this.name = name;
+  }
+
+
+  public HubTheme sha256(@jakarta.annotation.Nonnull String sha256) {
     this.sha256 = sha256;
     return this;
   }
 
   /**
-   * Get sha256
+   * Hex SHA-256 of the package bytes
    * @return sha256
    */
   @jakarta.annotation.Nonnull
@@ -79,7 +147,7 @@ public class PutHubTheme200Response {
   }
 
 
-  public PutHubTheme200Response hasPreview(@jakarta.annotation.Nonnull Boolean hasPreview) {
+  public HubTheme hasPreview(@jakarta.annotation.Nonnull Boolean hasPreview) {
     this.hasPreview = hasPreview;
     return this;
   }
@@ -103,32 +171,80 @@ public class PutHubTheme200Response {
   }
 
 
-  public PutHubTheme200Response uploadedAt(@jakarta.annotation.Nullable OffsetDateTime uploadedAt) {
+  public HubTheme inUse(@jakarta.annotation.Nonnull Boolean inUse) {
+    this.inUse = inUse;
+    return this;
+  }
+
+  /**
+   * At most one theme is
+   * @return inUse
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_IN_USE)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public Boolean getInUse() {
+    return inUse;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_IN_USE)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setInUse(@jakarta.annotation.Nonnull Boolean inUse) {
+    this.inUse = inUse;
+  }
+
+
+  public HubTheme uploadedAt(@jakarta.annotation.Nonnull OffsetDateTime uploadedAt) {
     this.uploadedAt = uploadedAt;
     return this;
   }
 
   /**
-   * When the package was stored (RFC 3339, UTC; &#x60;hub.theme.uploadedat&#x60;)
+   * Get uploadedAt
    * @return uploadedAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_UPLOADED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public OffsetDateTime getUploadedAt() {
     return uploadedAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_UPLOADED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setUploadedAt(@jakarta.annotation.Nullable OffsetDateTime uploadedAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setUploadedAt(@jakarta.annotation.Nonnull OffsetDateTime uploadedAt) {
     this.uploadedAt = uploadedAt;
   }
 
 
+  public HubTheme updatedAt(@jakarta.annotation.Nonnull OffsetDateTime updatedAt) {
+    this.updatedAt = updatedAt;
+    return this;
+  }
+
   /**
-   * Return true if this putHubTheme_200_response object is equal to o.
+   * Moves when the package is replaced
+   * @return updatedAt
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_UPDATED_AT)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public OffsetDateTime getUpdatedAt() {
+    return updatedAt;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_UPDATED_AT)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setUpdatedAt(@jakarta.annotation.Nonnull OffsetDateTime updatedAt) {
+    this.updatedAt = updatedAt;
+  }
+
+
+  /**
+   * Return true if this HubTheme object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -138,24 +254,32 @@ public class PutHubTheme200Response {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    PutHubTheme200Response putHubTheme200Response = (PutHubTheme200Response) o;
-    return Objects.equals(this.sha256, putHubTheme200Response.sha256) &&
-        Objects.equals(this.hasPreview, putHubTheme200Response.hasPreview) &&
-        Objects.equals(this.uploadedAt, putHubTheme200Response.uploadedAt);
+    HubTheme hubTheme = (HubTheme) o;
+    return Objects.equals(this.id, hubTheme.id) &&
+        Objects.equals(this.name, hubTheme.name) &&
+        Objects.equals(this.sha256, hubTheme.sha256) &&
+        Objects.equals(this.hasPreview, hubTheme.hasPreview) &&
+        Objects.equals(this.inUse, hubTheme.inUse) &&
+        Objects.equals(this.uploadedAt, hubTheme.uploadedAt) &&
+        Objects.equals(this.updatedAt, hubTheme.updatedAt);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(sha256, hasPreview, uploadedAt);
+    return Objects.hash(id, name, sha256, hasPreview, inUse, uploadedAt, updatedAt);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class PutHubTheme200Response {\n");
+    sb.append("class HubTheme {\n");
+    sb.append("    id: ").append(toIndentedString(id)).append("\n");
+    sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    sha256: ").append(toIndentedString(sha256)).append("\n");
     sb.append("    hasPreview: ").append(toIndentedString(hasPreview)).append("\n");
+    sb.append("    inUse: ").append(toIndentedString(inUse)).append("\n");
     sb.append("    uploadedAt: ").append(toIndentedString(uploadedAt)).append("\n");
+    sb.append("    updatedAt: ").append(toIndentedString(updatedAt)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -203,6 +327,16 @@ public class PutHubTheme200Response {
 
     StringJoiner joiner = new StringJoiner("&");
 
+    // add `id` to the URL query string
+    if (getId() != null) {
+      joiner.add(String.format("%sid%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getId()))));
+    }
+
+    // add `name` to the URL query string
+    if (getName() != null) {
+      joiner.add(String.format("%sname%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getName()))));
+    }
+
     // add `sha256` to the URL query string
     if (getSha256() != null) {
       joiner.add(String.format("%ssha256%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSha256()))));
@@ -213,9 +347,19 @@ public class PutHubTheme200Response {
       joiner.add(String.format("%shas_preview%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getHasPreview()))));
     }
 
+    // add `in_use` to the URL query string
+    if (getInUse() != null) {
+      joiner.add(String.format("%sin_use%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getInUse()))));
+    }
+
     // add `uploaded_at` to the URL query string
     if (getUploadedAt() != null) {
       joiner.add(String.format("%suploaded_at%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUploadedAt()))));
+    }
+
+    // add `updated_at` to the URL query string
+    if (getUpdatedAt() != null) {
+      joiner.add(String.format("%supdated_at%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUpdatedAt()))));
     }
 
     return joiner.toString();

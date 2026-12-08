@@ -23,11 +23,11 @@ import java.io.File;
 import org.wavvon.sdk.generated.model.GetAdminSettingsTags200Response;
 import org.wavvon.sdk.generated.model.HubLanguagePack;
 import org.wavvon.sdk.generated.model.HubLanguages;
+import org.wavvon.sdk.generated.model.HubTheme;
 import org.wavvon.sdk.generated.model.ListHubPending200ResponseInner;
 import org.wavvon.sdk.generated.model.MemberAdminInfo;
 import org.wavvon.sdk.generated.model.PatchAdminSettingsChallengeRequest;
 import org.wavvon.sdk.generated.model.PatchAdminSettingsLobbyRequest;
-import org.wavvon.sdk.generated.model.PutHubTheme200Response;
 import org.wavvon.sdk.generated.model.RejectHubPendingRequest;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsListingRequest;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsTags200Response;
@@ -256,6 +256,95 @@ public class HubApi {
   }
 
   /**
+   * Save a new theme, not in use (hub.appearance)
+   * The body is a &#x60;.wavvontheme&#x60; package (themes.md). The hub checks it with the client&#39;s rules (size limits, relative paths, no links, allowed file types, colour token values, sound lengths) and refuses anything the client would. The theme&#39;s name is the manifest&#39;s.
+   * @param body  (required)
+   * @return HubTheme
+   * @throws ApiException if fails to make API call
+   */
+  public HubTheme createHubTheme(File body) throws ApiException {
+    ApiResponse<HubTheme> localVarResponse = createHubThemeWithHttpInfo(body);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Save a new theme, not in use (hub.appearance)
+   * The body is a &#x60;.wavvontheme&#x60; package (themes.md). The hub checks it with the client&#39;s rules (size limits, relative paths, no links, allowed file types, colour token values, sound lengths) and refuses anything the client would. The theme&#39;s name is the manifest&#39;s.
+   * @param body  (required)
+   * @return ApiResponse&lt;HubTheme&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<HubTheme> createHubThemeWithHttpInfo(File body) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createHubThemeRequestBuilder(body);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createHubTheme", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<HubTheme>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<HubTheme>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HubTheme>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createHubThemeRequestBuilder(File body) throws ApiException {
+    // verify the required parameter 'body' is set
+    if (body == null) {
+      throw new ApiException(400, "Missing the required parameter 'body' when calling createHubTheme");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/hub/themes";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/zip");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(body);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Delete a hub icon (admin)
    * 
    * @param iconId  (required)
@@ -408,22 +497,24 @@ public class HubApi {
   }
 
   /**
-   * Remove the hub default theme (hub.appearance)
-   * 
+   * Delete a theme (hub.appearance)
+   * Deleting the theme in use leaves the hub with none in use; the hub never picks another one.
+   * @param id  (required)
    * @throws ApiException if fails to make API call
    */
-  public void deleteHubTheme() throws ApiException {
-    deleteHubThemeWithHttpInfo();
+  public void deleteHubTheme(String id) throws ApiException {
+    deleteHubThemeWithHttpInfo(id);
   }
 
   /**
-   * Remove the hub default theme (hub.appearance)
-   * 
+   * Delete a theme (hub.appearance)
+   * Deleting the theme in use leaves the hub with none in use; the hub never picks another one.
+   * @param id  (required)
    * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> deleteHubThemeWithHttpInfo() throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = deleteHubThemeRequestBuilder();
+  public ApiResponse<Void> deleteHubThemeWithHttpInfo(String id) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteHubThemeRequestBuilder(id);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -456,11 +547,16 @@ public class HubApi {
     }
   }
 
-  private HttpRequest.Builder deleteHubThemeRequestBuilder() throws ApiException {
+  private HttpRequest.Builder deleteHubThemeRequestBuilder(String id) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling deleteHubTheme");
+    }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/hub/theme";
+    String localVarPath = "/hub/themes/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
@@ -784,8 +880,8 @@ public class HubApi {
   }
 
   /**
-   * The hub default theme package (public, immutable)
-   * Answers only for the current theme&#39;s hash, with &#x60;Cache-Control: public, max-age&#x3D;31536000, immutable&#x60;.
+   * The hub theme in use, as a package (public, immutable)
+   * Answers only for the hash of the theme in use, with &#x60;Cache-Control: public, max-age&#x3D;31536000, immutable&#x60;.
    * @param sha256  (required)
    * @return File
    * @throws ApiException if fails to make API call
@@ -796,8 +892,8 @@ public class HubApi {
   }
 
   /**
-   * The hub default theme package (public, immutable)
-   * Answers only for the current theme&#39;s hash, with &#x60;Cache-Control: public, max-age&#x3D;31536000, immutable&#x60;.
+   * The hub theme in use, as a package (public, immutable)
+   * Answers only for the hash of the theme in use, with &#x60;Cache-Control: public, max-age&#x3D;31536000, immutable&#x60;.
    * @param sha256  (required)
    * @return ApiResponse&lt;File&gt;
    * @throws ApiException if fails to make API call
@@ -868,7 +964,91 @@ public class HubApi {
   }
 
   /**
-   * The hub default theme&#39;s preview image (public, immutable)
+   * Download any saved theme&#39;s package (hub.appearance)
+   * For the editor and for export. Not public, and not cached: a theme that is not in use is not served to members.
+   * @param id  (required)
+   * @return File
+   * @throws ApiException if fails to make API call
+   */
+  public File getHubThemePackage(String id) throws ApiException {
+    ApiResponse<File> localVarResponse = getHubThemePackageWithHttpInfo(id);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Download any saved theme&#39;s package (hub.appearance)
+   * For the editor and for export. Not public, and not cached: a theme that is not in use is not served to members.
+   * @param id  (required)
+   * @return ApiResponse&lt;File&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<File> getHubThemePackageWithHttpInfo(String id) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getHubThemePackageRequestBuilder(id);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getHubThemePackage", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<File>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<File>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<File>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getHubThemePackageRequestBuilder(String id) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getHubThemePackage");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/hub/themes/{id}/package"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/zip");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * The preview image of the theme in use (public, immutable)
    * 
    * @param sha256  (required)
    * @return File
@@ -880,7 +1060,7 @@ public class HubApi {
   }
 
   /**
-   * The hub default theme&#39;s preview image (public, immutable)
+   * The preview image of the theme in use (public, immutable)
    * 
    * @param sha256  (required)
    * @return ApiResponse&lt;File&gt;
@@ -952,105 +1132,26 @@ public class HubApi {
   }
 
   /**
-   * Who is online, for a community&#39;s own website
-   * Public, unauthenticated, rate limited per address, cached for ten seconds and served with &#x60;Access-Control-Allow-Origin: *&#x60;. Capability &#x60;hub.widget&#x60;.
-   * @return WidgetData
-   * @throws ApiException if fails to make API call
-   */
-  public WidgetData getPublicWidget() throws ApiException {
-    ApiResponse<WidgetData> localVarResponse = getPublicWidgetWithHttpInfo();
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Who is online, for a community&#39;s own website
-   * Public, unauthenticated, rate limited per address, cached for ten seconds and served with &#x60;Access-Control-Allow-Origin: *&#x60;. Capability &#x60;hub.widget&#x60;.
-   * @return ApiResponse&lt;WidgetData&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<WidgetData> getPublicWidgetWithHttpInfo() throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getPublicWidgetRequestBuilder();
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("getPublicWidget", localVarResponse);
-        }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<WidgetData>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        localVarResponse.body().close();
-
-        return new ApiResponse<WidgetData>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<WidgetData>() {})
-        );
-      } finally {
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder getPublicWidgetRequestBuilder() throws ApiException {
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/public/widget.json";
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * The online widget as a page for an iframe
-   * Script-free HTML whose Content-Security-Policy allows any site to frame it. Capability &#x60;hub.widget&#x60;.
-   * @param theme  (optional)
-   * @param lang Language of the page&#39;s own words (en, it, es, de; a region such as it-IT reads as its language). Anything else falls back to English. (optional)
+   * A saved widget as a page for an iframe, or as data with a &#x60;.json&#x60; suffix
+   * Public, unauthenticated, rate limited per address and cached for ten seconds per widget (dropped when the widget is updated or deleted). &#x60;/widget/{id}&#x60; is script-free HTML whose Content-Security-Policy allows any site to frame it (&#x60;default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data: &#39;self&#39;; frame-ancestors *&#x60;). &#x60;/widget/{id}.json&#x60; is the same widget&#39;s data, served with &#x60;Access-Control-Allow-Origin: *&#x60;. A deleted or unknown id answers 404 on both. Capability &#x60;hub.widgets&#x60;.
+   * @param id The widget id, with &#x60;.json&#x60; appended for the data. (required)
    * @return String
    * @throws ApiException if fails to make API call
    */
-  public String getWidgetPage(String theme, String lang) throws ApiException {
-    ApiResponse<String> localVarResponse = getWidgetPageWithHttpInfo(theme, lang);
+  public String getWidgetPage(String id) throws ApiException {
+    ApiResponse<String> localVarResponse = getWidgetPageWithHttpInfo(id);
     return localVarResponse.getData();
   }
 
   /**
-   * The online widget as a page for an iframe
-   * Script-free HTML whose Content-Security-Policy allows any site to frame it. Capability &#x60;hub.widget&#x60;.
-   * @param theme  (optional)
-   * @param lang Language of the page&#39;s own words (en, it, es, de; a region such as it-IT reads as its language). Anything else falls back to English. (optional)
+   * A saved widget as a page for an iframe, or as data with a &#x60;.json&#x60; suffix
+   * Public, unauthenticated, rate limited per address and cached for ten seconds per widget (dropped when the widget is updated or deleted). &#x60;/widget/{id}&#x60; is script-free HTML whose Content-Security-Policy allows any site to frame it (&#x60;default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data: &#39;self&#39;; frame-ancestors *&#x60;). &#x60;/widget/{id}.json&#x60; is the same widget&#39;s data, served with &#x60;Access-Control-Allow-Origin: *&#x60;. A deleted or unknown id answers 404 on both. Capability &#x60;hub.widgets&#x60;.
+   * @param id The widget id, with &#x60;.json&#x60; appended for the data. (required)
    * @return ApiResponse&lt;String&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<String> getWidgetPageWithHttpInfo(String theme, String lang) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getWidgetPageRequestBuilder(theme, lang);
+  public ApiResponse<String> getWidgetPageWithHttpInfo(String id) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getWidgetPageRequestBuilder(id);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1089,32 +1190,20 @@ public class HubApi {
     }
   }
 
-  private HttpRequest.Builder getWidgetPageRequestBuilder(String theme, String lang) throws ApiException {
+  private HttpRequest.Builder getWidgetPageRequestBuilder(String id) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getWidgetPage");
+    }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/widget";
+    String localVarPath = "/widget/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
 
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "theme";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("theme", theme));
-    localVarQueryParameterBaseName = "lang";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("lang", lang));
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    localVarRequestBuilder.header("Accept", "text/html");
+    localVarRequestBuilder.header("Accept", "text/html, application/json");
 
     localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
     if (memberVarReadTimeout != null) {
@@ -1469,6 +1558,83 @@ public class HubApi {
   }
 
   /**
+   * The hub&#39;s saved themes (hub.appearance)
+   * Every saved theme, oldest first, at most 50 (so there is no paging). Never carries the package; fetch it from &#x60;/hub/themes/{id}/package&#x60;. Advertised as &#x60;hub.themes&#x60;.
+   * @return List&lt;HubTheme&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<HubTheme> listHubThemes() throws ApiException {
+    ApiResponse<List<HubTheme>> localVarResponse = listHubThemesWithHttpInfo();
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The hub&#39;s saved themes (hub.appearance)
+   * Every saved theme, oldest first, at most 50 (so there is no paging). Never carries the package; fetch it from &#x60;/hub/themes/{id}/package&#x60;. Advertised as &#x60;hub.themes&#x60;.
+   * @return ApiResponse&lt;List&lt;HubTheme&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<HubTheme>> listHubThemesWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listHubThemesRequestBuilder();
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listHubThemes", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<HubTheme>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<HubTheme>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<HubTheme>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listHubThemesRequestBuilder() throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/hub/themes";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Update bot-challenge mode (admin)
    * 
    * @param patchAdminSettingsChallengeRequest  (required)
@@ -1720,95 +1886,6 @@ public class HubApi {
   }
 
   /**
-   * Set or replace the hub default theme (hub.appearance)
-   * The body is a &#x60;.wavvontheme&#x60; package (themes.md). The hub checks it with the client&#39;s rules (size limits, relative paths, no links, allowed file types, colour token values, sound lengths) and refuses anything the client would. Advertised as &#x60;hub.theme&#x60;.
-   * @param body  (required)
-   * @return PutHubTheme200Response
-   * @throws ApiException if fails to make API call
-   */
-  public PutHubTheme200Response putHubTheme(File body) throws ApiException {
-    ApiResponse<PutHubTheme200Response> localVarResponse = putHubThemeWithHttpInfo(body);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Set or replace the hub default theme (hub.appearance)
-   * The body is a &#x60;.wavvontheme&#x60; package (themes.md). The hub checks it with the client&#39;s rules (size limits, relative paths, no links, allowed file types, colour token values, sound lengths) and refuses anything the client would. Advertised as &#x60;hub.theme&#x60;.
-   * @param body  (required)
-   * @return ApiResponse&lt;PutHubTheme200Response&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<PutHubTheme200Response> putHubThemeWithHttpInfo(File body) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = putHubThemeRequestBuilder(body);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("putHubTheme", localVarResponse);
-        }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<PutHubTheme200Response>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        localVarResponse.body().close();
-
-        return new ApiResponse<PutHubTheme200Response>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<PutHubTheme200Response>() {})
-        );
-      } finally {
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder putHubThemeRequestBuilder(File body) throws ApiException {
-    // verify the required parameter 'body' is set
-    if (body == null) {
-      throw new ApiException(400, "Missing the required parameter 'body' when calling putHubTheme");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/hub/theme";
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/zip");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(body);
-      localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
    * Reject a pending joiner (hub.admission)
    * Works for any pending joiner, with or without an application (hubs advertising &#x60;admission.rejectany&#x60;; older hubs answer 404 without one). The joiner stays pending, reads the optional reason at &#x60;GET /application/status&#x60;, and may apply again after a cooldown (seven days). They leave the approval queue until then; a joiner refused without an application re-enters the queue when the cooldown ends.
    * @param pubkey  (required)
@@ -1880,6 +1957,102 @@ public class HubApi {
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(rejectHubPendingRequest);
       localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Replace one theme&#39;s package (hub.appearance)
+   * The editor&#39;s Publish. Same body and checks as the create route. Whether the theme is in use is left as it was; when it is, members get the new hash at once.
+   * @param id  (required)
+   * @param body  (required)
+   * @return HubTheme
+   * @throws ApiException if fails to make API call
+   */
+  public HubTheme replaceHubTheme(String id, File body) throws ApiException {
+    ApiResponse<HubTheme> localVarResponse = replaceHubThemeWithHttpInfo(id, body);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Replace one theme&#39;s package (hub.appearance)
+   * The editor&#39;s Publish. Same body and checks as the create route. Whether the theme is in use is left as it was; when it is, members get the new hash at once.
+   * @param id  (required)
+   * @param body  (required)
+   * @return ApiResponse&lt;HubTheme&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<HubTheme> replaceHubThemeWithHttpInfo(String id, File body) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = replaceHubThemeRequestBuilder(id, body);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("replaceHubTheme", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<HubTheme>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<HubTheme>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HubTheme>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder replaceHubThemeRequestBuilder(String id, File body) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling replaceHubTheme");
+    }
+    // verify the required parameter 'body' is set
+    if (body == null) {
+      throw new ApiException(400, "Missing the required parameter 'body' when calling replaceHubTheme");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/hub/themes/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/zip");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(body);
+      localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
     }
@@ -2222,6 +2395,90 @@ public class HubApi {
     } catch (IOException e) {
       throw new ApiException(e);
     }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Make this the theme in use (hub.appearance)
+   * No body. The theme that was in use stops being. Idempotent.
+   * @param id  (required)
+   * @return HubTheme
+   * @throws ApiException if fails to make API call
+   */
+  public HubTheme useHubTheme(String id) throws ApiException {
+    ApiResponse<HubTheme> localVarResponse = useHubThemeWithHttpInfo(id);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Make this the theme in use (hub.appearance)
+   * No body. The theme that was in use stops being. Idempotent.
+   * @param id  (required)
+   * @return ApiResponse&lt;HubTheme&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<HubTheme> useHubThemeWithHttpInfo(String id) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = useHubThemeRequestBuilder(id);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("useHubTheme", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<HubTheme>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<HubTheme>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HubTheme>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder useHubThemeRequestBuilder(String id) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling useHubTheme");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/hub/themes/{id}/use"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.noBody());
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }

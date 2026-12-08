@@ -20,7 +20,8 @@ import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.LockdownSettings;
 import org.wavvon.sdk.generated.model.LockdownView;
-import org.wavvon.sdk.generated.model.WidgetSettings;
+import org.wavvon.sdk.generated.model.Widget;
+import org.wavvon.sdk.generated.model.WidgetInput;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -82,6 +83,171 @@ public class AdminApi {
       body = "[no body]";
     }
     return operationId + " call failed with: " + statusCode + " - " + body;
+  }
+
+  /**
+   * Save a new widget (hub.settings)
+   * 
+   * @param widgetInput  (required)
+   * @return Widget
+   * @throws ApiException if fails to make API call
+   */
+  public Widget createWidget(WidgetInput widgetInput) throws ApiException {
+    ApiResponse<Widget> localVarResponse = createWidgetWithHttpInfo(widgetInput);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Save a new widget (hub.settings)
+   * 
+   * @param widgetInput  (required)
+   * @return ApiResponse&lt;Widget&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Widget> createWidgetWithHttpInfo(WidgetInput widgetInput) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createWidgetRequestBuilder(widgetInput);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createWidget", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Widget>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Widget>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Widget>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createWidgetRequestBuilder(WidgetInput widgetInput) throws ApiException {
+    // verify the required parameter 'widgetInput' is set
+    if (widgetInput == null) {
+      throw new ApiException(400, "Missing the required parameter 'widgetInput' when calling createWidget");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/widgets";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(widgetInput);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Delete a saved widget (hub.settings)
+   * Its public page and data answer 404 from then on.
+   * @param id  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void deleteWidget(String id) throws ApiException {
+    deleteWidgetWithHttpInfo(id);
+  }
+
+  /**
+   * Delete a saved widget (hub.settings)
+   * Its public page and data answer 404 from then on.
+   * @param id  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> deleteWidgetWithHttpInfo(String id) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteWidgetRequestBuilder(id);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("deleteWidget", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder deleteWidgetRequestBuilder(String id) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling deleteWidget");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/widgets/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
   }
 
   /**
@@ -162,24 +328,24 @@ public class AdminApi {
   }
 
   /**
-   * Public online widget settings (hub.settings)
-   * 
-   * @return WidgetSettings
+   * Saved widgets, oldest first (hub.settings)
+   * A plain array with no paging: a hub holds at most 50 widgets. Capability &#x60;hub.widgets&#x60;.
+   * @return List&lt;Widget&gt;
    * @throws ApiException if fails to make API call
    */
-  public WidgetSettings getWidgetSettings() throws ApiException {
-    ApiResponse<WidgetSettings> localVarResponse = getWidgetSettingsWithHttpInfo();
+  public List<Widget> listWidgets() throws ApiException {
+    ApiResponse<List<Widget>> localVarResponse = listWidgetsWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
-   * Public online widget settings (hub.settings)
-   * 
-   * @return ApiResponse&lt;WidgetSettings&gt;
+   * Saved widgets, oldest first (hub.settings)
+   * A plain array with no paging: a hub holds at most 50 widgets. Capability &#x60;hub.widgets&#x60;.
+   * @return ApiResponse&lt;List&lt;Widget&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<WidgetSettings> getWidgetSettingsWithHttpInfo() throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getWidgetSettingsRequestBuilder();
+  public ApiResponse<List<Widget>> listWidgetsWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listWidgetsRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -189,10 +355,10 @@ public class AdminApi {
       }
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("getWidgetSettings", localVarResponse);
+          throw getApiException("listWidgets", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<WidgetSettings>(
+          return new ApiResponse<List<Widget>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -202,10 +368,10 @@ public class AdminApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<WidgetSettings>(
+        return new ApiResponse<List<Widget>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<WidgetSettings>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Widget>>() {})
         );
       } finally {
       }
@@ -218,17 +384,106 @@ public class AdminApi {
     }
   }
 
-  private HttpRequest.Builder getWidgetSettingsRequestBuilder() throws ApiException {
+  private HttpRequest.Builder listWidgetsRequestBuilder() throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/admin/settings/widget";
+    String localVarPath = "/admin/widgets";
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
     localVarRequestBuilder.header("Accept", "application/json");
 
     localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * The page a configuration would serve, unsaved (hub.settings)
+   * Renders the exact HTML &#x60;GET /widget/{id}&#x60; would serve for this configuration, from the same renderer, with &#x60;Cache-Control: no-store&#x60;. Authenticated because the names and voice modes show who is online. &#x60;name&#x60; is optional here.
+   * @param widgetInput  (required)
+   * @return String
+   * @throws ApiException if fails to make API call
+   */
+  public String previewWidget(WidgetInput widgetInput) throws ApiException {
+    ApiResponse<String> localVarResponse = previewWidgetWithHttpInfo(widgetInput);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The page a configuration would serve, unsaved (hub.settings)
+   * Renders the exact HTML &#x60;GET /widget/{id}&#x60; would serve for this configuration, from the same renderer, with &#x60;Cache-Control: no-store&#x60;. Authenticated because the names and voice modes show who is online. &#x60;name&#x60; is optional here.
+   * @param widgetInput  (required)
+   * @return ApiResponse&lt;String&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<String> previewWidgetWithHttpInfo(WidgetInput widgetInput) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = previewWidgetRequestBuilder(widgetInput);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("previewWidget", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<String>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<String>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<String>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder previewWidgetRequestBuilder(WidgetInput widgetInput) throws ApiException {
+    // verify the required parameter 'widgetInput' is set
+    if (widgetInput == null) {
+      throw new ApiException(400, "Missing the required parameter 'widgetInput' when calling previewWidget");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/widgets/preview";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "text/html");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(widgetInput);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
@@ -328,26 +583,28 @@ public class AdminApi {
   }
 
   /**
-   * Replace the public online widget settings (hub.settings)
-   * Capability &#x60;hub.widget&#x60;.
-   * @param widgetSettings  (required)
-   * @return WidgetSettings
+   * Replace a saved widget&#39;s configuration (hub.settings)
+   * 
+   * @param id  (required)
+   * @param widgetInput  (required)
+   * @return Widget
    * @throws ApiException if fails to make API call
    */
-  public WidgetSettings putWidgetSettings(WidgetSettings widgetSettings) throws ApiException {
-    ApiResponse<WidgetSettings> localVarResponse = putWidgetSettingsWithHttpInfo(widgetSettings);
+  public Widget updateWidget(String id, WidgetInput widgetInput) throws ApiException {
+    ApiResponse<Widget> localVarResponse = updateWidgetWithHttpInfo(id, widgetInput);
     return localVarResponse.getData();
   }
 
   /**
-   * Replace the public online widget settings (hub.settings)
-   * Capability &#x60;hub.widget&#x60;.
-   * @param widgetSettings  (required)
-   * @return ApiResponse&lt;WidgetSettings&gt;
+   * Replace a saved widget&#39;s configuration (hub.settings)
+   * 
+   * @param id  (required)
+   * @param widgetInput  (required)
+   * @return ApiResponse&lt;Widget&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<WidgetSettings> putWidgetSettingsWithHttpInfo(WidgetSettings widgetSettings) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = putWidgetSettingsRequestBuilder(widgetSettings);
+  public ApiResponse<Widget> updateWidgetWithHttpInfo(String id, WidgetInput widgetInput) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = updateWidgetRequestBuilder(id, widgetInput);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -357,10 +614,10 @@ public class AdminApi {
       }
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("putWidgetSettings", localVarResponse);
+          throw getApiException("updateWidget", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<WidgetSettings>(
+          return new ApiResponse<Widget>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -370,10 +627,10 @@ public class AdminApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<WidgetSettings>(
+        return new ApiResponse<Widget>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<WidgetSettings>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Widget>() {})
         );
       } finally {
       }
@@ -386,15 +643,20 @@ public class AdminApi {
     }
   }
 
-  private HttpRequest.Builder putWidgetSettingsRequestBuilder(WidgetSettings widgetSettings) throws ApiException {
-    // verify the required parameter 'widgetSettings' is set
-    if (widgetSettings == null) {
-      throw new ApiException(400, "Missing the required parameter 'widgetSettings' when calling putWidgetSettings");
+  private HttpRequest.Builder updateWidgetRequestBuilder(String id, WidgetInput widgetInput) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling updateWidget");
+    }
+    // verify the required parameter 'widgetInput' is set
+    if (widgetInput == null) {
+      throw new ApiException(400, "Missing the required parameter 'widgetInput' when calling updateWidget");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/admin/settings/widget";
+    String localVarPath = "/admin/widgets/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
@@ -402,7 +664,7 @@ public class AdminApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(widgetSettings);
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(widgetInput);
       localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
