@@ -31,7 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * The hub default theme (&#x60;hub.theme&#x60;), present while one is set. The package is at &#x60;/hub/theme/{sha256}&#x60; and, when &#x60;has_preview&#x60;, its preview image at &#x60;/hub/theme/{sha256}/preview&#x60;.
+ * The hub theme in use (&#x60;hub.theme&#x60;), present while one is in use. The package is at &#x60;/hub/theme/{sha256}&#x60; and, when &#x60;has_preview&#x60;, its preview image at &#x60;/hub/theme/{sha256}/preview&#x60;.
  */
 @JsonPropertyOrder({
   HubInfoTheme.JSON_PROPERTY_SHA256,
