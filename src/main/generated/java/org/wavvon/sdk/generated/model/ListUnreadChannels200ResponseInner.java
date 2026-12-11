@@ -34,7 +34,8 @@ import org.wavvon.sdk.generated.ApiClient;
  */
 @JsonPropertyOrder({
   ListUnreadChannels200ResponseInner.JSON_PROPERTY_CHANNEL_ID,
-  ListUnreadChannels200ResponseInner.JSON_PROPERTY_UNREAD_COUNT
+  ListUnreadChannels200ResponseInner.JSON_PROPERTY_UNREAD_COUNT,
+  ListUnreadChannels200ResponseInner.JSON_PROPERTY_MENTION_COUNT
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class ListUnreadChannels200ResponseInner {
@@ -45,6 +46,10 @@ public class ListUnreadChannels200ResponseInner {
   public static final String JSON_PROPERTY_UNREAD_COUNT = "unread_count";
   @jakarta.annotation.Nullable
   private Long unreadCount;
+
+  public static final String JSON_PROPERTY_MENTION_COUNT = "mention_count";
+  @jakarta.annotation.Nullable
+  private Long mentionCount;
 
   public ListUnreadChannels200ResponseInner() { 
   }
@@ -97,6 +102,30 @@ public class ListUnreadChannels200ResponseInner {
   }
 
 
+  public ListUnreadChannels200ResponseInner mentionCount(@jakarta.annotation.Nullable Long mentionCount) {
+    this.mentionCount = mentionCount;
+    return this;
+  }
+
+  /**
+   * Of the unread, those addressed to the caller (mentions and replies). Capability &#x60;notifications.inbox&#x60;. 
+   * @return mentionCount
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_MENTION_COUNT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Long getMentionCount() {
+    return mentionCount;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_MENTION_COUNT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setMentionCount(@jakarta.annotation.Nullable Long mentionCount) {
+    this.mentionCount = mentionCount;
+  }
+
+
   /**
    * Return true if this listUnreadChannels_200_response_inner object is equal to o.
    */
@@ -110,12 +139,13 @@ public class ListUnreadChannels200ResponseInner {
     }
     ListUnreadChannels200ResponseInner listUnreadChannels200ResponseInner = (ListUnreadChannels200ResponseInner) o;
     return Objects.equals(this.channelId, listUnreadChannels200ResponseInner.channelId) &&
-        Objects.equals(this.unreadCount, listUnreadChannels200ResponseInner.unreadCount);
+        Objects.equals(this.unreadCount, listUnreadChannels200ResponseInner.unreadCount) &&
+        Objects.equals(this.mentionCount, listUnreadChannels200ResponseInner.mentionCount);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(channelId, unreadCount);
+    return Objects.hash(channelId, unreadCount, mentionCount);
   }
 
   @Override
@@ -124,6 +154,7 @@ public class ListUnreadChannels200ResponseInner {
     sb.append("class ListUnreadChannels200ResponseInner {\n");
     sb.append("    channelId: ").append(toIndentedString(channelId)).append("\n");
     sb.append("    unreadCount: ").append(toIndentedString(unreadCount)).append("\n");
+    sb.append("    mentionCount: ").append(toIndentedString(mentionCount)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -179,6 +210,11 @@ public class ListUnreadChannels200ResponseInner {
     // add `unread_count` to the URL query string
     if (getUnreadCount() != null) {
       joiner.add(String.format("%sunread_count%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUnreadCount()))));
+    }
+
+    // add `mention_count` to the URL query string
+    if (getMentionCount() != null) {
+      joiner.add(String.format("%smention_count%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMentionCount()))));
     }
 
     return joiner.toString();

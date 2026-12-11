@@ -39,6 +39,7 @@ import org.wavvon.sdk.generated.ApiClient;
   CreateRoleRequest.JSON_PROPERTY_PERMISSIONS,
   CreateRoleRequest.JSON_PROPERTY_PRIORITY,
   CreateRoleRequest.JSON_PROPERTY_DISPLAY_SEPARATELY,
+  CreateRoleRequest.JSON_PROPERTY_MENTIONABLE,
   CreateRoleRequest.JSON_PROPERTY_COLOR,
   CreateRoleRequest.JSON_PROPERTY_ICON,
   CreateRoleRequest.JSON_PROPERTY_CATEGORY_ID
@@ -60,6 +61,10 @@ public class CreateRoleRequest {
   public static final String JSON_PROPERTY_DISPLAY_SEPARATELY = "display_separately";
   @jakarta.annotation.Nullable
   private Boolean displaySeparately;
+
+  public static final String JSON_PROPERTY_MENTIONABLE = "mentionable";
+  @jakarta.annotation.Nullable
+  private Boolean mentionable = false;
 
   public static final String JSON_PROPERTY_COLOR = "color";
   @jakarta.annotation.Nullable
@@ -180,6 +185,30 @@ public class CreateRoleRequest {
   }
 
 
+  public CreateRoleRequest mentionable(@jakarta.annotation.Nullable Boolean mentionable) {
+    this.mentionable = mentionable;
+    return this;
+  }
+
+  /**
+   * Get mentionable
+   * @return mentionable
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_MENTIONABLE)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getMentionable() {
+    return mentionable;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_MENTIONABLE)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setMentionable(@jakarta.annotation.Nullable Boolean mentionable) {
+    this.mentionable = mentionable;
+  }
+
+
   public CreateRoleRequest color(@jakarta.annotation.Nullable String color) {
     this.color = color;
     return this;
@@ -268,6 +297,7 @@ public class CreateRoleRequest {
         Objects.equals(this.permissions, createRoleRequest.permissions) &&
         Objects.equals(this.priority, createRoleRequest.priority) &&
         Objects.equals(this.displaySeparately, createRoleRequest.displaySeparately) &&
+        Objects.equals(this.mentionable, createRoleRequest.mentionable) &&
         Objects.equals(this.color, createRoleRequest.color) &&
         Objects.equals(this.icon, createRoleRequest.icon) &&
         Objects.equals(this.categoryId, createRoleRequest.categoryId);
@@ -275,7 +305,7 @@ public class CreateRoleRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, permissions, priority, displaySeparately, color, icon, categoryId);
+    return Objects.hash(name, permissions, priority, displaySeparately, mentionable, color, icon, categoryId);
   }
 
   @Override
@@ -286,6 +316,7 @@ public class CreateRoleRequest {
     sb.append("    permissions: ").append(toIndentedString(permissions)).append("\n");
     sb.append("    priority: ").append(toIndentedString(priority)).append("\n");
     sb.append("    displaySeparately: ").append(toIndentedString(displaySeparately)).append("\n");
+    sb.append("    mentionable: ").append(toIndentedString(mentionable)).append("\n");
     sb.append("    color: ").append(toIndentedString(color)).append("\n");
     sb.append("    icon: ").append(toIndentedString(icon)).append("\n");
     sb.append("    categoryId: ").append(toIndentedString(categoryId)).append("\n");
@@ -358,6 +389,11 @@ public class CreateRoleRequest {
     // add `display_separately` to the URL query string
     if (getDisplaySeparately() != null) {
       joiner.add(String.format("%sdisplay_separately%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getDisplaySeparately()))));
+    }
+
+    // add `mentionable` to the URL query string
+    if (getMentionable() != null) {
+      joiner.add(String.format("%smentionable%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMentionable()))));
     }
 
     // add `color` to the URL query string
