@@ -244,7 +244,7 @@ public class PushApi {
 
   /**
    * Add or update this browser&#39;s Web Push subscription
-   * Keyed by &#x60;endpoint&#x60; per identity: a second call updates the keys and the notify modes. The hub pushes a mention, a reply to the caller&#39;s message or a DM while the caller has no socket open, is not in &#x60;dnd&#x60;, and the channel (or the hub) is not &#x60;silent&#x60; in &#x60;notify&#x60;. The encrypted payload (RFC 8291) is only &#x60;{hub, kind: mention|reply|dm, channel_id | conversation_id}&#x60;, never message text. The endpoint must be https and resolve to a public address unless the operator set &#x60;WAVVON_ALLOW_PRIVATE_WEBHOOKS&#x60;; a 404 or 410 from the push service drops the subscription. At most 20 per identity. 
+   * Keyed by &#x60;endpoint&#x60; per identity: a second call updates the keys and the notify modes. The hub pushes a mention, a reply to the caller&#39;s message, a mention of a role they hold or of &#x60;@everyone&#x60;, or a DM while the caller has no socket open, is not in &#x60;dnd&#x60;, and the channel (or the hub) is not &#x60;silent&#x60; in &#x60;notify&#x60;. The encrypted payload (RFC 8291) is only &#x60;{hub, kind: mention|reply|role|everyone|dm, channel_id | conversation_id}&#x60;, never message text. The endpoint must be https and resolve to a public address unless the operator set &#x60;WAVVON_ALLOW_PRIVATE_WEBHOOKS&#x60;; a 404 or 410 from the push service drops the subscription. At most 20 per identity. 
    * @param putPushSubscriptionRequest  (required)
    * @throws ApiException if fails to make API call
    */
@@ -254,7 +254,7 @@ public class PushApi {
 
   /**
    * Add or update this browser&#39;s Web Push subscription
-   * Keyed by &#x60;endpoint&#x60; per identity: a second call updates the keys and the notify modes. The hub pushes a mention, a reply to the caller&#39;s message or a DM while the caller has no socket open, is not in &#x60;dnd&#x60;, and the channel (or the hub) is not &#x60;silent&#x60; in &#x60;notify&#x60;. The encrypted payload (RFC 8291) is only &#x60;{hub, kind: mention|reply|dm, channel_id | conversation_id}&#x60;, never message text. The endpoint must be https and resolve to a public address unless the operator set &#x60;WAVVON_ALLOW_PRIVATE_WEBHOOKS&#x60;; a 404 or 410 from the push service drops the subscription. At most 20 per identity. 
+   * Keyed by &#x60;endpoint&#x60; per identity: a second call updates the keys and the notify modes. The hub pushes a mention, a reply to the caller&#39;s message, a mention of a role they hold or of &#x60;@everyone&#x60;, or a DM while the caller has no socket open, is not in &#x60;dnd&#x60;, and the channel (or the hub) is not &#x60;silent&#x60; in &#x60;notify&#x60;. The encrypted payload (RFC 8291) is only &#x60;{hub, kind: mention|reply|role|everyone|dm, channel_id | conversation_id}&#x60;, never message text. The endpoint must be https and resolve to a public address unless the operator set &#x60;WAVVON_ALLOW_PRIVATE_WEBHOOKS&#x60;; a 404 or 410 from the push service drops the subscription. At most 20 per identity. 
    * @param putPushSubscriptionRequest  (required)
    * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call

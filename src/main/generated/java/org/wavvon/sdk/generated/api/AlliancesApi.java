@@ -883,6 +883,115 @@ public class AlliancesApi {
   }
 
   /**
+   * React to a reply in an alliance-shared forum channel
+   * Capability &#x60;alliance.forumreactions&#x60;.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param postId  (required)
+   * @param replyId  (required)
+   * @param createChannelMessageReactionRequest  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void createAllianceChannelReplyReaction(String allianceId, String channelId, String postId, String replyId, CreateChannelMessageReactionRequest createChannelMessageReactionRequest) throws ApiException {
+    createAllianceChannelReplyReactionWithHttpInfo(allianceId, channelId, postId, replyId, createChannelMessageReactionRequest);
+  }
+
+  /**
+   * React to a reply in an alliance-shared forum channel
+   * Capability &#x60;alliance.forumreactions&#x60;.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param postId  (required)
+   * @param replyId  (required)
+   * @param createChannelMessageReactionRequest  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> createAllianceChannelReplyReactionWithHttpInfo(String allianceId, String channelId, String postId, String replyId, CreateChannelMessageReactionRequest createChannelMessageReactionRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createAllianceChannelReplyReactionRequestBuilder(allianceId, channelId, postId, replyId, createChannelMessageReactionRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createAllianceChannelReplyReaction", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createAllianceChannelReplyReactionRequestBuilder(String allianceId, String channelId, String postId, String replyId, CreateChannelMessageReactionRequest createChannelMessageReactionRequest) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling createAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling createAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'postId' is set
+    if (postId == null) {
+      throw new ApiException(400, "Missing the required parameter 'postId' when calling createAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'replyId' is set
+    if (replyId == null) {
+      throw new ApiException(400, "Missing the required parameter 'replyId' when calling createAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'createChannelMessageReactionRequest' is set
+    if (createChannelMessageReactionRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'createChannelMessageReactionRequest' when calling createAllianceChannelReplyReaction");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/channels/{channel_id}/posts/{post_id}/replies/{reply_id}/reactions"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
+        .replace("{post_id}", ApiClient.urlEncode(postId.toString()))
+        .replace("{reply_id}", ApiClient.urlEncode(replyId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createChannelMessageReactionRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Push a direct alliance invite to another hub (alliance manager)
    * 
    * @param allianceId  (required)
@@ -1502,6 +1611,103 @@ public class AlliancesApi {
   }
 
   /**
+   * Take back your reaction on a post in an alliance-shared forum channel
+   * Capability &#x60;alliance.forumreactions&#x60;.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param postId  (required)
+   * @param emoji  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void deleteAllianceChannelPostReaction(String allianceId, String channelId, String postId, String emoji) throws ApiException {
+    deleteAllianceChannelPostReactionWithHttpInfo(allianceId, channelId, postId, emoji);
+  }
+
+  /**
+   * Take back your reaction on a post in an alliance-shared forum channel
+   * Capability &#x60;alliance.forumreactions&#x60;.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param postId  (required)
+   * @param emoji  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> deleteAllianceChannelPostReactionWithHttpInfo(String allianceId, String channelId, String postId, String emoji) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteAllianceChannelPostReactionRequestBuilder(allianceId, channelId, postId, emoji);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("deleteAllianceChannelPostReaction", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder deleteAllianceChannelPostReactionRequestBuilder(String allianceId, String channelId, String postId, String emoji) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling deleteAllianceChannelPostReaction");
+    }
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling deleteAllianceChannelPostReaction");
+    }
+    // verify the required parameter 'postId' is set
+    if (postId == null) {
+      throw new ApiException(400, "Missing the required parameter 'postId' when calling deleteAllianceChannelPostReaction");
+    }
+    // verify the required parameter 'emoji' is set
+    if (emoji == null) {
+      throw new ApiException(400, "Missing the required parameter 'emoji' when calling deleteAllianceChannelPostReaction");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/channels/{channel_id}/posts/{post_id}/reactions/{emoji}"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
+        .replace("{post_id}", ApiClient.urlEncode(postId.toString()))
+        .replace("{emoji}", ApiClient.urlEncode(emoji.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Retract a reply the caller&#39;s hub authored
    * 
    * @param allianceId  (required)
@@ -1583,6 +1789,110 @@ public class AlliancesApi {
         .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
         .replace("{post_id}", ApiClient.urlEncode(postId.toString()))
         .replace("{reply_id}", ApiClient.urlEncode(replyId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Take back your reaction on a reply in an alliance-shared forum channel
+   * Capability &#x60;alliance.forumreactions&#x60;.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param postId  (required)
+   * @param replyId  (required)
+   * @param emoji  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void deleteAllianceChannelReplyReaction(String allianceId, String channelId, String postId, String replyId, String emoji) throws ApiException {
+    deleteAllianceChannelReplyReactionWithHttpInfo(allianceId, channelId, postId, replyId, emoji);
+  }
+
+  /**
+   * Take back your reaction on a reply in an alliance-shared forum channel
+   * Capability &#x60;alliance.forumreactions&#x60;.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param postId  (required)
+   * @param replyId  (required)
+   * @param emoji  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> deleteAllianceChannelReplyReactionWithHttpInfo(String allianceId, String channelId, String postId, String replyId, String emoji) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteAllianceChannelReplyReactionRequestBuilder(allianceId, channelId, postId, replyId, emoji);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("deleteAllianceChannelReplyReaction", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder deleteAllianceChannelReplyReactionRequestBuilder(String allianceId, String channelId, String postId, String replyId, String emoji) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling deleteAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling deleteAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'postId' is set
+    if (postId == null) {
+      throw new ApiException(400, "Missing the required parameter 'postId' when calling deleteAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'replyId' is set
+    if (replyId == null) {
+      throw new ApiException(400, "Missing the required parameter 'replyId' when calling deleteAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'emoji' is set
+    if (emoji == null) {
+      throw new ApiException(400, "Missing the required parameter 'emoji' when calling deleteAllianceChannelReplyReaction");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/channels/{channel_id}/posts/{post_id}/replies/{reply_id}/reactions/{emoji}"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
+        .replace("{post_id}", ApiClient.urlEncode(postId.toString()))
+        .replace("{reply_id}", ApiClient.urlEncode(replyId.toString()))
+        .replace("{emoji}", ApiClient.urlEncode(emoji.toString()));
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 

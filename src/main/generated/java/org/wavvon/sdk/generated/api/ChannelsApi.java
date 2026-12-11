@@ -23,6 +23,7 @@ import org.wavvon.sdk.generated.model.CreateChannelRequest;
 import org.wavvon.sdk.generated.model.GetChannelMyPermissions200Response;
 import org.wavvon.sdk.generated.model.ListChannelPermissions200Response;
 import org.wavvon.sdk.generated.model.ListChannelPermissions200ResponseRolesInnerOverwrites;
+import org.wavvon.sdk.generated.model.ListNotifications200ResponseInner;
 import org.wavvon.sdk.generated.model.ListUnreadChannels200ResponseInner;
 import org.wavvon.sdk.generated.model.MarkChannelRead200Response;
 import org.wavvon.sdk.generated.model.MarkChannelReadRequest;
@@ -571,6 +572,108 @@ public class ChannelsApi {
     String localVarPath = "/channels";
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * The caller&#39;s mentions and replies on this hub, newest first
+   * Capability &#x60;notifications.inbox&#x60;. Only channels the caller can read now are listed. A notification is read once the caller&#39;s read marker for its channel has passed it (&#x60;POST /channels/{channel_id}/read&#x60;). Rows go with their message, when the member leaves, and after 30 days. 
+   * @param limit  (optional, default to 100)
+   * @param cursor The &#x60;id&#x60; of the last notification of the previous page. (optional)
+   * @param unread Only those the read marker has not passed. (optional, default to false)
+   * @return List&lt;ListNotifications200ResponseInner&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<ListNotifications200ResponseInner> listNotifications(Integer limit, String cursor, Boolean unread) throws ApiException {
+    ApiResponse<List<ListNotifications200ResponseInner>> localVarResponse = listNotificationsWithHttpInfo(limit, cursor, unread);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The caller&#39;s mentions and replies on this hub, newest first
+   * Capability &#x60;notifications.inbox&#x60;. Only channels the caller can read now are listed. A notification is read once the caller&#39;s read marker for its channel has passed it (&#x60;POST /channels/{channel_id}/read&#x60;). Rows go with their message, when the member leaves, and after 30 days. 
+   * @param limit  (optional, default to 100)
+   * @param cursor The &#x60;id&#x60; of the last notification of the previous page. (optional)
+   * @param unread Only those the read marker has not passed. (optional, default to false)
+   * @return ApiResponse&lt;List&lt;ListNotifications200ResponseInner&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<ListNotifications200ResponseInner>> listNotificationsWithHttpInfo(Integer limit, String cursor, Boolean unread) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listNotificationsRequestBuilder(limit, cursor, unread);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listNotifications", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<ListNotifications200ResponseInner>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<ListNotifications200ResponseInner>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListNotifications200ResponseInner>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listNotificationsRequestBuilder(Integer limit, String cursor, Boolean unread) throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/notifications";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "limit";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
+    localVarQueryParameterBaseName = "cursor";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("cursor", cursor));
+    localVarQueryParameterBaseName = "unread";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("unread", unread));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
 
     localVarRequestBuilder.header("Accept", "application/json");
 
