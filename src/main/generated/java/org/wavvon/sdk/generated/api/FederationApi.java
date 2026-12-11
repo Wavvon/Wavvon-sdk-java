@@ -25,7 +25,6 @@ import org.wavvon.sdk.generated.model.CreateAdminBanlistSource201Response;
 import org.wavvon.sdk.generated.model.CreateAdminBanlistSourceRequest;
 import org.wavvon.sdk.generated.model.CreateFederationAllianceInviteRequest;
 import org.wavvon.sdk.generated.model.CreateFederationAllianceMemberRequest;
-import org.wavvon.sdk.generated.model.CreateFederationDmMemberChangeRequest;
 import org.wavvon.sdk.generated.model.CreateFederationDmRequest;
 import org.wavvon.sdk.generated.model.CreateFederationForumChannelPostReactionRequest;
 import org.wavvon.sdk.generated.model.CreateFederationForumChannelPostReplyRequest;
@@ -518,87 +517,6 @@ public class FederationApi {
 
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createFederationDmRequest);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Receive a signed group membership change from a peer hub
-   * The actor&#39;s signature over &#x60;wavvon/dm-member-change/v1&#x60; (see wire-format.md). Applied only for a group this hub holds, from an actor already on its roster, removing nobody but the actor, and only when newer than the last change applied for that member; an older one answers 200 and changes nothing. A conversation this hub has never seen also answers 200: its first DM brings the current roster.
-   * @param createFederationDmMemberChangeRequest  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void createFederationDmMemberChange(CreateFederationDmMemberChangeRequest createFederationDmMemberChangeRequest) throws ApiException {
-    createFederationDmMemberChangeWithHttpInfo(createFederationDmMemberChangeRequest);
-  }
-
-  /**
-   * Receive a signed group membership change from a peer hub
-   * The actor&#39;s signature over &#x60;wavvon/dm-member-change/v1&#x60; (see wire-format.md). Applied only for a group this hub holds, from an actor already on its roster, removing nobody but the actor, and only when newer than the last change applied for that member; an older one answers 200 and changes nothing. A conversation this hub has never seen also answers 200: its first DM brings the current roster.
-   * @param createFederationDmMemberChangeRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> createFederationDmMemberChangeWithHttpInfo(CreateFederationDmMemberChangeRequest createFederationDmMemberChangeRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = createFederationDmMemberChangeRequestBuilder(createFederationDmMemberChangeRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("createFederationDmMemberChange", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder createFederationDmMemberChangeRequestBuilder(CreateFederationDmMemberChangeRequest createFederationDmMemberChangeRequest) throws ApiException {
-    // verify the required parameter 'createFederationDmMemberChangeRequest' is set
-    if (createFederationDmMemberChangeRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'createFederationDmMemberChangeRequest' when calling createFederationDmMemberChange");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/federation/dm-member-change";
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createFederationDmMemberChangeRequest);
       localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);

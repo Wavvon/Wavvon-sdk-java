@@ -19,13 +19,9 @@ import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.Conversation;
-import org.wavvon.sdk.generated.model.CreateConversationMemberRequest;
 import org.wavvon.sdk.generated.model.CreateConversationMessageRequest;
 import org.wavvon.sdk.generated.model.CreateConversationRequest;
 import org.wavvon.sdk.generated.model.DmMessage;
-import org.wavvon.sdk.generated.model.ListConversationSenderKeys200ResponseInner;
-import org.wavvon.sdk.generated.model.SetConversationSenderKeysRequest;
-import org.wavvon.sdk.generated.model.SignedMemberChange;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -90,8 +86,8 @@ public class DmsApi {
   }
 
   /**
-   * Create a DM conversation
-   * 
+   * Create a 1:1 DM conversation
+   * Direct messages are 1:1 only: &#x60;members&#x60; holds exactly one other key, and any other count is refused with 400 (decisions.md, \&quot;Direct messages are 1:1 only\&quot;).
    * @param createConversationRequest  (required)
    * @return Conversation
    * @throws ApiException if fails to make API call
@@ -102,8 +98,8 @@ public class DmsApi {
   }
 
   /**
-   * Create a DM conversation
-   * 
+   * Create a 1:1 DM conversation
+   * Direct messages are 1:1 only: &#x60;members&#x60; holds exactly one other key, and any other count is refused with 400 (decisions.md, \&quot;Direct messages are 1:1 only\&quot;).
    * @param createConversationRequest  (required)
    * @return ApiResponse&lt;Conversation&gt;
    * @throws ApiException if fails to make API call
@@ -165,94 +161,6 @@ public class DmsApi {
 
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createConversationRequest);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Add a member to a group conversation (members only; not 1-on-1 DMs)
-   * 
-   * @param conversationId  (required)
-   * @param createConversationMemberRequest  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void createConversationMember(String conversationId, CreateConversationMemberRequest createConversationMemberRequest) throws ApiException {
-    createConversationMemberWithHttpInfo(conversationId, createConversationMemberRequest);
-  }
-
-  /**
-   * Add a member to a group conversation (members only; not 1-on-1 DMs)
-   * 
-   * @param conversationId  (required)
-   * @param createConversationMemberRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> createConversationMemberWithHttpInfo(String conversationId, CreateConversationMemberRequest createConversationMemberRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = createConversationMemberRequestBuilder(conversationId, createConversationMemberRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("createConversationMember", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder createConversationMemberRequestBuilder(String conversationId, CreateConversationMemberRequest createConversationMemberRequest) throws ApiException {
-    // verify the required parameter 'conversationId' is set
-    if (conversationId == null) {
-      throw new ApiException(400, "Missing the required parameter 'conversationId' when calling createConversationMember");
-    }
-    // verify the required parameter 'createConversationMemberRequest' is set
-    if (createConversationMemberRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'createConversationMemberRequest' when calling createConversationMember");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/conversations/{conversation_id}/members"
-        .replace("{conversation_id}", ApiClient.urlEncode(conversationId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createConversationMemberRequest);
       localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
@@ -350,97 +258,6 @@ public class DmsApi {
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createConversationMessageRequest);
       localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Leave a group conversation (callers may only remove themselves)
-   * 
-   * @param conversationId  (required)
-   * @param pubkey  (required)
-   * @param signedMemberChange  (optional)
-   * @throws ApiException if fails to make API call
-   */
-  public void deleteConversationMember(String conversationId, String pubkey, SignedMemberChange signedMemberChange) throws ApiException {
-    deleteConversationMemberWithHttpInfo(conversationId, pubkey, signedMemberChange);
-  }
-
-  /**
-   * Leave a group conversation (callers may only remove themselves)
-   * 
-   * @param conversationId  (required)
-   * @param pubkey  (required)
-   * @param signedMemberChange  (optional)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> deleteConversationMemberWithHttpInfo(String conversationId, String pubkey, SignedMemberChange signedMemberChange) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = deleteConversationMemberRequestBuilder(conversationId, pubkey, signedMemberChange);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("deleteConversationMember", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder deleteConversationMemberRequestBuilder(String conversationId, String pubkey, SignedMemberChange signedMemberChange) throws ApiException {
-    // verify the required parameter 'conversationId' is set
-    if (conversationId == null) {
-      throw new ApiException(400, "Missing the required parameter 'conversationId' when calling deleteConversationMember");
-    }
-    // verify the required parameter 'pubkey' is set
-    if (pubkey == null) {
-      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling deleteConversationMember");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/conversations/{conversation_id}/members/{pubkey}"
-        .replace("{conversation_id}", ApiClient.urlEncode(conversationId.toString()))
-        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(signedMemberChange);
-      localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
     }
@@ -643,90 +460,6 @@ public class DmsApi {
   }
 
   /**
-   * Fetch wrapped group sender keys addressed to the caller
-   * 
-   * @param conversationId  (required)
-   * @return List&lt;ListConversationSenderKeys200ResponseInner&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public List<ListConversationSenderKeys200ResponseInner> listConversationSenderKeys(String conversationId) throws ApiException {
-    ApiResponse<List<ListConversationSenderKeys200ResponseInner>> localVarResponse = listConversationSenderKeysWithHttpInfo(conversationId);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Fetch wrapped group sender keys addressed to the caller
-   * 
-   * @param conversationId  (required)
-   * @return ApiResponse&lt;List&lt;ListConversationSenderKeys200ResponseInner&gt;&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<List<ListConversationSenderKeys200ResponseInner>> listConversationSenderKeysWithHttpInfo(String conversationId) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = listConversationSenderKeysRequestBuilder(conversationId);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("listConversationSenderKeys", localVarResponse);
-        }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListConversationSenderKeys200ResponseInner>>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        localVarResponse.body().close();
-
-        return new ApiResponse<List<ListConversationSenderKeys200ResponseInner>>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListConversationSenderKeys200ResponseInner>>() {})
-        );
-      } finally {
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder listConversationSenderKeysRequestBuilder(String conversationId) throws ApiException {
-    // verify the required parameter 'conversationId' is set
-    if (conversationId == null) {
-      throw new ApiException(400, "Missing the required parameter 'conversationId' when calling listConversationSenderKeys");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/conversations/{conversation_id}/sender-keys"
-        .replace("{conversation_id}", ApiClient.urlEncode(conversationId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
    * List DM conversations
    * Newest first. Paged only on hubs advertising &#x60;list.cursor.lists&#x60;.
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
@@ -815,94 +548,6 @@ public class DmsApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Distribute the caller&#39;s group sender key (group conversations only)
-   * 
-   * @param conversationId  (required)
-   * @param setConversationSenderKeysRequest  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void setConversationSenderKeys(String conversationId, SetConversationSenderKeysRequest setConversationSenderKeysRequest) throws ApiException {
-    setConversationSenderKeysWithHttpInfo(conversationId, setConversationSenderKeysRequest);
-  }
-
-  /**
-   * Distribute the caller&#39;s group sender key (group conversations only)
-   * 
-   * @param conversationId  (required)
-   * @param setConversationSenderKeysRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> setConversationSenderKeysWithHttpInfo(String conversationId, SetConversationSenderKeysRequest setConversationSenderKeysRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = setConversationSenderKeysRequestBuilder(conversationId, setConversationSenderKeysRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("setConversationSenderKeys", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder setConversationSenderKeysRequestBuilder(String conversationId, SetConversationSenderKeysRequest setConversationSenderKeysRequest) throws ApiException {
-    // verify the required parameter 'conversationId' is set
-    if (conversationId == null) {
-      throw new ApiException(400, "Missing the required parameter 'conversationId' when calling setConversationSenderKeys");
-    }
-    // verify the required parameter 'setConversationSenderKeysRequest' is set
-    if (setConversationSenderKeysRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'setConversationSenderKeysRequest' when calling setConversationSenderKeys");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/conversations/{conversation_id}/sender-keys"
-        .replace("{conversation_id}", ApiClient.urlEncode(conversationId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(setConversationSenderKeysRequest);
-      localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }

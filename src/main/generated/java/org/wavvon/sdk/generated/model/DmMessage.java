@@ -29,7 +29,6 @@ import java.util.Arrays;
 import java.util.List;
 import org.wavvon.sdk.generated.model.Attachment;
 import org.wavvon.sdk.generated.model.DmMessageEncryptedEnvelope;
-import org.wavvon.sdk.generated.model.DmMessageGroupEncryptedEnvelope;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -47,8 +46,7 @@ import org.wavvon.sdk.generated.ApiClient;
   DmMessage.JSON_PROPERTY_ATTACHMENTS,
   DmMessage.JSON_PROPERTY_DELIVERY_FAILED,
   DmMessage.JSON_PROPERTY_IS_ENCRYPTED,
-  DmMessage.JSON_PROPERTY_ENCRYPTED_ENVELOPE,
-  DmMessage.JSON_PROPERTY_GROUP_ENCRYPTED_ENVELOPE
+  DmMessage.JSON_PROPERTY_ENCRYPTED_ENVELOPE
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class DmMessage {
@@ -91,10 +89,6 @@ public class DmMessage {
   public static final String JSON_PROPERTY_ENCRYPTED_ENVELOPE = "encrypted_envelope";
   @jakarta.annotation.Nullable
   private DmMessageEncryptedEnvelope encryptedEnvelope;
-
-  public static final String JSON_PROPERTY_GROUP_ENCRYPTED_ENVELOPE = "group_encrypted_envelope";
-  @jakarta.annotation.Nullable
-  private DmMessageGroupEncryptedEnvelope groupEncryptedEnvelope;
 
   public DmMessage() { 
   }
@@ -347,30 +341,6 @@ public class DmMessage {
   }
 
 
-  public DmMessage groupEncryptedEnvelope(@jakarta.annotation.Nullable DmMessageGroupEncryptedEnvelope groupEncryptedEnvelope) {
-    this.groupEncryptedEnvelope = groupEncryptedEnvelope;
-    return this;
-  }
-
-  /**
-   * Get groupEncryptedEnvelope
-   * @return groupEncryptedEnvelope
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_GROUP_ENCRYPTED_ENVELOPE)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public DmMessageGroupEncryptedEnvelope getGroupEncryptedEnvelope() {
-    return groupEncryptedEnvelope;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_GROUP_ENCRYPTED_ENVELOPE)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setGroupEncryptedEnvelope(@jakarta.annotation.Nullable DmMessageGroupEncryptedEnvelope groupEncryptedEnvelope) {
-    this.groupEncryptedEnvelope = groupEncryptedEnvelope;
-  }
-
-
   /**
    * Return true if this DmMessage object is equal to o.
    */
@@ -392,13 +362,12 @@ public class DmMessage {
         Objects.equals(this.attachments, dmMessage.attachments) &&
         Objects.equals(this.deliveryFailed, dmMessage.deliveryFailed) &&
         Objects.equals(this.isEncrypted, dmMessage.isEncrypted) &&
-        Objects.equals(this.encryptedEnvelope, dmMessage.encryptedEnvelope) &&
-        Objects.equals(this.groupEncryptedEnvelope, dmMessage.groupEncryptedEnvelope);
+        Objects.equals(this.encryptedEnvelope, dmMessage.encryptedEnvelope);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, conversationId, sender, senderName, content, createdAt, attachments, deliveryFailed, isEncrypted, encryptedEnvelope, groupEncryptedEnvelope);
+    return Objects.hash(id, conversationId, sender, senderName, content, createdAt, attachments, deliveryFailed, isEncrypted, encryptedEnvelope);
   }
 
   @Override
@@ -415,7 +384,6 @@ public class DmMessage {
     sb.append("    deliveryFailed: ").append(toIndentedString(deliveryFailed)).append("\n");
     sb.append("    isEncrypted: ").append(toIndentedString(isEncrypted)).append("\n");
     sb.append("    encryptedEnvelope: ").append(toIndentedString(encryptedEnvelope)).append("\n");
-    sb.append("    groupEncryptedEnvelope: ").append(toIndentedString(groupEncryptedEnvelope)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -516,11 +484,6 @@ public class DmMessage {
     // add `encrypted_envelope` to the URL query string
     if (getEncryptedEnvelope() != null) {
       joiner.add(getEncryptedEnvelope().toUrlQueryString(prefix + "encrypted_envelope" + suffix));
-    }
-
-    // add `group_encrypted_envelope` to the URL query string
-    if (getGroupEncryptedEnvelope() != null) {
-      joiner.add(getGroupEncryptedEnvelope().toUrlQueryString(prefix + "group_encrypted_envelope" + suffix));
     }
 
     return joiner.toString();

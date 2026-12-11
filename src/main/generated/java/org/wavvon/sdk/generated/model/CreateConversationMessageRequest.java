@@ -30,7 +30,6 @@ import java.util.List;
 import java.util.UUID;
 import org.wavvon.sdk.generated.model.Attachment;
 import org.wavvon.sdk.generated.model.EncryptedDmEnvelope;
-import org.wavvon.sdk.generated.model.GroupEncryptedEnvelope;
 import org.wavvon.sdk.generated.model.SubkeyCert;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
@@ -43,7 +42,6 @@ import org.wavvon.sdk.generated.ApiClient;
   CreateConversationMessageRequest.JSON_PROPERTY_CONTENT,
   CreateConversationMessageRequest.JSON_PROPERTY_ATTACHMENTS,
   CreateConversationMessageRequest.JSON_PROPERTY_ENCRYPTED_ENVELOPE,
-  CreateConversationMessageRequest.JSON_PROPERTY_GROUP_ENCRYPTED_ENVELOPE,
   CreateConversationMessageRequest.JSON_PROPERTY_PLAINTEXT_SIGNATURE,
   CreateConversationMessageRequest.JSON_PROPERTY_MESSAGE_ID,
   CreateConversationMessageRequest.JSON_PROPERTY_CREATED_AT,
@@ -62,10 +60,6 @@ public class CreateConversationMessageRequest {
   public static final String JSON_PROPERTY_ENCRYPTED_ENVELOPE = "encrypted_envelope";
   @jakarta.annotation.Nullable
   private EncryptedDmEnvelope encryptedEnvelope;
-
-  public static final String JSON_PROPERTY_GROUP_ENCRYPTED_ENVELOPE = "group_encrypted_envelope";
-  @jakarta.annotation.Nullable
-  private GroupEncryptedEnvelope groupEncryptedEnvelope;
 
   public static final String JSON_PROPERTY_PLAINTEXT_SIGNATURE = "plaintext_signature";
   @jakarta.annotation.Nullable
@@ -163,30 +157,6 @@ public class CreateConversationMessageRequest {
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public void setEncryptedEnvelope(@jakarta.annotation.Nullable EncryptedDmEnvelope encryptedEnvelope) {
     this.encryptedEnvelope = encryptedEnvelope;
-  }
-
-
-  public CreateConversationMessageRequest groupEncryptedEnvelope(@jakarta.annotation.Nullable GroupEncryptedEnvelope groupEncryptedEnvelope) {
-    this.groupEncryptedEnvelope = groupEncryptedEnvelope;
-    return this;
-  }
-
-  /**
-   * Get groupEncryptedEnvelope
-   * @return groupEncryptedEnvelope
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_GROUP_ENCRYPTED_ENVELOPE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public GroupEncryptedEnvelope getGroupEncryptedEnvelope() {
-    return groupEncryptedEnvelope;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_GROUP_ENCRYPTED_ENVELOPE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setGroupEncryptedEnvelope(@jakarta.annotation.Nullable GroupEncryptedEnvelope groupEncryptedEnvelope) {
-    this.groupEncryptedEnvelope = groupEncryptedEnvelope;
   }
 
 
@@ -301,7 +271,6 @@ public class CreateConversationMessageRequest {
     return Objects.equals(this.content, createConversationMessageRequest.content) &&
         Objects.equals(this.attachments, createConversationMessageRequest.attachments) &&
         Objects.equals(this.encryptedEnvelope, createConversationMessageRequest.encryptedEnvelope) &&
-        Objects.equals(this.groupEncryptedEnvelope, createConversationMessageRequest.groupEncryptedEnvelope) &&
         Objects.equals(this.plaintextSignature, createConversationMessageRequest.plaintextSignature) &&
         Objects.equals(this.messageId, createConversationMessageRequest.messageId) &&
         Objects.equals(this.createdAt, createConversationMessageRequest.createdAt) &&
@@ -310,7 +279,7 @@ public class CreateConversationMessageRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(content, attachments, encryptedEnvelope, groupEncryptedEnvelope, plaintextSignature, messageId, createdAt, plaintextSignerCert);
+    return Objects.hash(content, attachments, encryptedEnvelope, plaintextSignature, messageId, createdAt, plaintextSignerCert);
   }
 
   @Override
@@ -320,7 +289,6 @@ public class CreateConversationMessageRequest {
     sb.append("    content: ").append(toIndentedString(content)).append("\n");
     sb.append("    attachments: ").append(toIndentedString(attachments)).append("\n");
     sb.append("    encryptedEnvelope: ").append(toIndentedString(encryptedEnvelope)).append("\n");
-    sb.append("    groupEncryptedEnvelope: ").append(toIndentedString(groupEncryptedEnvelope)).append("\n");
     sb.append("    plaintextSignature: ").append(toIndentedString(plaintextSignature)).append("\n");
     sb.append("    messageId: ").append(toIndentedString(messageId)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
@@ -390,11 +358,6 @@ public class CreateConversationMessageRequest {
     // add `encrypted_envelope` to the URL query string
     if (getEncryptedEnvelope() != null) {
       joiner.add(getEncryptedEnvelope().toUrlQueryString(prefix + "encrypted_envelope" + suffix));
-    }
-
-    // add `group_encrypted_envelope` to the URL query string
-    if (getGroupEncryptedEnvelope() != null) {
-      joiner.add(getGroupEncryptedEnvelope().toUrlQueryString(prefix + "group_encrypted_envelope" + suffix));
     }
 
     // add `plaintext_signature` to the URL query string
