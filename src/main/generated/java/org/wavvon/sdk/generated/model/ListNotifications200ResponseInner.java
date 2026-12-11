@@ -41,6 +41,8 @@ import org.wavvon.sdk.generated.ApiClient;
   ListNotifications200ResponseInner.JSON_PROPERTY_SENDER,
   ListNotifications200ResponseInner.JSON_PROPERTY_SENDER_NAME,
   ListNotifications200ResponseInner.JSON_PROPERTY_EXCERPT,
+  ListNotifications200ResponseInner.JSON_PROPERTY_REPLY_EXCERPT,
+  ListNotifications200ResponseInner.JSON_PROPERTY_ROLE_NAME,
   ListNotifications200ResponseInner.JSON_PROPERTY_CREATED_AT,
   ListNotifications200ResponseInner.JSON_PROPERTY_READ
 })
@@ -116,6 +118,14 @@ public class ListNotifications200ResponseInner {
   public static final String JSON_PROPERTY_EXCERPT = "excerpt";
   @jakarta.annotation.Nonnull
   private String excerpt;
+
+  public static final String JSON_PROPERTY_REPLY_EXCERPT = "reply_excerpt";
+  @jakarta.annotation.Nullable
+  private String replyExcerpt;
+
+  public static final String JSON_PROPERTY_ROLE_NAME = "role_name";
+  @jakarta.annotation.Nullable
+  private String roleName;
 
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
   @jakarta.annotation.Nonnull
@@ -320,6 +330,54 @@ public class ListNotifications200ResponseInner {
   }
 
 
+  public ListNotifications200ResponseInner replyExcerpt(@jakarta.annotation.Nullable String replyExcerpt) {
+    this.replyExcerpt = replyExcerpt;
+    return this;
+  }
+
+  /**
+   * The first 200 characters of the message this one answers; null when it is not a reply or that message is gone
+   * @return replyExcerpt
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_REPLY_EXCERPT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getReplyExcerpt() {
+    return replyExcerpt;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_REPLY_EXCERPT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setReplyExcerpt(@jakarta.annotation.Nullable String replyExcerpt) {
+    this.replyExcerpt = replyExcerpt;
+  }
+
+
+  public ListNotifications200ResponseInner roleName(@jakarta.annotation.Nullable String roleName) {
+    this.roleName = roleName;
+    return this;
+  }
+
+  /**
+   * For kind &#x60;role&#x60;, the name of the caller&#39;s role the message mentions, while the caller still holds it
+   * @return roleName
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ROLE_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getRoleName() {
+    return roleName;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ROLE_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setRoleName(@jakarta.annotation.Nullable String roleName) {
+    this.roleName = roleName;
+  }
+
+
   public ListNotifications200ResponseInner createdAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
     return this;
@@ -388,13 +446,15 @@ public class ListNotifications200ResponseInner {
         Objects.equals(this.sender, listNotifications200ResponseInner.sender) &&
         Objects.equals(this.senderName, listNotifications200ResponseInner.senderName) &&
         Objects.equals(this.excerpt, listNotifications200ResponseInner.excerpt) &&
+        Objects.equals(this.replyExcerpt, listNotifications200ResponseInner.replyExcerpt) &&
+        Objects.equals(this.roleName, listNotifications200ResponseInner.roleName) &&
         Objects.equals(this.createdAt, listNotifications200ResponseInner.createdAt) &&
         Objects.equals(this.read, listNotifications200ResponseInner.read);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, kind, channelId, channelName, messageId, sender, senderName, excerpt, createdAt, read);
+    return Objects.hash(id, kind, channelId, channelName, messageId, sender, senderName, excerpt, replyExcerpt, roleName, createdAt, read);
   }
 
   @Override
@@ -409,6 +469,8 @@ public class ListNotifications200ResponseInner {
     sb.append("    sender: ").append(toIndentedString(sender)).append("\n");
     sb.append("    senderName: ").append(toIndentedString(senderName)).append("\n");
     sb.append("    excerpt: ").append(toIndentedString(excerpt)).append("\n");
+    sb.append("    replyExcerpt: ").append(toIndentedString(replyExcerpt)).append("\n");
+    sb.append("    roleName: ").append(toIndentedString(roleName)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
     sb.append("    read: ").append(toIndentedString(read)).append("\n");
     sb.append("}");
@@ -496,6 +558,16 @@ public class ListNotifications200ResponseInner {
     // add `excerpt` to the URL query string
     if (getExcerpt() != null) {
       joiner.add(String.format("%sexcerpt%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getExcerpt()))));
+    }
+
+    // add `reply_excerpt` to the URL query string
+    if (getReplyExcerpt() != null) {
+      joiner.add(String.format("%sreply_excerpt%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getReplyExcerpt()))));
+    }
+
+    // add `role_name` to the URL query string
+    if (getRoleName() != null) {
+      joiner.add(String.format("%srole_name%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getRoleName()))));
     }
 
     // add `created_at` to the URL query string
