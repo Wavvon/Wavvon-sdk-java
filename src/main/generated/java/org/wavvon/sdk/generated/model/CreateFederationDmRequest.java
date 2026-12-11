@@ -29,7 +29,6 @@ import java.util.Arrays;
 import java.util.List;
 import org.wavvon.sdk.generated.model.Attachment;
 import org.wavvon.sdk.generated.model.EncryptedDmEnvelope;
-import org.wavvon.sdk.generated.model.GroupEncryptedEnvelope;
 import org.wavvon.sdk.generated.model.SubkeyCert;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
@@ -49,7 +48,6 @@ import org.wavvon.sdk.generated.ApiClient;
   CreateFederationDmRequest.JSON_PROPERTY_SIGNATURE,
   CreateFederationDmRequest.JSON_PROPERTY_CREATED_AT,
   CreateFederationDmRequest.JSON_PROPERTY_ENCRYPTED_ENVELOPE,
-  CreateFederationDmRequest.JSON_PROPERTY_GROUP_ENCRYPTED_ENVELOPE,
   CreateFederationDmRequest.JSON_PROPERTY_SENDER_HUB_URL,
   CreateFederationDmRequest.JSON_PROPERTY_SIGNER_CERT,
   CreateFederationDmRequest.JSON_PROPERTY_MIRROR
@@ -95,10 +93,6 @@ public class CreateFederationDmRequest {
   public static final String JSON_PROPERTY_ENCRYPTED_ENVELOPE = "encrypted_envelope";
   @jakarta.annotation.Nullable
   private EncryptedDmEnvelope encryptedEnvelope;
-
-  public static final String JSON_PROPERTY_GROUP_ENCRYPTED_ENVELOPE = "group_encrypted_envelope";
-  @jakarta.annotation.Nullable
-  private GroupEncryptedEnvelope groupEncryptedEnvelope;
 
   public static final String JSON_PROPERTY_SENDER_HUB_URL = "sender_hub_url";
   @jakarta.annotation.Nullable
@@ -371,30 +365,6 @@ public class CreateFederationDmRequest {
   }
 
 
-  public CreateFederationDmRequest groupEncryptedEnvelope(@jakarta.annotation.Nullable GroupEncryptedEnvelope groupEncryptedEnvelope) {
-    this.groupEncryptedEnvelope = groupEncryptedEnvelope;
-    return this;
-  }
-
-  /**
-   * Get groupEncryptedEnvelope
-   * @return groupEncryptedEnvelope
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_GROUP_ENCRYPTED_ENVELOPE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public GroupEncryptedEnvelope getGroupEncryptedEnvelope() {
-    return groupEncryptedEnvelope;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_GROUP_ENCRYPTED_ENVELOPE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setGroupEncryptedEnvelope(@jakarta.annotation.Nullable GroupEncryptedEnvelope groupEncryptedEnvelope) {
-    this.groupEncryptedEnvelope = groupEncryptedEnvelope;
-  }
-
-
   public CreateFederationDmRequest senderHubUrl(@jakarta.annotation.Nullable String senderHubUrl) {
     this.senderHubUrl = senderHubUrl;
     return this;
@@ -489,7 +459,6 @@ public class CreateFederationDmRequest {
         Objects.equals(this.signature, createFederationDmRequest.signature) &&
         Objects.equals(this.createdAt, createFederationDmRequest.createdAt) &&
         Objects.equals(this.encryptedEnvelope, createFederationDmRequest.encryptedEnvelope) &&
-        Objects.equals(this.groupEncryptedEnvelope, createFederationDmRequest.groupEncryptedEnvelope) &&
         Objects.equals(this.senderHubUrl, createFederationDmRequest.senderHubUrl) &&
         Objects.equals(this.signerCert, createFederationDmRequest.signerCert) &&
         Objects.equals(this.mirror, createFederationDmRequest.mirror);
@@ -497,7 +466,7 @@ public class CreateFederationDmRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(messageId, conversationId, convType, sender, members, content, attachments, signature, createdAt, encryptedEnvelope, groupEncryptedEnvelope, senderHubUrl, signerCert, mirror);
+    return Objects.hash(messageId, conversationId, convType, sender, members, content, attachments, signature, createdAt, encryptedEnvelope, senderHubUrl, signerCert, mirror);
   }
 
   @Override
@@ -514,7 +483,6 @@ public class CreateFederationDmRequest {
     sb.append("    signature: ").append(toIndentedString(signature)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
     sb.append("    encryptedEnvelope: ").append(toIndentedString(encryptedEnvelope)).append("\n");
-    sb.append("    groupEncryptedEnvelope: ").append(toIndentedString(groupEncryptedEnvelope)).append("\n");
     sb.append("    senderHubUrl: ").append(toIndentedString(senderHubUrl)).append("\n");
     sb.append("    signerCert: ").append(toIndentedString(signerCert)).append("\n");
     sb.append("    mirror: ").append(toIndentedString(mirror)).append("\n");
@@ -622,11 +590,6 @@ public class CreateFederationDmRequest {
     // add `encrypted_envelope` to the URL query string
     if (getEncryptedEnvelope() != null) {
       joiner.add(getEncryptedEnvelope().toUrlQueryString(prefix + "encrypted_envelope" + suffix));
-    }
-
-    // add `group_encrypted_envelope` to the URL query string
-    if (getGroupEncryptedEnvelope() != null) {
-      joiner.add(getGroupEncryptedEnvelope().toUrlQueryString(prefix + "group_encrypted_envelope" + suffix));
     }
 
     // add `sender_hub_url` to the URL query string
