@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, screen-share chunk relay, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). Binary frames are used   only for screen-share chunk data and are always preceded by a   `screen_share_chunk` JSON envelope. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -27,59 +27,75 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import org.wavvon.sdk.generated.model.HubInfoCertRequirementRequire;
+import org.wavvon.sdk.generated.model.TrustedCertType;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * What a certificate must show to admit a member. Omitted unless set.
+ * Which certificates take a newcomer through the fast lane (no lobby, approval or challenge). Omitted while both trust lists are empty.
  */
 @JsonPropertyOrder({
-  HubInfoCertRequirement.JSON_PROPERTY_MODE,
   HubInfoCertRequirement.JSON_PROPERTY_TRUSTED_ISSUERS,
-  HubInfoCertRequirement.JSON_PROPERTY_REQUIRE
+  HubInfoCertRequirement.JSON_PROPERTY_TRUSTED_TYPES,
+  HubInfoCertRequirement.JSON_PROPERTY_OTHERS,
+  HubInfoCertRequirement.JSON_PROPERTY_REPLACES_INVITE
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class HubInfoCertRequirement {
-  public static final String JSON_PROPERTY_MODE = "mode";
-  @jakarta.annotation.Nonnull
-  private String mode;
-
   public static final String JSON_PROPERTY_TRUSTED_ISSUERS = "trusted_issuers";
   @jakarta.annotation.Nonnull
   private List<String> trustedIssuers = new ArrayList<>();
 
-  public static final String JSON_PROPERTY_REQUIRE = "require";
+  public static final String JSON_PROPERTY_TRUSTED_TYPES = "trusted_types";
   @jakarta.annotation.Nonnull
-  private HubInfoCertRequirementRequire require;
+  private List<TrustedCertType> trustedTypes = new ArrayList<>();
+
+  /**
+   * What happens without a trusted certificate.
+   */
+  public enum OthersEnum {
+    LOBBY(String.valueOf("lobby")),
+    
+    REFUSE(String.valueOf("refuse"));
+
+    private String value;
+
+    OthersEnum(String value) {
+      this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static OthersEnum fromValue(String value) {
+      for (OthersEnum b : OthersEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
+  }
+
+  public static final String JSON_PROPERTY_OTHERS = "others";
+  @jakarta.annotation.Nonnull
+  private OthersEnum others;
+
+  public static final String JSON_PROPERTY_REPLACES_INVITE = "replaces_invite";
+  @jakarta.annotation.Nonnull
+  private Boolean replacesInvite;
 
   public HubInfoCertRequirement() { 
   }
-
-  public HubInfoCertRequirement mode(@jakarta.annotation.Nonnull String mode) {
-    this.mode = mode;
-    return this;
-  }
-
-  /**
-   * Get mode
-   * @return mode
-   */
-  @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_MODE)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public String getMode() {
-    return mode;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_MODE)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setMode(@jakarta.annotation.Nonnull String mode) {
-    this.mode = mode;
-  }
-
 
   public HubInfoCertRequirement trustedIssuers(@jakarta.annotation.Nonnull List<String> trustedIssuers) {
     this.trustedIssuers = trustedIssuers;
@@ -95,7 +111,7 @@ public class HubInfoCertRequirement {
   }
 
   /**
-   * Get trustedIssuers
+   * Hubs whose every certificate counts.
    * @return trustedIssuers
    */
   @jakarta.annotation.Nonnull
@@ -113,27 +129,83 @@ public class HubInfoCertRequirement {
   }
 
 
-  public HubInfoCertRequirement require(@jakarta.annotation.Nonnull HubInfoCertRequirementRequire require) {
-    this.require = require;
+  public HubInfoCertRequirement trustedTypes(@jakarta.annotation.Nonnull List<TrustedCertType> trustedTypes) {
+    this.trustedTypes = trustedTypes;
+    return this;
+  }
+
+  public HubInfoCertRequirement addTrustedTypesItem(TrustedCertType trustedTypesItem) {
+    if (this.trustedTypes == null) {
+      this.trustedTypes = new ArrayList<>();
+    }
+    this.trustedTypes.add(trustedTypesItem);
     return this;
   }
 
   /**
-   * Get require
-   * @return require
+   * Get trustedTypes
+   * @return trustedTypes
    */
   @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_REQUIRE)
+  @JsonProperty(JSON_PROPERTY_TRUSTED_TYPES)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public HubInfoCertRequirementRequire getRequire() {
-    return require;
+  public List<TrustedCertType> getTrustedTypes() {
+    return trustedTypes;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_REQUIRE)
+  @JsonProperty(JSON_PROPERTY_TRUSTED_TYPES)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setRequire(@jakarta.annotation.Nonnull HubInfoCertRequirementRequire require) {
-    this.require = require;
+  public void setTrustedTypes(@jakarta.annotation.Nonnull List<TrustedCertType> trustedTypes) {
+    this.trustedTypes = trustedTypes;
+  }
+
+
+  public HubInfoCertRequirement others(@jakarta.annotation.Nonnull OthersEnum others) {
+    this.others = others;
+    return this;
+  }
+
+  /**
+   * What happens without a trusted certificate.
+   * @return others
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_OTHERS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public OthersEnum getOthers() {
+    return others;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_OTHERS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setOthers(@jakarta.annotation.Nonnull OthersEnum others) {
+    this.others = others;
+  }
+
+
+  public HubInfoCertRequirement replacesInvite(@jakarta.annotation.Nonnull Boolean replacesInvite) {
+    this.replacesInvite = replacesInvite;
+    return this;
+  }
+
+  /**
+   * A trusted certificate stands in for an invite.
+   * @return replacesInvite
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_REPLACES_INVITE)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public Boolean getReplacesInvite() {
+    return replacesInvite;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_REPLACES_INVITE)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setReplacesInvite(@jakarta.annotation.Nonnull Boolean replacesInvite) {
+    this.replacesInvite = replacesInvite;
   }
 
 
@@ -149,23 +221,25 @@ public class HubInfoCertRequirement {
       return false;
     }
     HubInfoCertRequirement hubInfoCertRequirement = (HubInfoCertRequirement) o;
-    return Objects.equals(this.mode, hubInfoCertRequirement.mode) &&
-        Objects.equals(this.trustedIssuers, hubInfoCertRequirement.trustedIssuers) &&
-        Objects.equals(this.require, hubInfoCertRequirement.require);
+    return Objects.equals(this.trustedIssuers, hubInfoCertRequirement.trustedIssuers) &&
+        Objects.equals(this.trustedTypes, hubInfoCertRequirement.trustedTypes) &&
+        Objects.equals(this.others, hubInfoCertRequirement.others) &&
+        Objects.equals(this.replacesInvite, hubInfoCertRequirement.replacesInvite);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(mode, trustedIssuers, require);
+    return Objects.hash(trustedIssuers, trustedTypes, others, replacesInvite);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class HubInfoCertRequirement {\n");
-    sb.append("    mode: ").append(toIndentedString(mode)).append("\n");
     sb.append("    trustedIssuers: ").append(toIndentedString(trustedIssuers)).append("\n");
-    sb.append("    require: ").append(toIndentedString(require)).append("\n");
+    sb.append("    trustedTypes: ").append(toIndentedString(trustedTypes)).append("\n");
+    sb.append("    others: ").append(toIndentedString(others)).append("\n");
+    sb.append("    replacesInvite: ").append(toIndentedString(replacesInvite)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -213,11 +287,6 @@ public class HubInfoCertRequirement {
 
     StringJoiner joiner = new StringJoiner("&");
 
-    // add `mode` to the URL query string
-    if (getMode() != null) {
-      joiner.add(String.format("%smode%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMode()))));
-    }
-
     // add `trusted_issuers` to the URL query string
     if (getTrustedIssuers() != null) {
       for (int i = 0; i < getTrustedIssuers().size(); i++) {
@@ -227,9 +296,24 @@ public class HubInfoCertRequirement {
       }
     }
 
-    // add `require` to the URL query string
-    if (getRequire() != null) {
-      joiner.add(getRequire().toUrlQueryString(prefix + "require" + suffix));
+    // add `trusted_types` to the URL query string
+    if (getTrustedTypes() != null) {
+      for (int i = 0; i < getTrustedTypes().size(); i++) {
+        if (getTrustedTypes().get(i) != null) {
+          joiner.add(getTrustedTypes().get(i).toUrlQueryString(String.format("%strusted_types%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
+    }
+
+    // add `others` to the URL query string
+    if (getOthers() != null) {
+      joiner.add(String.format("%sothers%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getOthers()))));
+    }
+
+    // add `replaces_invite` to the URL query string
+    if (getReplacesInvite() != null) {
+      joiner.add(String.format("%sreplaces_invite%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getReplacesInvite()))));
     }
 
     return joiner.toString();

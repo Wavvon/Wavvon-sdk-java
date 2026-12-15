@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, screen-share chunk relay, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). Binary frames are used   only for screen-share chunk data and are always preceded by a   `screen_share_chunk` JSON envelope. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -36,7 +36,9 @@ import org.wavvon.sdk.generated.ApiClient;
   ListAdminBanlistSources200ResponseInner.JSON_PROPERTY_URL,
   ListAdminBanlistSources200ResponseInner.JSON_PROPERTY_POLICY,
   ListAdminBanlistSources200ResponseInner.JSON_PROPERTY_ADDED_AT,
-  ListAdminBanlistSources200ResponseInner.JSON_PROPERTY_ISSUER_PUBKEY
+  ListAdminBanlistSources200ResponseInner.JSON_PROPERTY_ISSUER_PUBKEY,
+  ListAdminBanlistSources200ResponseInner.JSON_PROPERTY_NAME,
+  ListAdminBanlistSources200ResponseInner.JSON_PROPERTY_ENTRY_COUNT
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class ListAdminBanlistSources200ResponseInner {
@@ -90,6 +92,14 @@ public class ListAdminBanlistSources200ResponseInner {
   public static final String JSON_PROPERTY_ISSUER_PUBKEY = "issuer_pubkey";
   @jakarta.annotation.Nullable
   private String issuerPubkey;
+
+  public static final String JSON_PROPERTY_NAME = "name";
+  @jakarta.annotation.Nullable
+  private String name;
+
+  public static final String JSON_PROPERTY_ENTRY_COUNT = "entry_count";
+  @jakarta.annotation.Nullable
+  private Long entryCount;
 
   public ListAdminBanlistSources200ResponseInner() { 
   }
@@ -190,6 +200,54 @@ public class ListAdminBanlistSources200ResponseInner {
   }
 
 
+  public ListAdminBanlistSources200ResponseInner name(@jakarta.annotation.Nullable String name) {
+    this.name = name;
+    return this;
+  }
+
+  /**
+   * The source hub&#39;s name from its &#x60;/info&#x60;, refreshed on each sync; null until a sync has reached it. Capability &#x60;moderation.pages&#x60;.
+   * @return name
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getName() {
+    return name;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setName(@jakarta.annotation.Nullable String name) {
+    this.name = name;
+  }
+
+
+  public ListAdminBanlistSources200ResponseInner entryCount(@jakarta.annotation.Nullable Long entryCount) {
+    this.entryCount = entryCount;
+    return this;
+  }
+
+  /**
+   * Entries this source&#39;s last sync left. Capability &#x60;moderation.pages&#x60;.
+   * @return entryCount
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ENTRY_COUNT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Long getEntryCount() {
+    return entryCount;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ENTRY_COUNT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setEntryCount(@jakarta.annotation.Nullable Long entryCount) {
+    this.entryCount = entryCount;
+  }
+
+
   /**
    * Return true if this listAdminBanlistSources_200_response_inner object is equal to o.
    */
@@ -205,12 +263,14 @@ public class ListAdminBanlistSources200ResponseInner {
     return Objects.equals(this.url, listAdminBanlistSources200ResponseInner.url) &&
         Objects.equals(this.policy, listAdminBanlistSources200ResponseInner.policy) &&
         Objects.equals(this.addedAt, listAdminBanlistSources200ResponseInner.addedAt) &&
-        Objects.equals(this.issuerPubkey, listAdminBanlistSources200ResponseInner.issuerPubkey);
+        Objects.equals(this.issuerPubkey, listAdminBanlistSources200ResponseInner.issuerPubkey) &&
+        Objects.equals(this.name, listAdminBanlistSources200ResponseInner.name) &&
+        Objects.equals(this.entryCount, listAdminBanlistSources200ResponseInner.entryCount);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(url, policy, addedAt, issuerPubkey);
+    return Objects.hash(url, policy, addedAt, issuerPubkey, name, entryCount);
   }
 
   @Override
@@ -221,6 +281,8 @@ public class ListAdminBanlistSources200ResponseInner {
     sb.append("    policy: ").append(toIndentedString(policy)).append("\n");
     sb.append("    addedAt: ").append(toIndentedString(addedAt)).append("\n");
     sb.append("    issuerPubkey: ").append(toIndentedString(issuerPubkey)).append("\n");
+    sb.append("    name: ").append(toIndentedString(name)).append("\n");
+    sb.append("    entryCount: ").append(toIndentedString(entryCount)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -286,6 +348,16 @@ public class ListAdminBanlistSources200ResponseInner {
     // add `issuer_pubkey` to the URL query string
     if (getIssuerPubkey() != null) {
       joiner.add(String.format("%sissuer_pubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIssuerPubkey()))));
+    }
+
+    // add `name` to the URL query string
+    if (getName() != null) {
+      joiner.add(String.format("%sname%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getName()))));
+    }
+
+    // add `entry_count` to the URL query string
+    if (getEntryCount() != null) {
+      joiner.add(String.format("%sentry_count%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getEntryCount()))));
     }
 
     return joiner.toString();

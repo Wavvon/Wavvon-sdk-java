@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import org.wavvon.sdk.generated.ApiClient;
@@ -37,10 +38,12 @@ public final class WavvonClient {
   private final String hubUrl;
   private final Identity identity;
   private final String inviteCode;
+  private final List<JsonNode> certifications;
   private final RetryOptions retry;
   private final HttpClient raw;
   private final SessionHttpClient http;
   private final ApiClient api;
+  private final DhPinStore dhPins;
   private final Object loginLock = new Object();
   private final List<Consumer<SessionState>> stateHandlers = new CopyOnWriteArrayList<>();
   private volatile Session session;
@@ -51,10 +54,12 @@ public final class WavvonClient {
     this.hubUrl = b.hubUrl.replaceAll("/+$", "");
     this.identity = Objects.requireNonNull(b.identity, "WavvonClient needs a seed or an identity");
     this.inviteCode = b.inviteCode;
+    this.certifications = b.certifications;
     this.retry = b.retry;
     this.raw = b.httpClient != null ? b.httpClient : HttpClient.newHttpClient();
     this.http = new SessionHttpClient(raw, this, retry);
     this.api = new ApiClient(http.asBuilder(), ApiClient.createDefaultObjectMapper(), hubUrl);
+    this.dhPins = b.dhPins != null ? b.dhPins : DhPinStore.inMemory();
   }
 
   /**
@@ -70,8 +75,10 @@ public final class WavvonClient {
     private final String hubUrl;
     private Identity identity;
     private String inviteCode;
+    private List<JsonNode> certifications;
     private RetryOptions retry = RetryOptions.DEFAULTS;
     private HttpClient httpClient;
+    private DhPinStore dhPins;
 
     private Builder(String hubUrl) {
       this.hubUrl = Objects.requireNonNull(hubUrl, "hubUrl");
@@ -114,6 +121,15 @@ public final class WavvonClient {
     }
 
     /**
+     * @param certifications certificates presented at every login; see {@link Auth#authenticate}
+     * @return this
+     */
+    public Builder certifications(List<JsonNode> certifications) {
+      this.certifications = List.copyOf(certifications);
+      return this;
+    }
+
+    /**
      * @param retry the retry budget for every request
      * @return this
      */
@@ -128,6 +144,16 @@ public final class WavvonClient {
      */
     public Builder httpClient(HttpClient client) {
       this.httpClient = client;
+      return this;
+    }
+
+    /**
+     * @param pins where pinned peer DH keys live (voice); default in memory, for the life of the
+     *     client
+     * @return this
+     */
+    public Builder dhPins(DhPinStore pins) {
+      this.dhPins = pins;
       return this;
     }
 
@@ -198,7 +224,7 @@ public final class WavvonClient {
       if (s != null && !s.token().equals(staleToken)) return s;
       setState(SessionState.AUTHENTICATING);
       try {
-        session = Auth.authenticate(raw, hubUrl, identity, inviteCode, retry);
+        session = Auth.authenticate(raw, hubUrl, identity, inviteCode, certifications, retry);
         setState(SessionState.READY);
         return session;
       } catch (RuntimeException | InterruptedException e) {
@@ -319,12 +345,39 @@ public final class WavvonClient {
    * Registers or replaces this identity's app profile. Do it before {@link #connect()}: the hub
    * only pushes and replays hub events on a socket opened by a registered app.
    *
+   * <p>{@link AppProfile#needs()} declares the permissions the program needs, so an admin sees what
+   * is missing; it grants nothing. Null keeps the stored list, an empty list clears it. On a hub
+   * without {@code apps.needs} the field is left out and the rest of the profile is still
+   * registered.
+   *
    * @param profile the profile
    * @throws UnsupportedByHubException the hub lacks {@code apps.register}
    */
   public void setAppProfile(AppProfile profile) {
     requireCapability("apps.register");
+    if (profile.needs() != null && !hasCapability("apps.needs")) profile = profile.withNeeds(null);
     send("PUT", "/me/app/profile", profile);
+  }
+
+  /**
+   * @return this identity's app profile and commands ({@code GET /me/app}), or empty when none is
+   *     registered
+   * @throws UnsupportedByHubException the hub lacks {@code apps.register}
+   */
+  public Optional<AppRegistration> appRegistration() {
+    requireCapability("apps.register");
+    JsonNode body;
+    try {
+      body = send("GET", "/me/app", null);
+    } catch (HubException e) {
+      if (e.status() == 404) return Optional.empty();
+      throw e;
+    }
+    try {
+      return Optional.of(Json.MAPPER.treeToValue(body, AppRegistration.class));
+    } catch (IOException | IllegalArgumentException e) {
+      throw new HubException(200, "GET /me/app answered something this SDK cannot read: " + body);
+    }
   }
 
   /**
@@ -381,6 +434,10 @@ public final class WavvonClient {
    * @return the event stream
    */
   public EventStream connect(Long sinceSeq) {
+    return connect(sinceSeq, null);
+  }
+
+  EventStream connect(Long sinceSeq, Consumer<WsEvent> first) {
     String wsBase = hubUrl.replaceFirst("^http", "ws");
     return new EventStream(
         () -> wsBase + "/ws?" + socketQuery(loginInterruptibly()),
@@ -390,7 +447,82 @@ public final class WavvonClient {
         },
         EventStream.jdkSockets(raw),
         retry,
-        sinceSeq);
+        sinceSeq,
+        first);
+  }
+
+  /**
+   * Publishes the DH key, joins the channel's voice room on a socket of its own and opens the audio
+   * session. One room per client: the hub allows one per identity. Needs the hub capabilities
+   * {@code channels.voice} and {@code voice.webrtc}.
+   *
+   * @param channelId the voice channel
+   * @return the joined room
+   * @throws UnsupportedByHubException the hub lacks one of them
+   * @throws VoiceException the hub refused the join, or the audio session did not open
+   * @throws IllegalStateException {@code dev.onvoid.webrtc:webrtc-java} is not on the classpath
+   */
+  public Voice joinVoice(String channelId) {
+    requireWebrtc();
+    requireCapability("channels.voice");
+    // Voice transport v3: a hub without it speaks only WebTransport.
+    requireCapability("voice.webrtc");
+    // Without a published key nobody wraps a voice key to this program and it cannot unwrap
+    // theirs: it would be deaf and mute.
+    publishDhKey();
+    Voice voice = new Voice(this, dhPins, channelId);
+    try {
+      voice.start();
+    } catch (RuntimeException e) {
+      voice.shutdown();
+      throw e;
+    }
+    return voice;
+  }
+
+  // webrtc-java is an optional dependency: a program without voice does not carry libwebrtc.
+  private static void requireWebrtc() {
+    try {
+      Class.forName(
+          "dev.onvoid.webrtc.PeerConnectionFactory", false, WavvonClient.class.getClassLoader());
+    } catch (ClassNotFoundException e) {
+      throw new IllegalStateException(
+          "voice needs dev.onvoid.webrtc:webrtc-java 1.0.1 on the classpath; add it beside wavvon-sdk",
+          e);
+    }
+  }
+
+  /**
+   * Publishes this program's DH key on this hub, unless the hub already holds it. Without it nobody
+   * can wrap a voice key to the program.
+   *
+   * @return whether it was written
+   */
+  public boolean publishDhKey() {
+    return DhKeys.publish(this);
+  }
+
+  /**
+   * A peer's verified, pinned X25519 key. The first key seen is pinned; a different validly signed
+   * one throws {@link DhKeyChangedException} and is not used.
+   *
+   * @param publicKey the peer
+   * @return the 32-byte X25519 key
+   * @throws RecipientHasNoKeyException the peer published none
+   * @throws DhKeyUnsignedException the hub served a record the peer did not sign
+   */
+  public byte[] peerDhKey(String publicKey) {
+    return DhKeys.peer(this, dhPins, publicKey);
+  }
+
+  /**
+   * Pins the DH key the hub now serves for a peer, after a {@link DhKeyChangedException} the
+   * program chose to accept.
+   *
+   * @param publicKey the peer
+   */
+  public void acceptDhKey(String publicKey) {
+    DhKeys.accept(this, dhPins, publicKey);
   }
 
   /**

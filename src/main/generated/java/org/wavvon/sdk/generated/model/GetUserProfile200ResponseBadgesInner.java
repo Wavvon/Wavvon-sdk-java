@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, screen-share chunk relay, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). Binary frames are used   only for screen-share chunk data and are always preceded by a   `screen_share_chunk` JSON envelope. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -34,7 +34,10 @@ import org.wavvon.sdk.generated.ApiClient;
  */
 @JsonPropertyOrder({
   GetUserProfile200ResponseBadgesInner.JSON_PROPERTY_ID,
-  GetUserProfile200ResponseBadgesInner.JSON_PROPERTY_LABEL
+  GetUserProfile200ResponseBadgesInner.JSON_PROPERTY_LABEL,
+  GetUserProfile200ResponseBadgesInner.JSON_PROPERTY_ICON,
+  GetUserProfile200ResponseBadgesInner.JSON_PROPERTY_PROGRAM_PUBKEY,
+  GetUserProfile200ResponseBadgesInner.JSON_PROPERTY_HIDDEN
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class GetUserProfile200ResponseBadgesInner {
@@ -46,6 +49,18 @@ public class GetUserProfile200ResponseBadgesInner {
   @jakarta.annotation.Nullable
   private String label;
 
+  public static final String JSON_PROPERTY_ICON = "icon";
+  @jakarta.annotation.Nullable
+  private String icon;
+
+  public static final String JSON_PROPERTY_PROGRAM_PUBKEY = "program_pubkey";
+  @jakarta.annotation.Nullable
+  private String programPubkey;
+
+  public static final String JSON_PROPERTY_HIDDEN = "hidden";
+  @jakarta.annotation.Nullable
+  private Boolean hidden;
+
   public GetUserProfile200ResponseBadgesInner() { 
   }
 
@@ -55,7 +70,7 @@ public class GetUserProfile200ResponseBadgesInner {
   }
 
   /**
-   * Get id
+   * The catalogue badge id (&#x60;GET /badges/defs&#x60;), stable across levels: the id &#x60;PATCH /me&#x60; &#x60;hidden_badges&#x60; names.
    * @return id
    */
   @jakarta.annotation.Nullable
@@ -79,7 +94,7 @@ public class GetUserProfile200ResponseBadgesInner {
   }
 
   /**
-   * Get label
+   * The name of the level held, else the badge&#39;s name.
    * @return label
    */
   @jakarta.annotation.Nullable
@@ -97,6 +112,78 @@ public class GetUserProfile200ResponseBadgesInner {
   }
 
 
+  public GetUserProfile200ResponseBadgesInner icon(@jakarta.annotation.Nullable String icon) {
+    this.icon = icon;
+    return this;
+  }
+
+  /**
+   * The badge&#39;s icon, when it has one.
+   * @return icon
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ICON)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getIcon() {
+    return icon;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ICON)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setIcon(@jakarta.annotation.Nullable String icon) {
+    this.icon = icon;
+  }
+
+
+  public GetUserProfile200ResponseBadgesInner programPubkey(@jakarta.annotation.Nullable String programPubkey) {
+    this.programPubkey = programPubkey;
+    return this;
+  }
+
+  /**
+   * The program that owns the badge, when a program made it.
+   * @return programPubkey
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_PROGRAM_PUBKEY)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getProgramPubkey() {
+    return programPubkey;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_PROGRAM_PUBKEY)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setProgramPubkey(@jakarta.annotation.Nullable String programPubkey) {
+    this.programPubkey = programPubkey;
+  }
+
+
+  public GetUserProfile200ResponseBadgesInner hidden(@jakarta.annotation.Nullable Boolean hidden) {
+    this.hidden = hidden;
+    return this;
+  }
+
+  /**
+   * Only present, and true, on the holder&#39;s own read of a badge they hid from others. Everyone else&#39;s read omits hidden badges. Behind the &#x60;badges.hide&#x60; capability.
+   * @return hidden
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_HIDDEN)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getHidden() {
+    return hidden;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_HIDDEN)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setHidden(@jakarta.annotation.Nullable Boolean hidden) {
+    this.hidden = hidden;
+  }
+
+
   /**
    * Return true if this getUserProfile_200_response_badges_inner object is equal to o.
    */
@@ -110,12 +197,15 @@ public class GetUserProfile200ResponseBadgesInner {
     }
     GetUserProfile200ResponseBadgesInner getUserProfile200ResponseBadgesInner = (GetUserProfile200ResponseBadgesInner) o;
     return Objects.equals(this.id, getUserProfile200ResponseBadgesInner.id) &&
-        Objects.equals(this.label, getUserProfile200ResponseBadgesInner.label);
+        Objects.equals(this.label, getUserProfile200ResponseBadgesInner.label) &&
+        Objects.equals(this.icon, getUserProfile200ResponseBadgesInner.icon) &&
+        Objects.equals(this.programPubkey, getUserProfile200ResponseBadgesInner.programPubkey) &&
+        Objects.equals(this.hidden, getUserProfile200ResponseBadgesInner.hidden);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, label);
+    return Objects.hash(id, label, icon, programPubkey, hidden);
   }
 
   @Override
@@ -124,6 +214,9 @@ public class GetUserProfile200ResponseBadgesInner {
     sb.append("class GetUserProfile200ResponseBadgesInner {\n");
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    label: ").append(toIndentedString(label)).append("\n");
+    sb.append("    icon: ").append(toIndentedString(icon)).append("\n");
+    sb.append("    programPubkey: ").append(toIndentedString(programPubkey)).append("\n");
+    sb.append("    hidden: ").append(toIndentedString(hidden)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -179,6 +272,21 @@ public class GetUserProfile200ResponseBadgesInner {
     // add `label` to the URL query string
     if (getLabel() != null) {
       joiner.add(String.format("%slabel%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getLabel()))));
+    }
+
+    // add `icon` to the URL query string
+    if (getIcon() != null) {
+      joiner.add(String.format("%sicon%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIcon()))));
+    }
+
+    // add `program_pubkey` to the URL query string
+    if (getProgramPubkey() != null) {
+      joiner.add(String.format("%sprogram_pubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getProgramPubkey()))));
+    }
+
+    // add `hidden` to the URL query string
+    if (getHidden() != null) {
+      joiner.add(String.format("%shidden%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getHidden()))));
     }
 
     return joiner.toString();

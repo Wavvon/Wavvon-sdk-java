@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, screen-share chunk relay, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). Binary frames are used   only for screen-share chunk data and are always preceded by a   `screen_share_chunk` JSON envelope. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -18,11 +18,13 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
+import org.wavvon.sdk.generated.model.CertType;
 import org.wavvon.sdk.generated.model.Certification;
 import org.wavvon.sdk.generated.model.CreateAdminCertBadgeRequest;
+import org.wavvon.sdk.generated.model.CreateCertTypeRequest;
+import org.wavvon.sdk.generated.model.IssueAdminCertRequest;
 import org.wavvon.sdk.generated.model.ListAdminCerts200ResponseInner;
 import org.wavvon.sdk.generated.model.ListAdminSettingsCerts200Response;
-import org.wavvon.sdk.generated.model.ListCertsRevocations200ResponseInner;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsCertsRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -184,26 +186,193 @@ public class CertificationsApi {
   }
 
   /**
-   * Manually issue a cert for a user (admin)
+   * Add a certificate type to the catalogue (admin)
    * 
+   * @param createCertTypeRequest  (required)
+   * @return CertType
+   * @throws ApiException if fails to make API call
+   */
+  public CertType createCertType(CreateCertTypeRequest createCertTypeRequest) throws ApiException {
+    ApiResponse<CertType> localVarResponse = createCertTypeWithHttpInfo(createCertTypeRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Add a certificate type to the catalogue (admin)
+   * 
+   * @param createCertTypeRequest  (required)
+   * @return ApiResponse&lt;CertType&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<CertType> createCertTypeWithHttpInfo(CreateCertTypeRequest createCertTypeRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createCertTypeRequestBuilder(createCertTypeRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createCertType", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<CertType>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<CertType>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CertType>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createCertTypeRequestBuilder(CreateCertTypeRequest createCertTypeRequest) throws ApiException {
+    // verify the required parameter 'createCertTypeRequest' is set
+    if (createCertTypeRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'createCertTypeRequest' when calling createCertType");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/cert-types";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createCertTypeRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Remove a certificate type (admin)
+   * Certificates already issued keep the type.
+   * @param id  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void deleteCertType(String id) throws ApiException {
+    deleteCertTypeWithHttpInfo(id);
+  }
+
+  /**
+   * Remove a certificate type (admin)
+   * Certificates already issued keep the type.
+   * @param id  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> deleteCertTypeWithHttpInfo(String id) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteCertTypeRequestBuilder(id);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("deleteCertType", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder deleteCertTypeRequestBuilder(String id) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling deleteCertType");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/cert-types/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Manually issue a cert for a user (admin)
+   * An optional body names a type from this hub&#39;s catalogue; without one the cert is a plain standing cert.
    * @param pubkey  (required)
+   * @param issueAdminCertRequest  (optional)
    * @return Certification
    * @throws ApiException if fails to make API call
    */
-  public Certification issueAdminCert(String pubkey) throws ApiException {
-    ApiResponse<Certification> localVarResponse = issueAdminCertWithHttpInfo(pubkey);
+  public Certification issueAdminCert(String pubkey, IssueAdminCertRequest issueAdminCertRequest) throws ApiException {
+    ApiResponse<Certification> localVarResponse = issueAdminCertWithHttpInfo(pubkey, issueAdminCertRequest);
     return localVarResponse.getData();
   }
 
   /**
    * Manually issue a cert for a user (admin)
-   * 
+   * An optional body names a type from this hub&#39;s catalogue; without one the cert is a plain standing cert.
    * @param pubkey  (required)
+   * @param issueAdminCertRequest  (optional)
    * @return ApiResponse&lt;Certification&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Certification> issueAdminCertWithHttpInfo(String pubkey) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = issueAdminCertRequestBuilder(pubkey);
+  public ApiResponse<Certification> issueAdminCertWithHttpInfo(String pubkey, IssueAdminCertRequest issueAdminCertRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = issueAdminCertRequestBuilder(pubkey, issueAdminCertRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -242,7 +411,7 @@ public class CertificationsApi {
     }
   }
 
-  private HttpRequest.Builder issueAdminCertRequestBuilder(String pubkey) throws ApiException {
+  private HttpRequest.Builder issueAdminCertRequestBuilder(String pubkey, IssueAdminCertRequest issueAdminCertRequest) throws ApiException {
     // verify the required parameter 'pubkey' is set
     if (pubkey == null) {
       throw new ApiException(400, "Missing the required parameter 'pubkey' when calling issueAdminCert");
@@ -255,9 +424,15 @@ public class CertificationsApi {
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
+    localVarRequestBuilder.header("Content-Type", "application/json");
     localVarRequestBuilder.header("Accept", "application/json");
 
-    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(issueAdminCertRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
@@ -443,26 +618,24 @@ public class CertificationsApi {
   }
 
   /**
-   * List cert revocations (public, polled by other hubs)
-   * 
-   * @param since Unix timestamp — only revocations at or after this time (optional)
-   * @return List&lt;ListCertsRevocations200ResponseInner&gt;
+   * This hub&#39;s catalogue of certificate types (public)
+   * Read by another hub&#39;s admin to trust one type of certificate from this hub.
+   * @return List&lt;CertType&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListCertsRevocations200ResponseInner> listCertsRevocations(Long since) throws ApiException {
-    ApiResponse<List<ListCertsRevocations200ResponseInner>> localVarResponse = listCertsRevocationsWithHttpInfo(since);
+  public List<CertType> listCertTypes() throws ApiException {
+    ApiResponse<List<CertType>> localVarResponse = listCertTypesWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
-   * List cert revocations (public, polled by other hubs)
-   * 
-   * @param since Unix timestamp — only revocations at or after this time (optional)
-   * @return ApiResponse&lt;List&lt;ListCertsRevocations200ResponseInner&gt;&gt;
+   * This hub&#39;s catalogue of certificate types (public)
+   * Read by another hub&#39;s admin to trust one type of certificate from this hub.
+   * @return ApiResponse&lt;List&lt;CertType&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListCertsRevocations200ResponseInner>> listCertsRevocationsWithHttpInfo(Long since) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = listCertsRevocationsRequestBuilder(since);
+  public ApiResponse<List<CertType>> listCertTypesWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listCertTypesRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -472,10 +645,10 @@ public class CertificationsApi {
       }
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("listCertsRevocations", localVarResponse);
+          throw getApiException("listCertTypes", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListCertsRevocations200ResponseInner>>(
+          return new ApiResponse<List<CertType>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -485,10 +658,10 @@ public class CertificationsApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListCertsRevocations200ResponseInner>>(
+        return new ApiResponse<List<CertType>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListCertsRevocations200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<CertType>>() {})
         );
       } finally {
       }
@@ -501,28 +674,13 @@ public class CertificationsApi {
     }
   }
 
-  private HttpRequest.Builder listCertsRevocationsRequestBuilder(Long since) throws ApiException {
+  private HttpRequest.Builder listCertTypesRequestBuilder() throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/certs/revocations";
+    String localVarPath = "/certs/types";
 
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "since";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("since", since));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
     localVarRequestBuilder.header("Accept", "application/json");
 
@@ -538,7 +696,7 @@ public class CertificationsApi {
 
   /**
    * List valid certs for a user (public)
-   * Returns non-revoked, non-expired certs this hub issued for the user plus cross-hub certs deposited into the user&#39;s portfolio. Used by receiving hubs to pull certs directly from the issuer.
+   * Returns non-revoked, non-expired certs this hub issued for the user. A receiving hub confirms a presented cert by pulling it from here.
    * @param pubkey  (required)
    * @return List&lt;Certification&gt;
    * @throws ApiException if fails to make API call
@@ -550,7 +708,7 @@ public class CertificationsApi {
 
   /**
    * List valid certs for a user (public)
-   * Returns non-revoked, non-expired certs this hub issued for the user plus cross-hub certs deposited into the user&#39;s portfolio. Used by receiving hubs to pull certs directly from the issuer.
+   * Returns non-revoked, non-expired certs this hub issued for the user. A receiving hub confirms a presented cert by pulling it from here.
    * @param pubkey  (required)
    * @return ApiResponse&lt;List&lt;Certification&gt;&gt;
    * @throws ApiException if fails to make API call

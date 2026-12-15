@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, screen-share chunk relay, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). Binary frames are used   only for screen-share chunk data and are always preceded by a   `screen_share_chunk` JSON envelope. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -23,8 +23,12 @@ import org.wavvon.sdk.generated.model.CreateChannelRequest;
 import org.wavvon.sdk.generated.model.GetChannelMyPermissions200Response;
 import org.wavvon.sdk.generated.model.ListChannelPermissions200Response;
 import org.wavvon.sdk.generated.model.ListChannelPermissions200ResponseRolesInnerOverwrites;
+import org.wavvon.sdk.generated.model.ListNotifications200ResponseInner;
 import org.wavvon.sdk.generated.model.ListUnreadChannels200ResponseInner;
+import org.wavvon.sdk.generated.model.MarkChannelRead200Response;
+import org.wavvon.sdk.generated.model.MarkChannelReadRequest;
 import org.wavvon.sdk.generated.model.ReorderChannelsRequest;
+import org.wavvon.sdk.generated.model.SetChannelVisibilityRequest;
 import org.wavvon.sdk.generated.model.UpdateChannelRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -583,7 +587,109 @@ public class ChannelsApi {
   }
 
   /**
-   * Unread message counts for every visible channel
+   * The caller&#39;s mentions and replies on this hub, newest first
+   * Capability &#x60;notifications.inbox&#x60;. Only channels the caller can read now are listed. A notification is read once the caller&#39;s read marker for its channel has passed it (&#x60;POST /channels/{channel_id}/read&#x60;). Rows go with their message, when the member leaves, and after 30 days. 
+   * @param limit  (optional, default to 100)
+   * @param cursor The &#x60;id&#x60; of the last notification of the previous page. (optional)
+   * @param unread Only those the read marker has not passed. (optional, default to false)
+   * @return List&lt;ListNotifications200ResponseInner&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<ListNotifications200ResponseInner> listNotifications(Integer limit, String cursor, Boolean unread) throws ApiException {
+    ApiResponse<List<ListNotifications200ResponseInner>> localVarResponse = listNotificationsWithHttpInfo(limit, cursor, unread);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The caller&#39;s mentions and replies on this hub, newest first
+   * Capability &#x60;notifications.inbox&#x60;. Only channels the caller can read now are listed. A notification is read once the caller&#39;s read marker for its channel has passed it (&#x60;POST /channels/{channel_id}/read&#x60;). Rows go with their message, when the member leaves, and after 30 days. 
+   * @param limit  (optional, default to 100)
+   * @param cursor The &#x60;id&#x60; of the last notification of the previous page. (optional)
+   * @param unread Only those the read marker has not passed. (optional, default to false)
+   * @return ApiResponse&lt;List&lt;ListNotifications200ResponseInner&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<ListNotifications200ResponseInner>> listNotificationsWithHttpInfo(Integer limit, String cursor, Boolean unread) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listNotificationsRequestBuilder(limit, cursor, unread);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listNotifications", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<ListNotifications200ResponseInner>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<ListNotifications200ResponseInner>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListNotifications200ResponseInner>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listNotificationsRequestBuilder(Integer limit, String cursor, Boolean unread) throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/notifications";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "limit";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
+    localVarQueryParameterBaseName = "cursor";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("cursor", cursor));
+    localVarQueryParameterBaseName = "unread";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("unread", unread));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Unread message counts for every channel the caller can read
    * 
    * @return List&lt;ListUnreadChannels200ResponseInner&gt;
    * @throws ApiException if fails to make API call
@@ -594,7 +700,7 @@ public class ChannelsApi {
   }
 
   /**
-   * Unread message counts for every visible channel
+   * Unread message counts for every channel the caller can read
    * 
    * @return ApiResponse&lt;List&lt;ListUnreadChannels200ResponseInner&gt;&gt;
    * @throws ApiException if fails to make API call
@@ -660,24 +766,28 @@ public class ChannelsApi {
   }
 
   /**
-   * Mark a channel as read up to now
-   * 
+   * Mark a channel as read up to now, or unread from a message
+   * Without a body the caller&#39;s read marker moves to now. With &#x60;message_id&#x60; (\&quot;mark unread\&quot;, capability &#x60;channels.markunread&#x60;) it moves to that message&#39;s &#x60;created_at&#x60; minus one, so the message and everything after it count as unread. Only the caller&#39;s marker changes. 
    * @param channelId  (required)
+   * @param markChannelReadRequest  (optional)
+   * @return MarkChannelRead200Response
    * @throws ApiException if fails to make API call
    */
-  public void markChannelRead(String channelId) throws ApiException {
-    markChannelReadWithHttpInfo(channelId);
+  public MarkChannelRead200Response markChannelRead(String channelId, MarkChannelReadRequest markChannelReadRequest) throws ApiException {
+    ApiResponse<MarkChannelRead200Response> localVarResponse = markChannelReadWithHttpInfo(channelId, markChannelReadRequest);
+    return localVarResponse.getData();
   }
 
   /**
-   * Mark a channel as read up to now
-   * 
+   * Mark a channel as read up to now, or unread from a message
+   * Without a body the caller&#39;s read marker moves to now. With &#x60;message_id&#x60; (\&quot;mark unread\&quot;, capability &#x60;channels.markunread&#x60;) it moves to that message&#39;s &#x60;created_at&#x60; minus one, so the message and everything after it count as unread. Only the caller&#39;s marker changes. 
    * @param channelId  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @param markChannelReadRequest  (optional)
+   * @return ApiResponse&lt;MarkChannelRead200Response&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> markChannelReadWithHttpInfo(String channelId) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = markChannelReadRequestBuilder(channelId);
+  public ApiResponse<MarkChannelRead200Response> markChannelReadWithHttpInfo(String channelId, MarkChannelReadRequest markChannelReadRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = markChannelReadRequestBuilder(channelId, markChannelReadRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -689,17 +799,23 @@ public class ChannelsApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("markChannelRead", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<MarkChannelRead200Response>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<MarkChannelRead200Response>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<MarkChannelRead200Response>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -710,7 +826,7 @@ public class ChannelsApi {
     }
   }
 
-  private HttpRequest.Builder markChannelReadRequestBuilder(String channelId) throws ApiException {
+  private HttpRequest.Builder markChannelReadRequestBuilder(String channelId, MarkChannelReadRequest markChannelReadRequest) throws ApiException {
     // verify the required parameter 'channelId' is set
     if (channelId == null) {
       throw new ApiException(400, "Missing the required parameter 'channelId' when calling markChannelRead");
@@ -723,9 +839,15 @@ public class ChannelsApi {
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
+    localVarRequestBuilder.header("Content-Type", "application/json");
     localVarRequestBuilder.header("Accept", "application/json");
 
-    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(markChannelReadRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
@@ -817,8 +939,84 @@ public class ChannelsApi {
   }
 
   /**
+   * Back to what the hub shows on arrival
+   * 
+   * @param channelId  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void resetChannelVisibility(String channelId) throws ApiException {
+    resetChannelVisibilityWithHttpInfo(channelId);
+  }
+
+  /**
+   * Back to what the hub shows on arrival
+   * 
+   * @param channelId  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> resetChannelVisibilityWithHttpInfo(String channelId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = resetChannelVisibilityRequestBuilder(channelId);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("resetChannelVisibility", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder resetChannelVisibilityRequestBuilder(String channelId) throws ApiException {
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling resetChannelVisibility");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/channels/{channel_id}/visibility"
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Replace a role&#39;s permission overwrites on a channel (manage_roles)
-   * Cannot grant &#x60;admin&#x60; via an overwrite, cannot edit a role at or above the caller&#39;s own priority, and can only allow permissions the caller effectively holds on the channel.
+   * Cannot grant &#x60;admin&#x60; via an overwrite, cannot edit a role at or above the caller&#39;s own priority, and can only allow permissions the caller effectively holds on the channel. &#x60;role_id&#x60; may also be an alliance role id or the base role of an alliance (&#x60;alleati-{alliance_id}&#x60;): then only channel-scoped permissions may be named, and never &#x60;moderation.ban.temporary&#x60; or &#x60;moderation.ban.permanent&#x60;; a hub-scoped permission is refused with 400.
    * @param channelId  (required)
    * @param roleId  (required)
    * @param listChannelPermissions200ResponseRolesInnerOverwrites  (required)
@@ -830,7 +1028,7 @@ public class ChannelsApi {
 
   /**
    * Replace a role&#39;s permission overwrites on a channel (manage_roles)
-   * Cannot grant &#x60;admin&#x60; via an overwrite, cannot edit a role at or above the caller&#39;s own priority, and can only allow permissions the caller effectively holds on the channel.
+   * Cannot grant &#x60;admin&#x60; via an overwrite, cannot edit a role at or above the caller&#39;s own priority, and can only allow permissions the caller effectively holds on the channel. &#x60;role_id&#x60; may also be an alliance role id or the base role of an alliance (&#x60;alleati-{alliance_id}&#x60;): then only channel-scoped permissions may be named, and never &#x60;moderation.ban.temporary&#x60; or &#x60;moderation.ban.permanent&#x60;; a hub-scoped permission is refused with 400.
    * @param channelId  (required)
    * @param roleId  (required)
    * @param listChannelPermissions200ResponseRolesInnerOverwrites  (required)
@@ -898,6 +1096,94 @@ public class ChannelsApi {
 
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(listChannelPermissions200ResponseRolesInnerOverwrites);
+      localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Show or hide a channel for the caller
+   * Capability &#x60;channels.browse&#x60; (channel-browse.md). The caller&#39;s own choice, overriding what the hub shows on arrival. Hiding is a preference, not a permission: the channel stays readable. Only a channel the caller can read; a category is shown or hidden through its channels. 
+   * @param channelId  (required)
+   * @param setChannelVisibilityRequest  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void setChannelVisibility(String channelId, SetChannelVisibilityRequest setChannelVisibilityRequest) throws ApiException {
+    setChannelVisibilityWithHttpInfo(channelId, setChannelVisibilityRequest);
+  }
+
+  /**
+   * Show or hide a channel for the caller
+   * Capability &#x60;channels.browse&#x60; (channel-browse.md). The caller&#39;s own choice, overriding what the hub shows on arrival. Hiding is a preference, not a permission: the channel stays readable. Only a channel the caller can read; a category is shown or hidden through its channels. 
+   * @param channelId  (required)
+   * @param setChannelVisibilityRequest  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> setChannelVisibilityWithHttpInfo(String channelId, SetChannelVisibilityRequest setChannelVisibilityRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = setChannelVisibilityRequestBuilder(channelId, setChannelVisibilityRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("setChannelVisibility", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder setChannelVisibilityRequestBuilder(String channelId, SetChannelVisibilityRequest setChannelVisibilityRequest) throws ApiException {
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling setChannelVisibility");
+    }
+    // verify the required parameter 'setChannelVisibilityRequest' is set
+    if (setChannelVisibilityRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'setChannelVisibilityRequest' when calling setChannelVisibility");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/channels/{channel_id}/visibility"
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(setChannelVisibilityRequest);
       localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);

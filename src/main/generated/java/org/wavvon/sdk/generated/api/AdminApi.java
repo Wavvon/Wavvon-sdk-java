@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, screen-share chunk relay, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). Binary frames are used   only for screen-share chunk data and are always preceded by a   `screen_share_chunk` JSON envelope. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -19,7 +19,9 @@ import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.LockdownSettings;
-import org.wavvon.sdk.generated.model.WidgetSettings;
+import org.wavvon.sdk.generated.model.LockdownView;
+import org.wavvon.sdk.generated.model.Widget;
+import org.wavvon.sdk.generated.model.WidgetInput;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -84,23 +86,188 @@ public class AdminApi {
   }
 
   /**
-   * Raid lockdown settings (moderation.settings)
+   * Save a new widget (hub.settings)
    * 
-   * @return LockdownSettings
+   * @param widgetInput  (required)
+   * @return Widget
    * @throws ApiException if fails to make API call
    */
-  public LockdownSettings getLockdownSettings() throws ApiException {
-    ApiResponse<LockdownSettings> localVarResponse = getLockdownSettingsWithHttpInfo();
+  public Widget createWidget(WidgetInput widgetInput) throws ApiException {
+    ApiResponse<Widget> localVarResponse = createWidgetWithHttpInfo(widgetInput);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Save a new widget (hub.settings)
+   * 
+   * @param widgetInput  (required)
+   * @return ApiResponse&lt;Widget&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Widget> createWidgetWithHttpInfo(WidgetInput widgetInput) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createWidgetRequestBuilder(widgetInput);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createWidget", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Widget>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Widget>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Widget>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createWidgetRequestBuilder(WidgetInput widgetInput) throws ApiException {
+    // verify the required parameter 'widgetInput' is set
+    if (widgetInput == null) {
+      throw new ApiException(400, "Missing the required parameter 'widgetInput' when calling createWidget");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/widgets";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(widgetInput);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Delete a saved widget (hub.settings)
+   * Its public page and data answer 404 from then on.
+   * @param id  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void deleteWidget(String id) throws ApiException {
+    deleteWidgetWithHttpInfo(id);
+  }
+
+  /**
+   * Delete a saved widget (hub.settings)
+   * Its public page and data answer 404 from then on.
+   * @param id  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> deleteWidgetWithHttpInfo(String id) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteWidgetRequestBuilder(id);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("deleteWidget", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder deleteWidgetRequestBuilder(String id) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling deleteWidget");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/widgets/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Raid lockdown settings (moderation.settings)
+   * 
+   * @return LockdownView
+   * @throws ApiException if fails to make API call
+   */
+  public LockdownView getLockdownSettings() throws ApiException {
+    ApiResponse<LockdownView> localVarResponse = getLockdownSettingsWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * Raid lockdown settings (moderation.settings)
    * 
-   * @return ApiResponse&lt;LockdownSettings&gt;
+   * @return ApiResponse&lt;LockdownView&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<LockdownSettings> getLockdownSettingsWithHttpInfo() throws ApiException {
+  public ApiResponse<LockdownView> getLockdownSettingsWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getLockdownSettingsRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -114,7 +281,7 @@ public class AdminApi {
           throw getApiException("getLockdownSettings", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<LockdownSettings>(
+          return new ApiResponse<LockdownView>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -124,10 +291,10 @@ public class AdminApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<LockdownSettings>(
+        return new ApiResponse<LockdownView>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<LockdownSettings>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<LockdownView>() {})
         );
       } finally {
       }
@@ -161,24 +328,24 @@ public class AdminApi {
   }
 
   /**
-   * Public online widget settings (hub.settings)
-   * 
-   * @return WidgetSettings
+   * Saved widgets, oldest first (hub.settings)
+   * A plain array with no paging: a hub holds at most 50 widgets. Capability &#x60;hub.widgets&#x60;.
+   * @return List&lt;Widget&gt;
    * @throws ApiException if fails to make API call
    */
-  public WidgetSettings getWidgetSettings() throws ApiException {
-    ApiResponse<WidgetSettings> localVarResponse = getWidgetSettingsWithHttpInfo();
+  public List<Widget> listWidgets() throws ApiException {
+    ApiResponse<List<Widget>> localVarResponse = listWidgetsWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
-   * Public online widget settings (hub.settings)
-   * 
-   * @return ApiResponse&lt;WidgetSettings&gt;
+   * Saved widgets, oldest first (hub.settings)
+   * A plain array with no paging: a hub holds at most 50 widgets. Capability &#x60;hub.widgets&#x60;.
+   * @return ApiResponse&lt;List&lt;Widget&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<WidgetSettings> getWidgetSettingsWithHttpInfo() throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getWidgetSettingsRequestBuilder();
+  public ApiResponse<List<Widget>> listWidgetsWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listWidgetsRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -188,10 +355,10 @@ public class AdminApi {
       }
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("getWidgetSettings", localVarResponse);
+          throw getApiException("listWidgets", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<WidgetSettings>(
+          return new ApiResponse<List<Widget>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -201,10 +368,10 @@ public class AdminApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<WidgetSettings>(
+        return new ApiResponse<List<Widget>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<WidgetSettings>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Widget>>() {})
         );
       } finally {
       }
@@ -217,17 +384,106 @@ public class AdminApi {
     }
   }
 
-  private HttpRequest.Builder getWidgetSettingsRequestBuilder() throws ApiException {
+  private HttpRequest.Builder listWidgetsRequestBuilder() throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/admin/settings/widget";
+    String localVarPath = "/admin/widgets";
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
     localVarRequestBuilder.header("Accept", "application/json");
 
     localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * The page a configuration would serve, unsaved (hub.settings)
+   * Renders the exact HTML &#x60;GET /widget/{id}&#x60; would serve for this configuration, from the same renderer, with &#x60;Cache-Control: no-store&#x60;. Authenticated because the names and voice modes show who is online. &#x60;name&#x60; is optional here.
+   * @param widgetInput  (required)
+   * @return String
+   * @throws ApiException if fails to make API call
+   */
+  public String previewWidget(WidgetInput widgetInput) throws ApiException {
+    ApiResponse<String> localVarResponse = previewWidgetWithHttpInfo(widgetInput);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The page a configuration would serve, unsaved (hub.settings)
+   * Renders the exact HTML &#x60;GET /widget/{id}&#x60; would serve for this configuration, from the same renderer, with &#x60;Cache-Control: no-store&#x60;. Authenticated because the names and voice modes show who is online. &#x60;name&#x60; is optional here.
+   * @param widgetInput  (required)
+   * @return ApiResponse&lt;String&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<String> previewWidgetWithHttpInfo(WidgetInput widgetInput) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = previewWidgetRequestBuilder(widgetInput);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("previewWidget", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<String>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<String>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<String>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder previewWidgetRequestBuilder(WidgetInput widgetInput) throws ApiException {
+    // verify the required parameter 'widgetInput' is set
+    if (widgetInput == null) {
+      throw new ApiException(400, "Missing the required parameter 'widgetInput' when calling previewWidget");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/widgets/preview";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "text/html");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(widgetInput);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
@@ -327,26 +583,28 @@ public class AdminApi {
   }
 
   /**
-   * Replace the public online widget settings (hub.settings)
-   * Capability &#x60;hub.widget&#x60;.
-   * @param widgetSettings  (required)
-   * @return WidgetSettings
+   * Replace a saved widget&#39;s configuration (hub.settings)
+   * 
+   * @param id  (required)
+   * @param widgetInput  (required)
+   * @return Widget
    * @throws ApiException if fails to make API call
    */
-  public WidgetSettings putWidgetSettings(WidgetSettings widgetSettings) throws ApiException {
-    ApiResponse<WidgetSettings> localVarResponse = putWidgetSettingsWithHttpInfo(widgetSettings);
+  public Widget updateWidget(String id, WidgetInput widgetInput) throws ApiException {
+    ApiResponse<Widget> localVarResponse = updateWidgetWithHttpInfo(id, widgetInput);
     return localVarResponse.getData();
   }
 
   /**
-   * Replace the public online widget settings (hub.settings)
-   * Capability &#x60;hub.widget&#x60;.
-   * @param widgetSettings  (required)
-   * @return ApiResponse&lt;WidgetSettings&gt;
+   * Replace a saved widget&#39;s configuration (hub.settings)
+   * 
+   * @param id  (required)
+   * @param widgetInput  (required)
+   * @return ApiResponse&lt;Widget&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<WidgetSettings> putWidgetSettingsWithHttpInfo(WidgetSettings widgetSettings) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = putWidgetSettingsRequestBuilder(widgetSettings);
+  public ApiResponse<Widget> updateWidgetWithHttpInfo(String id, WidgetInput widgetInput) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = updateWidgetRequestBuilder(id, widgetInput);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -356,10 +614,10 @@ public class AdminApi {
       }
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("putWidgetSettings", localVarResponse);
+          throw getApiException("updateWidget", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<WidgetSettings>(
+          return new ApiResponse<Widget>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -369,10 +627,10 @@ public class AdminApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<WidgetSettings>(
+        return new ApiResponse<Widget>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<WidgetSettings>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Widget>() {})
         );
       } finally {
       }
@@ -385,15 +643,20 @@ public class AdminApi {
     }
   }
 
-  private HttpRequest.Builder putWidgetSettingsRequestBuilder(WidgetSettings widgetSettings) throws ApiException {
-    // verify the required parameter 'widgetSettings' is set
-    if (widgetSettings == null) {
-      throw new ApiException(400, "Missing the required parameter 'widgetSettings' when calling putWidgetSettings");
+  private HttpRequest.Builder updateWidgetRequestBuilder(String id, WidgetInput widgetInput) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling updateWidget");
+    }
+    // verify the required parameter 'widgetInput' is set
+    if (widgetInput == null) {
+      throw new ApiException(400, "Missing the required parameter 'widgetInput' when calling updateWidget");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/admin/settings/widget";
+    String localVarPath = "/admin/widgets/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
@@ -401,7 +664,7 @@ public class AdminApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(widgetSettings);
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(widgetInput);
       localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);

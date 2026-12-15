@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, screen-share chunk relay, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). Binary frames are used   only for screen-share chunk data and are always preceded by a   `screen_share_chunk` JSON envelope. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -28,6 +28,7 @@ import org.wavvon.sdk.generated.model.ListAdminAuditLog200ResponseInner;
 import org.wavvon.sdk.generated.model.ListAdminReports200ResponseInner;
 import org.wavvon.sdk.generated.model.ListChannelBans200ResponseInner;
 import org.wavvon.sdk.generated.model.ListChannelVoiceMutes200ResponseInner;
+import org.wavvon.sdk.generated.model.ListVoicePins200Response;
 import org.wavvon.sdk.generated.model.RaiseChannelHand201Response;
 import org.wavvon.sdk.generated.model.ReindexAdminSearch202Response;
 import org.wavvon.sdk.generated.model.RejectHubPendingRequest;
@@ -692,7 +693,7 @@ public class ModerationApi {
 
   /**
    * Unban (moderation.ban.permanent)
-   * Lifts either kind. It stays on the permanent permission because removing a ban is never the escalation the split guards against.
+   * Lifts either kind. It stays on the permanent permission because removing a ban is never the escalation the split guards against. Lifting a ban records &#x60;member.unbanned&#x60; (actor, the unbanned key as target); a key that was not banned records nothing.
    * @param pubkey  (required)
    * @throws ApiException if fails to make API call
    */
@@ -702,7 +703,7 @@ public class ModerationApi {
 
   /**
    * Unban (moderation.ban.permanent)
-   * Lifts either kind. It stays on the permanent permission because removing a ban is never the escalation the split guards against.
+   * Lifts either kind. It stays on the permanent permission because removing a ban is never the escalation the split guards against. Lifting a ban records &#x60;member.unbanned&#x60; (actor, the unbanned key as target); a key that was not banned records nothing.
    * @param pubkey  (required)
    * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call
@@ -1163,6 +1164,7 @@ public class ModerationApi {
    * Pages backwards: each page holds entries older than &#x60;cursor&#x60;. Apps that replay the log forwards use &#x60;GET /me/events&#x60;.
    * @param eventType  (optional)
    * @param actor Only entries by this public key (optional)
+   * @param staffOnly Only what administrators and moderators did: &#x60;channel.created&#x60;, &#x60;channel.deleted&#x60;, &#x60;channel.permission_overwrite.set&#x60; / &#x60;.cleared&#x60;, &#x60;forum.post_deleted_by_visitor&#x60;, &#x60;forum.reply_deleted_by_visitor&#x60;, &#x60;hub.lockdown&#x60;, &#x60;hub.updated&#x60;, &#x60;invite.created&#x60;, &#x60;member.banned&#x60;, &#x60;member.kicked&#x60;, &#x60;member.unbanned&#x60;, &#x60;message.deleted_by_moderator&#x60;, &#x60;message.deleted_by_visitor&#x60;, &#x60;role.appearance_updated&#x60;, &#x60;role.assigned&#x60;, &#x60;role.unassigned&#x60;, &#x60;role_category.created&#x60; / &#x60;.updated&#x60; / &#x60;.deleted&#x60;, &#x60;voice.kicked&#x60;. Capability &#x60;moderation.pages&#x60;. (optional, default to false)
    * @param since Unix timestamp lower bound (optional)
    * @param until Unix timestamp upper bound (optional)
    * @param cursor &#x60;seq&#x60; of the oldest entry already shown (optional)
@@ -1170,8 +1172,8 @@ public class ModerationApi {
    * @return List&lt;ListAdminAuditLog200ResponseInner&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListAdminAuditLog200ResponseInner> listAdminAuditLog(String eventType, String actor, Long since, Long until, Long cursor, Long limit) throws ApiException {
-    ApiResponse<List<ListAdminAuditLog200ResponseInner>> localVarResponse = listAdminAuditLogWithHttpInfo(eventType, actor, since, until, cursor, limit);
+  public List<ListAdminAuditLog200ResponseInner> listAdminAuditLog(String eventType, String actor, Boolean staffOnly, Long since, Long until, Long cursor, Long limit) throws ApiException {
+    ApiResponse<List<ListAdminAuditLog200ResponseInner>> localVarResponse = listAdminAuditLogWithHttpInfo(eventType, actor, staffOnly, since, until, cursor, limit);
     return localVarResponse.getData();
   }
 
@@ -1180,6 +1182,7 @@ public class ModerationApi {
    * Pages backwards: each page holds entries older than &#x60;cursor&#x60;. Apps that replay the log forwards use &#x60;GET /me/events&#x60;.
    * @param eventType  (optional)
    * @param actor Only entries by this public key (optional)
+   * @param staffOnly Only what administrators and moderators did: &#x60;channel.created&#x60;, &#x60;channel.deleted&#x60;, &#x60;channel.permission_overwrite.set&#x60; / &#x60;.cleared&#x60;, &#x60;forum.post_deleted_by_visitor&#x60;, &#x60;forum.reply_deleted_by_visitor&#x60;, &#x60;hub.lockdown&#x60;, &#x60;hub.updated&#x60;, &#x60;invite.created&#x60;, &#x60;member.banned&#x60;, &#x60;member.kicked&#x60;, &#x60;member.unbanned&#x60;, &#x60;message.deleted_by_moderator&#x60;, &#x60;message.deleted_by_visitor&#x60;, &#x60;role.appearance_updated&#x60;, &#x60;role.assigned&#x60;, &#x60;role.unassigned&#x60;, &#x60;role_category.created&#x60; / &#x60;.updated&#x60; / &#x60;.deleted&#x60;, &#x60;voice.kicked&#x60;. Capability &#x60;moderation.pages&#x60;. (optional, default to false)
    * @param since Unix timestamp lower bound (optional)
    * @param until Unix timestamp upper bound (optional)
    * @param cursor &#x60;seq&#x60; of the oldest entry already shown (optional)
@@ -1187,8 +1190,8 @@ public class ModerationApi {
    * @return ApiResponse&lt;List&lt;ListAdminAuditLog200ResponseInner&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListAdminAuditLog200ResponseInner>> listAdminAuditLogWithHttpInfo(String eventType, String actor, Long since, Long until, Long cursor, Long limit) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = listAdminAuditLogRequestBuilder(eventType, actor, since, until, cursor, limit);
+  public ApiResponse<List<ListAdminAuditLog200ResponseInner>> listAdminAuditLogWithHttpInfo(String eventType, String actor, Boolean staffOnly, Long since, Long until, Long cursor, Long limit) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listAdminAuditLogRequestBuilder(eventType, actor, staffOnly, since, until, cursor, limit);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1227,7 +1230,7 @@ public class ModerationApi {
     }
   }
 
-  private HttpRequest.Builder listAdminAuditLogRequestBuilder(String eventType, String actor, Long since, Long until, Long cursor, Long limit) throws ApiException {
+  private HttpRequest.Builder listAdminAuditLogRequestBuilder(String eventType, String actor, Boolean staffOnly, Long since, Long until, Long cursor, Long limit) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
@@ -1240,6 +1243,8 @@ public class ModerationApi {
     localVarQueryParams.addAll(ApiClient.parameterToPairs("event_type", eventType));
     localVarQueryParameterBaseName = "actor";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("actor", actor));
+    localVarQueryParameterBaseName = "staff_only";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("staff_only", staffOnly));
     localVarQueryParameterBaseName = "since";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("since", since));
     localVarQueryParameterBaseName = "until";
@@ -1868,6 +1873,90 @@ public class ModerationApi {
   }
 
   /**
+   * Who is pinned to this voice room&#39;s stage, in pin order
+   * The room&#39;s stage, the same for every viewer. Pins live in memory for one voice session: whoever leaves loses their pin and an empty room loses its stage. Behind &#x60;voice.pins&#x60;.
+   * @param channelId  (required)
+   * @return ListVoicePins200Response
+   * @throws ApiException if fails to make API call
+   */
+  public ListVoicePins200Response listVoicePins(String channelId) throws ApiException {
+    ApiResponse<ListVoicePins200Response> localVarResponse = listVoicePinsWithHttpInfo(channelId);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Who is pinned to this voice room&#39;s stage, in pin order
+   * The room&#39;s stage, the same for every viewer. Pins live in memory for one voice session: whoever leaves loses their pin and an empty room loses its stage. Behind &#x60;voice.pins&#x60;.
+   * @param channelId  (required)
+   * @return ApiResponse&lt;ListVoicePins200Response&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ListVoicePins200Response> listVoicePinsWithHttpInfo(String channelId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listVoicePinsRequestBuilder(channelId);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listVoicePins", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<ListVoicePins200Response>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<ListVoicePins200Response>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ListVoicePins200Response>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listVoicePinsRequestBuilder(String channelId) throws ApiException {
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling listVoicePins");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/channels/{channel_id}/voice-pins"
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Lower a hand (own hand, or anyone&#39;s with mute_members)
    * 
    * @param channelId  (required)
@@ -1941,6 +2030,89 @@ public class ModerationApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Pin a member to this voice room&#39;s stage (voice.stage)
+   * Puts a member on the stage for everyone in the room and sends the room a &#x60;voice_pins&#x60; snapshot. 409 when the member is not in this voice channel.
+   * @param channelId  (required)
+   * @param pubkey  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void pinVoice(String channelId, String pubkey) throws ApiException {
+    pinVoiceWithHttpInfo(channelId, pubkey);
+  }
+
+  /**
+   * Pin a member to this voice room&#39;s stage (voice.stage)
+   * Puts a member on the stage for everyone in the room and sends the room a &#x60;voice_pins&#x60; snapshot. 409 when the member is not in this voice channel.
+   * @param channelId  (required)
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> pinVoiceWithHttpInfo(String channelId, String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = pinVoiceRequestBuilder(channelId, pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("pinVoice", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder pinVoiceRequestBuilder(String channelId, String pubkey) throws ApiException {
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling pinVoice");
+    }
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling pinVoice");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/channels/{channel_id}/voice-pins/{pubkey}"
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
@@ -2201,7 +2373,7 @@ public class ModerationApi {
 
   /**
    * Review a report — dismiss, delete the message, or ban the sender (admin)
-   * 
+   * &#x60;delete_message&#x60; publishes &#x60;message.deleted_by_moderator&#x60; (with &#x60;report_id&#x60; in the payload). &#x60;ban_user&#x60; is a permanent ban on the same terms as &#x60;POST /moderation/bans&#x60;: it needs &#x60;moderation.ban.permanent&#x60; and a rank above the author&#39;s, ends the membership, and publishes &#x60;member.banned&#x60; (with &#x60;report_id&#x60;). Capability &#x60;moderation.pages&#x60;.
    * @param id  (required)
    * @param reviewAdminReportRequest  (required)
    * @throws ApiException if fails to make API call
@@ -2212,7 +2384,7 @@ public class ModerationApi {
 
   /**
    * Review a report — dismiss, delete the message, or ban the sender (admin)
-   * 
+   * &#x60;delete_message&#x60; publishes &#x60;message.deleted_by_moderator&#x60; (with &#x60;report_id&#x60; in the payload). &#x60;ban_user&#x60; is a permanent ban on the same terms as &#x60;POST /moderation/bans&#x60;: it needs &#x60;moderation.ban.permanent&#x60; and a rank above the author&#39;s, ends the membership, and publishes &#x60;member.banned&#x60; (with &#x60;report_id&#x60;). Capability &#x60;moderation.pages&#x60;.
    * @param id  (required)
    * @param reviewAdminReportRequest  (required)
    * @return ApiResponse&lt;Void&gt;
@@ -2447,6 +2619,172 @@ public class ModerationApi {
     } catch (IOException e) {
       throw new ApiException(e);
     }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Take a member off the stage
+   * Whoever holds &#x60;voice.stage&#x60; in this channel may unpin anyone; a member may unpin themselves.
+   * @param channelId  (required)
+   * @param pubkey  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void unpinVoice(String channelId, String pubkey) throws ApiException {
+    unpinVoiceWithHttpInfo(channelId, pubkey);
+  }
+
+  /**
+   * Take a member off the stage
+   * Whoever holds &#x60;voice.stage&#x60; in this channel may unpin anyone; a member may unpin themselves.
+   * @param channelId  (required)
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> unpinVoiceWithHttpInfo(String channelId, String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = unpinVoiceRequestBuilder(channelId, pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("unpinVoice", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder unpinVoiceRequestBuilder(String channelId, String pubkey) throws ApiException {
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling unpinVoice");
+    }
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling unpinVoice");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/channels/{channel_id}/voice-pins/{pubkey}"
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Take a member out of this voice room (voice.kick)
+   * The member leaves the room (WebRTC transport and screen share end) and their sockets get &#x60;voice_kicked&#x60;. Membership is untouched: they stay on the hub and may rejoin at once. Needs &#x60;voice.kick&#x60; in this channel and a higher role than the member. Publishes &#x60;voice.kicked&#x60;. Behind the &#x60;voice.kick&#x60; capability.
+   * @param channelId  (required)
+   * @param pubkey  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void voiceKick(String channelId, String pubkey) throws ApiException {
+    voiceKickWithHttpInfo(channelId, pubkey);
+  }
+
+  /**
+   * Take a member out of this voice room (voice.kick)
+   * The member leaves the room (WebRTC transport and screen share end) and their sockets get &#x60;voice_kicked&#x60;. Membership is untouched: they stay on the hub and may rejoin at once. Needs &#x60;voice.kick&#x60; in this channel and a higher role than the member. Publishes &#x60;voice.kicked&#x60;. Behind the &#x60;voice.kick&#x60; capability.
+   * @param channelId  (required)
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> voiceKickWithHttpInfo(String channelId, String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = voiceKickRequestBuilder(channelId, pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("voiceKick", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder voiceKickRequestBuilder(String channelId, String pubkey) throws ApiException {
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling voiceKick");
+    }
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling voiceKick");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/channels/{channel_id}/voice-kick/{pubkey}"
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }

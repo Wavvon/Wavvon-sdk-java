@@ -114,7 +114,7 @@ class AuthTest {
 
     Session login(String invite) throws InterruptedException {
       return Auth.authenticate(
-          HttpClient.newHttpClient(), hub.url() + "/", Identity.fromSeed(SEED), invite, FAST);
+          HttpClient.newHttpClient(), hub.url() + "/", Identity.fromSeed(SEED), invite, null, FAST);
     }
   }
 

@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, screen-share chunk relay, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). Binary frames are used   only for screen-share chunk data and are always preceded by a   `screen_share_chunk` JSON envelope. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -20,11 +20,14 @@ import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.AcceptPendingAllianceInviteRequest;
 import org.wavvon.sdk.generated.model.AllianceInfo;
+import org.wavvon.sdk.generated.model.AllianceRole;
+import org.wavvon.sdk.generated.model.AllianceRoleEntry;
 import org.wavvon.sdk.generated.model.CreateAllianceChannelMessageRequest;
 import org.wavvon.sdk.generated.model.CreateAllianceChannelPostReplyRequest;
 import org.wavvon.sdk.generated.model.CreateAllianceChannelPostRequest;
 import org.wavvon.sdk.generated.model.CreateAllianceChannelRequest;
 import org.wavvon.sdk.generated.model.CreateAlliancePushInviteRequest;
+import org.wavvon.sdk.generated.model.CreateAllianceRoleRequest;
 import org.wavvon.sdk.generated.model.CreateAllianceVoiceGrant200Response;
 import org.wavvon.sdk.generated.model.CreateAllianceVoiceGrantRequest;
 import org.wavvon.sdk.generated.model.CreateChannelMessageReactionRequest;
@@ -33,11 +36,15 @@ import org.wavvon.sdk.generated.model.FederationJoinAllianceRequest;
 import org.wavvon.sdk.generated.model.JoinAllianceWithInviteRequest;
 import org.wavvon.sdk.generated.model.ListAllianceManagers200ResponseInner;
 import org.wavvon.sdk.generated.model.ListAlliancePeople200ResponseInner;
+import org.wavvon.sdk.generated.model.ListAllianceRoleHolders200ResponseInner;
 import org.wavvon.sdk.generated.model.Message;
+import org.wavvon.sdk.generated.model.PendingAllianceInvite;
 import org.wavvon.sdk.generated.model.PostDetail;
 import org.wavvon.sdk.generated.model.PostSummary;
+import org.wavvon.sdk.generated.model.PushFederationAllianceRolesRequest;
 import org.wavvon.sdk.generated.model.ReplyView;
 import org.wavvon.sdk.generated.model.SetAlliancePeopleVisibilityRequest;
+import org.wavvon.sdk.generated.model.UpdateAllianceRoleRequest;
 import org.wavvon.sdk.generated.model.UpdateHubIconRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -191,6 +198,96 @@ public class AlliancesApi {
   }
 
   /**
+   * Give an alliance role to one of this hub&#39;s members (roles.manage)
+   * A hub assigns alliance roles to its own members only; it is this hub that vouches for them to allied hubs.
+   * @param allianceId  (required)
+   * @param roleId  (required)
+   * @param pubkey  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void addAllianceRoleHolder(String allianceId, String roleId, String pubkey) throws ApiException {
+    addAllianceRoleHolderWithHttpInfo(allianceId, roleId, pubkey);
+  }
+
+  /**
+   * Give an alliance role to one of this hub&#39;s members (roles.manage)
+   * A hub assigns alliance roles to its own members only; it is this hub that vouches for them to allied hubs.
+   * @param allianceId  (required)
+   * @param roleId  (required)
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> addAllianceRoleHolderWithHttpInfo(String allianceId, String roleId, String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = addAllianceRoleHolderRequestBuilder(allianceId, roleId, pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("addAllianceRoleHolder", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder addAllianceRoleHolderRequestBuilder(String allianceId, String roleId, String pubkey) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling addAllianceRoleHolder");
+    }
+    // verify the required parameter 'roleId' is set
+    if (roleId == null) {
+      throw new ApiException(400, "Missing the required parameter 'roleId' when calling addAllianceRoleHolder");
+    }
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling addAllianceRoleHolder");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/roles/{role_id}/holders/{pubkey}"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
+        .replace("{role_id}", ApiClient.urlEncode(roleId.toString()))
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Create an alliance (manage_hub)
    * 
    * @param updateHubIconRequest  (required)
@@ -281,7 +378,7 @@ public class AlliancesApi {
 
   /**
    * Share a channel into the alliance (alliance manager + channels.manage)
-   * Needs **both**: the right to act on this alliance (&#x60;alliances.manage&#x60; or the alliance&#39;s own grant list) and &#x60;channels.manage&#x60; on the channel being shared — sharing exposes a channel to people outside this hub, so managing one federation link must not be enough to do it alone. Also the way the per-share policies are changed: re-sharing a channel with &#x60;forum_remote_write&#x60; or &#x60;voice_remote_join&#x60; set updates that policy. An omitted policy is left as it stands, so a re-share to flip &#x60;include_descendants&#x60; does not silently reset one. &#x60;include_descendants&#x60; is NOT omit-safe — it always takes the value sent.
+   * Needs **both**: the right to act on this alliance (&#x60;alliances.manage&#x60; or the alliance&#39;s own grant list) and &#x60;channels.manage&#x60; on the channel being shared — sharing exposes a channel to people outside this hub, so managing one federation link must not be enough to do it alone. A shared channel is only added or removed: what visitors from allied hubs may do in it is set in the channel&#39;s permissions, on the base role \&quot;Alleati\&quot; and the alliance roles (&#x60;PUT /channels/{channel_id}/permissions/{role_id}&#x60;). The first time a channel is shared, \&quot;Alleati\&quot; is given &#x60;messages.read&#x60;, &#x60;messages.send&#x60; and &#x60;voice.join&#x60; on it, which is what the old defaults allowed; a channel that already has permissions set for the alliance keeps them. &#x60;include_descendants&#x60; always takes the value sent.
    * @param allianceId  (required)
    * @param createAllianceChannelRequest  (required)
    * @throws ApiException if fails to make API call
@@ -292,7 +389,7 @@ public class AlliancesApi {
 
   /**
    * Share a channel into the alliance (alliance manager + channels.manage)
-   * Needs **both**: the right to act on this alliance (&#x60;alliances.manage&#x60; or the alliance&#39;s own grant list) and &#x60;channels.manage&#x60; on the channel being shared — sharing exposes a channel to people outside this hub, so managing one federation link must not be enough to do it alone. Also the way the per-share policies are changed: re-sharing a channel with &#x60;forum_remote_write&#x60; or &#x60;voice_remote_join&#x60; set updates that policy. An omitted policy is left as it stands, so a re-share to flip &#x60;include_descendants&#x60; does not silently reset one. &#x60;include_descendants&#x60; is NOT omit-safe — it always takes the value sent.
+   * Needs **both**: the right to act on this alliance (&#x60;alliances.manage&#x60; or the alliance&#39;s own grant list) and &#x60;channels.manage&#x60; on the channel being shared — sharing exposes a channel to people outside this hub, so managing one federation link must not be enough to do it alone. A shared channel is only added or removed: what visitors from allied hubs may do in it is set in the channel&#39;s permissions, on the base role \&quot;Alleati\&quot; and the alliance roles (&#x60;PUT /channels/{channel_id}/permissions/{role_id}&#x60;). The first time a channel is shared, \&quot;Alleati\&quot; is given &#x60;messages.read&#x60;, &#x60;messages.send&#x60; and &#x60;voice.join&#x60; on it, which is what the old defaults allowed; a channel that already has permissions set for the alliance keeps them. &#x60;include_descendants&#x60; always takes the value sent.
    * @param allianceId  (required)
    * @param createAllianceChannelRequest  (required)
    * @return ApiResponse&lt;Void&gt;
@@ -472,7 +569,7 @@ public class AlliancesApi {
 
   /**
    * Create a post in an alliance-shared forum channel
-   * Subject to the owning channel&#39;s &#x60;forum_remote_write&#x60; policy — &#x60;none&#x60;, &#x60;replies_only&#x60; (rejects this) or &#x60;posts_and_replies&#x60;.
+   * For a partner&#39;s channel, needs &#x60;forum.posts.create&#x60; for the visitor on that channel: granted to \&quot;Alleati\&quot; or to an alliance role the visitor&#39;s hub vouches for.
    * @param allianceId  (required)
    * @param channelId  (required)
    * @param createAllianceChannelPostRequest  (required)
@@ -486,7 +583,7 @@ public class AlliancesApi {
 
   /**
    * Create a post in an alliance-shared forum channel
-   * Subject to the owning channel&#39;s &#x60;forum_remote_write&#x60; policy — &#x60;none&#x60;, &#x60;replies_only&#x60; (rejects this) or &#x60;posts_and_replies&#x60;.
+   * For a partner&#39;s channel, needs &#x60;forum.posts.create&#x60; for the visitor on that channel: granted to \&quot;Alleati\&quot; or to an alliance role the visitor&#39;s hub vouches for.
    * @param allianceId  (required)
    * @param channelId  (required)
    * @param createAllianceChannelPostRequest  (required)
@@ -786,6 +883,115 @@ public class AlliancesApi {
   }
 
   /**
+   * React to a reply in an alliance-shared forum channel
+   * Capability &#x60;alliance.forumreactions&#x60;.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param postId  (required)
+   * @param replyId  (required)
+   * @param createChannelMessageReactionRequest  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void createAllianceChannelReplyReaction(String allianceId, String channelId, String postId, String replyId, CreateChannelMessageReactionRequest createChannelMessageReactionRequest) throws ApiException {
+    createAllianceChannelReplyReactionWithHttpInfo(allianceId, channelId, postId, replyId, createChannelMessageReactionRequest);
+  }
+
+  /**
+   * React to a reply in an alliance-shared forum channel
+   * Capability &#x60;alliance.forumreactions&#x60;.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param postId  (required)
+   * @param replyId  (required)
+   * @param createChannelMessageReactionRequest  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> createAllianceChannelReplyReactionWithHttpInfo(String allianceId, String channelId, String postId, String replyId, CreateChannelMessageReactionRequest createChannelMessageReactionRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createAllianceChannelReplyReactionRequestBuilder(allianceId, channelId, postId, replyId, createChannelMessageReactionRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createAllianceChannelReplyReaction", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createAllianceChannelReplyReactionRequestBuilder(String allianceId, String channelId, String postId, String replyId, CreateChannelMessageReactionRequest createChannelMessageReactionRequest) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling createAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling createAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'postId' is set
+    if (postId == null) {
+      throw new ApiException(400, "Missing the required parameter 'postId' when calling createAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'replyId' is set
+    if (replyId == null) {
+      throw new ApiException(400, "Missing the required parameter 'replyId' when calling createAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'createChannelMessageReactionRequest' is set
+    if (createChannelMessageReactionRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'createChannelMessageReactionRequest' when calling createAllianceChannelReplyReaction");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/channels/{channel_id}/posts/{post_id}/replies/{reply_id}/reactions"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
+        .replace("{post_id}", ApiClient.urlEncode(postId.toString()))
+        .replace("{reply_id}", ApiClient.urlEncode(replyId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createChannelMessageReactionRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Push a direct alliance invite to another hub (alliance manager)
    * 
    * @param allianceId  (required)
@@ -874,8 +1080,104 @@ public class AlliancesApi {
   }
 
   /**
+   * Add an alliance role (alliance manager)
+   * Needs &#x60;alliances.manage&#x60; or the alliance&#39;s grant list, on any member hub; the new role is pushed to every member hub. Names are unique within the alliance, case-insensitively, and \&quot;Alleati\&quot; is taken.
+   * @param allianceId  (required)
+   * @param createAllianceRoleRequest  (required)
+   * @return AllianceRoleEntry
+   * @throws ApiException if fails to make API call
+   */
+  public AllianceRoleEntry createAllianceRole(String allianceId, CreateAllianceRoleRequest createAllianceRoleRequest) throws ApiException {
+    ApiResponse<AllianceRoleEntry> localVarResponse = createAllianceRoleWithHttpInfo(allianceId, createAllianceRoleRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Add an alliance role (alliance manager)
+   * Needs &#x60;alliances.manage&#x60; or the alliance&#39;s grant list, on any member hub; the new role is pushed to every member hub. Names are unique within the alliance, case-insensitively, and \&quot;Alleati\&quot; is taken.
+   * @param allianceId  (required)
+   * @param createAllianceRoleRequest  (required)
+   * @return ApiResponse&lt;AllianceRoleEntry&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<AllianceRoleEntry> createAllianceRoleWithHttpInfo(String allianceId, CreateAllianceRoleRequest createAllianceRoleRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createAllianceRoleRequestBuilder(allianceId, createAllianceRoleRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createAllianceRole", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<AllianceRoleEntry>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<AllianceRoleEntry>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<AllianceRoleEntry>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createAllianceRoleRequestBuilder(String allianceId, CreateAllianceRoleRequest createAllianceRoleRequest) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling createAllianceRole");
+    }
+    // verify the required parameter 'createAllianceRoleRequest' is set
+    if (createAllianceRoleRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'createAllianceRoleRequest' when calling createAllianceRole");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/roles"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createAllianceRoleRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Mint a voice grant for an allied hub&#39;s shared channel
-   * Called by one of **this** hub&#39;s members, for a voice channel owned by another member of the alliance. Returns a short-lived (5 minute) grant to present at the owning hub&#39;s &#x60;POST /auth/verify&#x60;, plus where to present it.  This hub gates on the only local permission that means anything about a remote channel — the caller is a member here, approved and not muted — and resolves the owning hub by asking each alliance member which shared channels it owns. Every channel fact is re-checked by the owning hub against its own shared set on redemption. 
+   * Called by one of **this** hub&#39;s members, for a voice channel owned by another member of the alliance. Returns a short-lived (5 minute) grant to present at the owning hub&#39;s &#x60;POST /auth/verify&#x60;, plus where to present it.  This hub gates on the only local permission that means anything about a remote channel — the caller is a member here, approved and not muted — and resolves the owning hub by asking each alliance member which shared channels it owns. Every channel fact is re-checked by the owning hub against its own shared set on redemption. The grant states the alliance roles the member holds here (&#x60;alliance_role_ids&#x60;, omitted when empty); the owning hub admits the visitor only if the channel grants &#x60;voice.join&#x60; to \&quot;Alleati\&quot; or to one of them. 
    * @param allianceId  (required)
    * @param createAllianceVoiceGrantRequest  (required)
    * @return CreateAllianceVoiceGrant200Response
@@ -888,7 +1190,7 @@ public class AlliancesApi {
 
   /**
    * Mint a voice grant for an allied hub&#39;s shared channel
-   * Called by one of **this** hub&#39;s members, for a voice channel owned by another member of the alliance. Returns a short-lived (5 minute) grant to present at the owning hub&#39;s &#x60;POST /auth/verify&#x60;, plus where to present it.  This hub gates on the only local permission that means anything about a remote channel — the caller is a member here, approved and not muted — and resolves the owning hub by asking each alliance member which shared channels it owns. Every channel fact is re-checked by the owning hub against its own shared set on redemption. 
+   * Called by one of **this** hub&#39;s members, for a voice channel owned by another member of the alliance. Returns a short-lived (5 minute) grant to present at the owning hub&#39;s &#x60;POST /auth/verify&#x60;, plus where to present it.  This hub gates on the only local permission that means anything about a remote channel — the caller is a member here, approved and not muted — and resolves the owning hub by asking each alliance member which shared channels it owns. Every channel fact is re-checked by the owning hub against its own shared set on redemption. The grant states the alliance roles the member holds here (&#x60;alliance_role_ids&#x60;, omitted when empty); the owning hub admits the visitor only if the channel grants &#x60;voice.join&#x60; to \&quot;Alleati\&quot; or to one of them. 
    * @param allianceId  (required)
    * @param createAllianceVoiceGrantRequest  (required)
    * @return ApiResponse&lt;CreateAllianceVoiceGrant200Response&gt;
@@ -1129,6 +1431,96 @@ public class AlliancesApi {
   }
 
   /**
+   * Delete a message in an alliance channel
+   * A member of the owning hub deletes as at home. For a partner&#39;s channel the call is relayed, and the owning hub allows deleting someone else&#39;s message only if the channel grants &#x60;messages.manage&#x60; to \&quot;Alleati\&quot; or to an alliance role the visitor&#39;s hub vouches for (&#x60;X-Wavvon-Alliance-Roles&#x60;). The audit entry carries the visitor&#39;s hub as &#x60;origin_hub_pubkey&#x60;.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param messageId  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void deleteAllianceChannelMessage(String allianceId, String channelId, String messageId) throws ApiException {
+    deleteAllianceChannelMessageWithHttpInfo(allianceId, channelId, messageId);
+  }
+
+  /**
+   * Delete a message in an alliance channel
+   * A member of the owning hub deletes as at home. For a partner&#39;s channel the call is relayed, and the owning hub allows deleting someone else&#39;s message only if the channel grants &#x60;messages.manage&#x60; to \&quot;Alleati\&quot; or to an alliance role the visitor&#39;s hub vouches for (&#x60;X-Wavvon-Alliance-Roles&#x60;). The audit entry carries the visitor&#39;s hub as &#x60;origin_hub_pubkey&#x60;.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param messageId  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> deleteAllianceChannelMessageWithHttpInfo(String allianceId, String channelId, String messageId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteAllianceChannelMessageRequestBuilder(allianceId, channelId, messageId);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("deleteAllianceChannelMessage", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder deleteAllianceChannelMessageRequestBuilder(String allianceId, String channelId, String messageId) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling deleteAllianceChannelMessage");
+    }
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling deleteAllianceChannelMessage");
+    }
+    // verify the required parameter 'messageId' is set
+    if (messageId == null) {
+      throw new ApiException(400, "Missing the required parameter 'messageId' when calling deleteAllianceChannelMessage");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/channels/{channel_id}/messages/{message_id}"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
+        .replace("{message_id}", ApiClient.urlEncode(messageId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Retract a post the caller&#39;s hub authored
    * The owning hub honours this only when the post&#39;s &#x60;author_hub&#x60; is the calling hub **and** its author matches — a hub can retract its own users&#39; content, never anyone else&#39;s.
    * @param allianceId  (required)
@@ -1203,6 +1595,103 @@ public class AlliancesApi {
         .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
         .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
         .replace("{post_id}", ApiClient.urlEncode(postId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Take back your reaction on a post in an alliance-shared forum channel
+   * Capability &#x60;alliance.forumreactions&#x60;.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param postId  (required)
+   * @param emoji  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void deleteAllianceChannelPostReaction(String allianceId, String channelId, String postId, String emoji) throws ApiException {
+    deleteAllianceChannelPostReactionWithHttpInfo(allianceId, channelId, postId, emoji);
+  }
+
+  /**
+   * Take back your reaction on a post in an alliance-shared forum channel
+   * Capability &#x60;alliance.forumreactions&#x60;.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param postId  (required)
+   * @param emoji  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> deleteAllianceChannelPostReactionWithHttpInfo(String allianceId, String channelId, String postId, String emoji) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteAllianceChannelPostReactionRequestBuilder(allianceId, channelId, postId, emoji);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("deleteAllianceChannelPostReaction", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder deleteAllianceChannelPostReactionRequestBuilder(String allianceId, String channelId, String postId, String emoji) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling deleteAllianceChannelPostReaction");
+    }
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling deleteAllianceChannelPostReaction");
+    }
+    // verify the required parameter 'postId' is set
+    if (postId == null) {
+      throw new ApiException(400, "Missing the required parameter 'postId' when calling deleteAllianceChannelPostReaction");
+    }
+    // verify the required parameter 'emoji' is set
+    if (emoji == null) {
+      throw new ApiException(400, "Missing the required parameter 'emoji' when calling deleteAllianceChannelPostReaction");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/channels/{channel_id}/posts/{post_id}/reactions/{emoji}"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
+        .replace("{post_id}", ApiClient.urlEncode(postId.toString()))
+        .replace("{emoji}", ApiClient.urlEncode(emoji.toString()));
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
@@ -1316,6 +1805,110 @@ public class AlliancesApi {
   }
 
   /**
+   * Take back your reaction on a reply in an alliance-shared forum channel
+   * Capability &#x60;alliance.forumreactions&#x60;.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param postId  (required)
+   * @param replyId  (required)
+   * @param emoji  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void deleteAllianceChannelReplyReaction(String allianceId, String channelId, String postId, String replyId, String emoji) throws ApiException {
+    deleteAllianceChannelReplyReactionWithHttpInfo(allianceId, channelId, postId, replyId, emoji);
+  }
+
+  /**
+   * Take back your reaction on a reply in an alliance-shared forum channel
+   * Capability &#x60;alliance.forumreactions&#x60;.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param postId  (required)
+   * @param replyId  (required)
+   * @param emoji  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> deleteAllianceChannelReplyReactionWithHttpInfo(String allianceId, String channelId, String postId, String replyId, String emoji) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteAllianceChannelReplyReactionRequestBuilder(allianceId, channelId, postId, replyId, emoji);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("deleteAllianceChannelReplyReaction", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder deleteAllianceChannelReplyReactionRequestBuilder(String allianceId, String channelId, String postId, String replyId, String emoji) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling deleteAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling deleteAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'postId' is set
+    if (postId == null) {
+      throw new ApiException(400, "Missing the required parameter 'postId' when calling deleteAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'replyId' is set
+    if (replyId == null) {
+      throw new ApiException(400, "Missing the required parameter 'replyId' when calling deleteAllianceChannelReplyReaction");
+    }
+    // verify the required parameter 'emoji' is set
+    if (emoji == null) {
+      throw new ApiException(400, "Missing the required parameter 'emoji' when calling deleteAllianceChannelReplyReaction");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/channels/{channel_id}/posts/{post_id}/replies/{reply_id}/reactions/{emoji}"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
+        .replace("{post_id}", ApiClient.urlEncode(postId.toString()))
+        .replace("{reply_id}", ApiClient.urlEncode(replyId.toString()))
+        .replace("{emoji}", ApiClient.urlEncode(emoji.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Stop a role managing this alliance (roles.manage)
    * 
    * @param allianceId  (required)
@@ -1381,6 +1974,89 @@ public class AlliancesApi {
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
     String localVarPath = "/alliances/{alliance_id}/managers/{role_id}"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
+        .replace("{role_id}", ApiClient.urlEncode(roleId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Remove an alliance role (alliance manager)
+   * Removes it from every member hub, together with its holders and the channel permissions that named it. The base role \&quot;Alleati\&quot; cannot be removed.
+   * @param allianceId  (required)
+   * @param roleId  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void deleteAllianceRole(String allianceId, String roleId) throws ApiException {
+    deleteAllianceRoleWithHttpInfo(allianceId, roleId);
+  }
+
+  /**
+   * Remove an alliance role (alliance manager)
+   * Removes it from every member hub, together with its holders and the channel permissions that named it. The base role \&quot;Alleati\&quot; cannot be removed.
+   * @param allianceId  (required)
+   * @param roleId  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> deleteAllianceRoleWithHttpInfo(String allianceId, String roleId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteAllianceRoleRequestBuilder(allianceId, roleId);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("deleteAllianceRole", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder deleteAllianceRoleRequestBuilder(String allianceId, String roleId) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling deleteAllianceRole");
+    }
+    // verify the required parameter 'roleId' is set
+    if (roleId == null) {
+      throw new ApiException(400, "Missing the required parameter 'roleId' when calling deleteAllianceRole");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/roles/{role_id}"
         .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
         .replace("{role_id}", ApiClient.urlEncode(roleId.toString()));
 
@@ -1738,6 +2414,104 @@ public class AlliancesApi {
         .replace("{id}", ApiClient.urlEncode(id.toString()));
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * A member hub asks for this hub&#39;s copy of an alliance&#39;s role list
+   * Tombstones included, so a hub that missed a removal does not bring the role back.
+   * @param allianceId  (required)
+   * @return List&lt;AllianceRoleEntry&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<AllianceRoleEntry> getFederationAllianceRoles(String allianceId) throws ApiException {
+    ApiResponse<List<AllianceRoleEntry>> localVarResponse = getFederationAllianceRolesWithHttpInfo(allianceId);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * A member hub asks for this hub&#39;s copy of an alliance&#39;s role list
+   * Tombstones included, so a hub that missed a removal does not bring the role back.
+   * @param allianceId  (required)
+   * @return ApiResponse&lt;List&lt;AllianceRoleEntry&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<AllianceRoleEntry>> getFederationAllianceRolesWithHttpInfo(String allianceId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getFederationAllianceRolesRequestBuilder(allianceId);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getFederationAllianceRoles", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<AllianceRoleEntry>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<AllianceRoleEntry>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<AllianceRoleEntry>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getFederationAllianceRolesRequestBuilder(String allianceId) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling getFederationAllianceRoles");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/alliance-roles";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "alliance_id";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("alliance_id", allianceId));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
 
     localVarRequestBuilder.header("Accept", "application/json");
 
@@ -2482,6 +3256,198 @@ public class AlliancesApi {
   }
 
   /**
+   * This hub&#39;s members who hold an alliance role
+   * Needs &#x60;members.read&#x60; or the alliance&#39;s grant list. Never answered to a partner hub.
+   * @param allianceId  (required)
+   * @param roleId  (required)
+   * @return List&lt;ListAllianceRoleHolders200ResponseInner&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<ListAllianceRoleHolders200ResponseInner> listAllianceRoleHolders(String allianceId, String roleId) throws ApiException {
+    ApiResponse<List<ListAllianceRoleHolders200ResponseInner>> localVarResponse = listAllianceRoleHoldersWithHttpInfo(allianceId, roleId);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * This hub&#39;s members who hold an alliance role
+   * Needs &#x60;members.read&#x60; or the alliance&#39;s grant list. Never answered to a partner hub.
+   * @param allianceId  (required)
+   * @param roleId  (required)
+   * @return ApiResponse&lt;List&lt;ListAllianceRoleHolders200ResponseInner&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<ListAllianceRoleHolders200ResponseInner>> listAllianceRoleHoldersWithHttpInfo(String allianceId, String roleId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listAllianceRoleHoldersRequestBuilder(allianceId, roleId);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listAllianceRoleHolders", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<ListAllianceRoleHolders200ResponseInner>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<ListAllianceRoleHolders200ResponseInner>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListAllianceRoleHolders200ResponseInner>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listAllianceRoleHoldersRequestBuilder(String allianceId, String roleId) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling listAllianceRoleHolders");
+    }
+    // verify the required parameter 'roleId' is set
+    if (roleId == null) {
+      throw new ApiException(400, "Missing the required parameter 'roleId' when calling listAllianceRoleHolders");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/roles/{role_id}/holders"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
+        .replace("{role_id}", ApiClient.urlEncode(roleId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * The alliance&#39;s shared role list, with holder counts
+   * One list for every member hub, \&quot;Alleati\&quot; first. &#x60;holders_here&#x60; counts this hub&#39;s members holding the role; &#x60;holders_total&#x60; adds every member hub that answered. A partner hub&#39;s holders are never listed, only counted.
+   * @param allianceId  (required)
+   * @param localOnly Set by a hub asking a partner for just its own counts. (optional)
+   * @return List&lt;AllianceRole&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<AllianceRole> listAllianceRoles(String allianceId, Boolean localOnly) throws ApiException {
+    ApiResponse<List<AllianceRole>> localVarResponse = listAllianceRolesWithHttpInfo(allianceId, localOnly);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The alliance&#39;s shared role list, with holder counts
+   * One list for every member hub, \&quot;Alleati\&quot; first. &#x60;holders_here&#x60; counts this hub&#39;s members holding the role; &#x60;holders_total&#x60; adds every member hub that answered. A partner hub&#39;s holders are never listed, only counted.
+   * @param allianceId  (required)
+   * @param localOnly Set by a hub asking a partner for just its own counts. (optional)
+   * @return ApiResponse&lt;List&lt;AllianceRole&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<AllianceRole>> listAllianceRolesWithHttpInfo(String allianceId, Boolean localOnly) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listAllianceRolesRequestBuilder(allianceId, localOnly);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listAllianceRoles", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<AllianceRole>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<AllianceRole>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<AllianceRole>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listAllianceRolesRequestBuilder(String allianceId, Boolean localOnly) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling listAllianceRoles");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/roles"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "local_only";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("local_only", localOnly));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * List alliances this hub belongs to
    * 
    * @return List&lt;AllianceInfo&gt;
@@ -2561,19 +3527,21 @@ public class AlliancesApi {
   /**
    * List pending alliance invites received by this hub
    * 
+   * @return List&lt;PendingAllianceInvite&gt;
    * @throws ApiException if fails to make API call
    */
-  public void listPendingAllianceInvites() throws ApiException {
-    listPendingAllianceInvitesWithHttpInfo();
+  public List<PendingAllianceInvite> listPendingAllianceInvites() throws ApiException {
+    ApiResponse<List<PendingAllianceInvite>> localVarResponse = listPendingAllianceInvitesWithHttpInfo();
+    return localVarResponse.getData();
   }
 
   /**
    * List pending alliance invites received by this hub
    * 
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;List&lt;PendingAllianceInvite&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> listPendingAllianceInvitesWithHttpInfo() throws ApiException {
+  public ApiResponse<List<PendingAllianceInvite>> listPendingAllianceInvitesWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listPendingAllianceInvitesRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -2585,6 +3553,83 @@ public class AlliancesApi {
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("listPendingAllianceInvites", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<PendingAllianceInvite>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<PendingAllianceInvite>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<PendingAllianceInvite>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listPendingAllianceInvitesRequestBuilder() throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/pending-invites";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * A member hub pushes changed alliance roles
+   * Last write wins by &#x60;updated_at&#x60;; a &#x60;deleted&#x60; entry removes the role, its holders and the channel permissions naming it. Only a hub in the alliance may push, and an id belonging to another alliance is ignored.
+   * @param pushFederationAllianceRolesRequest  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void pushFederationAllianceRoles(PushFederationAllianceRolesRequest pushFederationAllianceRolesRequest) throws ApiException {
+    pushFederationAllianceRolesWithHttpInfo(pushFederationAllianceRolesRequest);
+  }
+
+  /**
+   * A member hub pushes changed alliance roles
+   * Last write wins by &#x60;updated_at&#x60;; a &#x60;deleted&#x60; entry removes the role, its holders and the channel permissions naming it. Only a hub in the alliance may push, and an id belonging to another alliance is ignored.
+   * @param pushFederationAllianceRolesRequest  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> pushFederationAllianceRolesWithHttpInfo(PushFederationAllianceRolesRequest pushFederationAllianceRolesRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = pushFederationAllianceRolesRequestBuilder(pushFederationAllianceRolesRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("pushFederationAllianceRoles", localVarResponse);
         }
         return new ApiResponse<>(
             localVarResponse.statusCode(),
@@ -2607,17 +3652,117 @@ public class AlliancesApi {
     }
   }
 
-  private HttpRequest.Builder listPendingAllianceInvitesRequestBuilder() throws ApiException {
+  private HttpRequest.Builder pushFederationAllianceRolesRequestBuilder(PushFederationAllianceRolesRequest pushFederationAllianceRolesRequest) throws ApiException {
+    // verify the required parameter 'pushFederationAllianceRolesRequest' is set
+    if (pushFederationAllianceRolesRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'pushFederationAllianceRolesRequest' when calling pushFederationAllianceRoles");
+    }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/alliances/pending-invites";
+    String localVarPath = "/federation/alliance-roles";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(pushFederationAllianceRolesRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Take an alliance role from one of this hub&#39;s members (roles.manage)
+   * 
+   * @param allianceId  (required)
+   * @param roleId  (required)
+   * @param pubkey  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void removeAllianceRoleHolder(String allianceId, String roleId, String pubkey) throws ApiException {
+    removeAllianceRoleHolderWithHttpInfo(allianceId, roleId, pubkey);
+  }
+
+  /**
+   * Take an alliance role from one of this hub&#39;s members (roles.manage)
+   * 
+   * @param allianceId  (required)
+   * @param roleId  (required)
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> removeAllianceRoleHolderWithHttpInfo(String allianceId, String roleId, String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = removeAllianceRoleHolderRequestBuilder(allianceId, roleId, pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("removeAllianceRoleHolder", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder removeAllianceRoleHolderRequestBuilder(String allianceId, String roleId, String pubkey) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling removeAllianceRoleHolder");
+    }
+    // verify the required parameter 'roleId' is set
+    if (roleId == null) {
+      throw new ApiException(400, "Missing the required parameter 'roleId' when calling removeAllianceRoleHolder");
+    }
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling removeAllianceRoleHolder");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/roles/{role_id}/holders/{pubkey}"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
+        .replace("{role_id}", ApiClient.urlEncode(roleId.toString()))
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
     localVarRequestBuilder.header("Accept", "application/json");
 
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
@@ -2785,6 +3930,109 @@ public class AlliancesApi {
 
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(setAlliancePeopleVisibilityRequest);
+      localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Rename or recolour an alliance role (alliance manager)
+   * An empty &#x60;colour&#x60; clears it. The base role \&quot;Alleati\&quot; cannot be changed.
+   * @param allianceId  (required)
+   * @param roleId  (required)
+   * @param updateAllianceRoleRequest  (required)
+   * @return AllianceRoleEntry
+   * @throws ApiException if fails to make API call
+   */
+  public AllianceRoleEntry updateAllianceRole(String allianceId, String roleId, UpdateAllianceRoleRequest updateAllianceRoleRequest) throws ApiException {
+    ApiResponse<AllianceRoleEntry> localVarResponse = updateAllianceRoleWithHttpInfo(allianceId, roleId, updateAllianceRoleRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Rename or recolour an alliance role (alliance manager)
+   * An empty &#x60;colour&#x60; clears it. The base role \&quot;Alleati\&quot; cannot be changed.
+   * @param allianceId  (required)
+   * @param roleId  (required)
+   * @param updateAllianceRoleRequest  (required)
+   * @return ApiResponse&lt;AllianceRoleEntry&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<AllianceRoleEntry> updateAllianceRoleWithHttpInfo(String allianceId, String roleId, UpdateAllianceRoleRequest updateAllianceRoleRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = updateAllianceRoleRequestBuilder(allianceId, roleId, updateAllianceRoleRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("updateAllianceRole", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<AllianceRoleEntry>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<AllianceRoleEntry>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<AllianceRoleEntry>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder updateAllianceRoleRequestBuilder(String allianceId, String roleId, UpdateAllianceRoleRequest updateAllianceRoleRequest) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling updateAllianceRole");
+    }
+    // verify the required parameter 'roleId' is set
+    if (roleId == null) {
+      throw new ApiException(400, "Missing the required parameter 'roleId' when calling updateAllianceRole");
+    }
+    // verify the required parameter 'updateAllianceRoleRequest' is set
+    if (updateAllianceRoleRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'updateAllianceRoleRequest' when calling updateAllianceRole");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/roles/{role_id}"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
+        .replace("{role_id}", ApiClient.urlEncode(roleId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(updateAllianceRoleRequest);
       localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);

@@ -1,10 +1,16 @@
 # Wavvon SDK for Java
 
+[![Maven Central](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Frepo1.maven.org%2Fmaven2%2Fio%2Fgithub%2Fwavvon%2Fwavvon-sdk%2Fmaven-metadata.xml&query=%2F%2Flatest&label=maven-central)](https://central.sonatype.com/artifact/io.github.wavvon/wavvon-sdk)
+[![CI](https://github.com/Wavvon/Wavvon-sdk-java/actions/workflows/ci.yml/badge.svg)](https://github.com/Wavvon/Wavvon-sdk-java/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Java](https://img.shields.io/badge/java-17%2B-007396)](pom.xml)
+[![Status: community](https://img.shields.io/badge/status-community%20%2F%20experimental-orange)](#)
+
 > **Community / experimental.** This SDK is maintained in-house on a
 > best-effort basis until an outside maintainer volunteers. It still runs the
 > shared conformance suite on every build, but it may lag the
 > [TypeScript SDK](https://github.com/Wavvon/Wavvon-sdk-js), which is the
-> reference. Not yet published to Maven Central.
+> reference.
 
 Write programs that talk to a [Wavvon](https://github.com/Wavvon) hub: bots,
 apps with slash commands and buttons, event consumers, mini-app hosts, and
@@ -17,8 +23,12 @@ library implements is
 [sdk.md](https://github.com/Wavvon/Wavvon-docs/blob/main/docs/sdk.md) (tier 1).
 
 - Java 17 or later. Ed25519, HMAC and HTTP/WebSocket come from the JDK.
-- Depends on Jackson and `jakarta.annotation-api`. `httpmime` is optional:
-  only the two multipart operations (file and soundboard upload) need it.
+- Depends on Jackson and `jakarta.annotation-api`. Two dependencies are
+  optional and must be added by a program that uses them:
+  [webrtc-java](https://github.com/devopvoid/webrtc-java) for voice (libwebrtc
+  over JNI; Maven picks the native jar for Windows, Linux or macOS on
+  x86_64/aarch64), and `httpmime` for the two multipart operations (file and
+  soundboard upload).
 - Blocking API, thread-safe: on Java 21+ call it from virtual threads.
 - Apache-2.0, so a closed-source program can use it.
 
@@ -30,7 +40,13 @@ From Maven Central:
 <dependency>
   <groupId>io.github.wavvon</groupId>
   <artifactId>wavvon-sdk</artifactId>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
+</dependency>
+<!-- only for voice -->
+<dependency>
+  <groupId>dev.onvoid.webrtc</groupId>
+  <artifactId>webrtc-java</artifactId>
+  <version>1.0.1</version>
 </dependency>
 ```
 
@@ -49,7 +65,11 @@ HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
 server.createContext("/hook", handler.asHttpHandler());
 server.start();
 
-client.setAppProfile(AppProfile.named("Echo").withWebhookUrl("https://bot.example/hook"));
+client.setAppProfile(
+    AppProfile.named("Echo")
+        .withWebhookUrl("https://bot.example/hook")
+        // What the program needs to run, so an admin sees what is missing. Grants nothing.
+        .withNeeds(List.of(AppNeed.of("messages.send"))));
 client.setAppCommands(List.of(AppCommand.of("echo", "Repeat after me")));
 
 EventStream events = client.connect();
@@ -72,14 +92,39 @@ A fuller one is [examples/.../EchoBot.java](examples/org/wavvon/sdk/examples/Ech
 | Keyset paging to the end of a list | `Pager` (an `Iterable`, and `stream()`) |
 | WebSocket events with resume after reconnect | `client.connect()` -> `EventStream` |
 | HTTP polling instead of a socket | `client.pollEvents(cursor, limit)` |
-| App registration | `setAppProfile`, `setAppCommands`, `setAppSubscriptions` |
+| App registration | `setAppProfile`, `setAppCommands`, `setAppSubscriptions`, `appRegistration` |
+| Declared permission needs, read back with `held` per entry | `AppProfile.withNeeds` (null keeps, `List.of()` clears), `appRegistration` |
 | Slash command and button webhooks | `DispatchHandler`, `Webhooks.verifyDispatch` |
 | Outgoing webhook receiver | `Webhooks.verifyOutgoingWebhook` |
 | Mini-app host | `EventStream.announceApp`, `dismissApp`, `sendMiniAppMessage` |
+| Voice: E2E Opus in a voice room, proximity zones | `client.joinVoice(channelId)` -> `Voice` |
+| DH key (publish, verify and pin peers' keys) | `client.publishDhKey`, `peerDhKey`, `acceptDhKey` |
 
 `DispatchHandler.handle(method, headers, body)` is framework-agnostic; wire it
 into Spring, Javalin or anything else in a few lines. `asHttpHandler()` adapts
 it to the JDK's `com.sun.net.httpserver`.
+
+## Voice
+
+```java
+Voice voice = client.joinVoice(channelId);  // publishes the DH key, joins, opens WebRTC, offers the key
+new Thread(() -> {
+  for (VoiceEvent ev; (ev = voice.next()) != null; ) {
+    if (ev instanceof VoiceEvent.Audio a) handle(a.from(), a.ts(), a.opus());
+  }
+}).start();
+for (byte[] packet : opusPackets) voice.sendOpus(packet);  // exactly 20 ms each, paced
+voice.setPosition("zone-1", 40, 60);                         // coalesced, at most one per 50 ms
+voice.leave();
+```
+
+Opus passthrough only: `sendOpus` takes pre-encoded 20 ms packets (the TOC
+byte is checked; a desktop listener cannot decode 40 or 60 ms) and refuses one
+that would not fit 1200 bytes sealed. Received audio arrives as
+`VoiceEvent.Audio` with the Opus packet; decoding and jitter buffering are the
+program's. Mute, deafen, AFK moves and changed DH keys are calls and events;
+the SDK decides nothing. Design:
+[sdk-voice.md](https://github.com/Wavvon/Wavvon-docs/blob/main/docs/sdk-voice.md).
 
 ## Capabilities each feature needs
 
@@ -89,11 +134,13 @@ advertise throws `UnsupportedByHubException`.
 
 | Feature | Capability |
 |---|---|
-| `setAppProfile`, `setAppCommands`, `setAppSubscriptions`, embeds, game cards | `apps.register` |
+| `setAppProfile`, `setAppCommands`, `setAppSubscriptions`, `appRegistration`, embeds, game cards | `apps.register` |
+| `needs` in `setAppProfile` (left out, not refused, on a hub without it) | `apps.needs` |
 | `verifyDispatch` / `verifyOutgoingWebhook` (they require `X-Wavvon-Signature-V1`) | `webhooks.signedtimestamp` |
 | Paging `GET /users`, `/conversations/{id}/messages`, `/admin/reports` | `list.cursor` |
 | Paging bans, mutes, invites, pending, conversations, pins, polls | `list.cursor.lists` |
 | `ping` / `pong` over the socket | `ws.ping` |
+| `joinVoice` | `channels.voice` and `voice.webrtc` |
 
 Login, REST, the socket and polling need no capability.
 
@@ -120,9 +167,12 @@ Login, REST, the socket and polling need no capability.
 
 Every signed byte sequence is checked against the shared wire vectors in
 Wavvon-server (`crates/identity/wire-vectors.json`): the auth challenge, the
-Ed25519 dispatch signature, and the outgoing-webhook HKDF + HMAC. CI reads them
+Ed25519 dispatch signature, the outgoing-webhook HKDF + HMAC, the DH key and
+its signed record, the voice key wrap and the voice packet seal. CI reads them
 from Wavvon-server at commit `78ff4aab3ba905ef4480d02d47f24d63762cc697`. A smoke
-test (`./mvnw -Psmoke verify`) drives a real hub binary.
+test (`./mvnw -Psmoke verify`) drives a real hub binary; the voice smoke
+(`-Dsmoke.main=org.wavvon.sdk.smoke.VoiceSmoke`, against `WAVVON_SMOKE_HUB`)
+puts two identities in one room.
 
 The REST client was generated from Wavvon-docs at the commit in
 [src/main/generated/SPEC_COMMIT](src/main/generated/SPEC_COMMIT).

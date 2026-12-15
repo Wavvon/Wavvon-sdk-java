@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, screen-share chunk relay, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). Binary frames are used   only for screen-share chunk data and are always preceded by a   `screen_share_chunk` JSON envelope. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -29,9 +29,9 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.wavvon.sdk.generated.model.TrustedCertType;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsCertsRequestCertAutoIssue;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsCertsRequestCertMinAgeDays;
-import org.wavvon.sdk.generated.model.UpdateAdminSettingsCertsRequestCertRequire;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -43,11 +43,11 @@ import org.wavvon.sdk.generated.ApiClient;
   UpdateAdminSettingsCertsRequest.JSON_PROPERTY_CERT_AUTO_ISSUE,
   UpdateAdminSettingsCertsRequest.JSON_PROPERTY_CERT_MIN_AGE_DAYS,
   UpdateAdminSettingsCertsRequest.JSON_PROPERTY_CERT_VALIDITY_DAYS,
-  UpdateAdminSettingsCertsRequest.JSON_PROPERTY_CERT_MODE,
   UpdateAdminSettingsCertsRequest.JSON_PROPERTY_CERT_TRUSTED_ISSUERS,
-  UpdateAdminSettingsCertsRequest.JSON_PROPERTY_CERT_ISSUER_URLS,
-  UpdateAdminSettingsCertsRequest.JSON_PROPERTY_CERT_REQUIRE,
-  UpdateAdminSettingsCertsRequest.JSON_PROPERTY_CERT_MIN_POW_LEVEL
+  UpdateAdminSettingsCertsRequest.JSON_PROPERTY_CERT_TRUSTED_TYPES,
+  UpdateAdminSettingsCertsRequest.JSON_PROPERTY_CERT_OTHERS,
+  UpdateAdminSettingsCertsRequest.JSON_PROPERTY_CERT_REPLACES_INVITE,
+  UpdateAdminSettingsCertsRequest.JSON_PROPERTY_CERT_ISSUER_URLS
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class UpdateAdminSettingsCertsRequest {
@@ -63,19 +63,25 @@ public class UpdateAdminSettingsCertsRequest {
   @jakarta.annotation.Nullable
   private UpdateAdminSettingsCertsRequestCertMinAgeDays certValidityDays;
 
+  public static final String JSON_PROPERTY_CERT_TRUSTED_ISSUERS = "cert_trusted_issuers";
+  @jakarta.annotation.Nullable
+  private List<String> certTrustedIssuers = new ArrayList<>();
+
+  public static final String JSON_PROPERTY_CERT_TRUSTED_TYPES = "cert_trusted_types";
+  @jakarta.annotation.Nullable
+  private List<TrustedCertType> certTrustedTypes = new ArrayList<>();
+
   /**
-   * Gets or Sets certMode
+   * Gets or Sets certOthers
    */
-  public enum CertModeEnum {
-    NONE(String.valueOf("none")),
+  public enum CertOthersEnum {
+    LOBBY(String.valueOf("lobby")),
     
-    ANY(String.valueOf("any")),
-    
-    TRUSTED(String.valueOf("trusted"));
+    REFUSE(String.valueOf("refuse"));
 
     private String value;
 
-    CertModeEnum(String value) {
+    CertOthersEnum(String value) {
       this.value = value;
     }
 
@@ -90,8 +96,8 @@ public class UpdateAdminSettingsCertsRequest {
     }
 
     @JsonCreator
-    public static CertModeEnum fromValue(String value) {
-      for (CertModeEnum b : CertModeEnum.values()) {
+    public static CertOthersEnum fromValue(String value) {
+      for (CertOthersEnum b : CertOthersEnum.values()) {
         if (b.value.equals(value)) {
           return b;
         }
@@ -100,25 +106,17 @@ public class UpdateAdminSettingsCertsRequest {
     }
   }
 
-  public static final String JSON_PROPERTY_CERT_MODE = "cert_mode";
+  public static final String JSON_PROPERTY_CERT_OTHERS = "cert_others";
   @jakarta.annotation.Nullable
-  private CertModeEnum certMode;
+  private CertOthersEnum certOthers;
 
-  public static final String JSON_PROPERTY_CERT_TRUSTED_ISSUERS = "cert_trusted_issuers";
+  public static final String JSON_PROPERTY_CERT_REPLACES_INVITE = "cert_replaces_invite";
   @jakarta.annotation.Nullable
-  private List<String> certTrustedIssuers = new ArrayList<>();
+  private UpdateAdminSettingsCertsRequestCertAutoIssue certReplacesInvite;
 
   public static final String JSON_PROPERTY_CERT_ISSUER_URLS = "cert_issuer_urls";
   @jakarta.annotation.Nullable
   private Map<String, String> certIssuerUrls = new HashMap<>();
-
-  public static final String JSON_PROPERTY_CERT_REQUIRE = "cert_require";
-  @jakarta.annotation.Nullable
-  private UpdateAdminSettingsCertsRequestCertRequire certRequire;
-
-  public static final String JSON_PROPERTY_CERT_MIN_POW_LEVEL = "cert_min_pow_level";
-  @jakarta.annotation.Nullable
-  private UpdateAdminSettingsCertsRequestCertMinAgeDays certMinPowLevel;
 
   public UpdateAdminSettingsCertsRequest() { 
   }
@@ -195,30 +193,6 @@ public class UpdateAdminSettingsCertsRequest {
   }
 
 
-  public UpdateAdminSettingsCertsRequest certMode(@jakarta.annotation.Nullable CertModeEnum certMode) {
-    this.certMode = certMode;
-    return this;
-  }
-
-  /**
-   * Get certMode
-   * @return certMode
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_CERT_MODE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public CertModeEnum getCertMode() {
-    return certMode;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_CERT_MODE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCertMode(@jakarta.annotation.Nullable CertModeEnum certMode) {
-    this.certMode = certMode;
-  }
-
-
   public UpdateAdminSettingsCertsRequest certTrustedIssuers(@jakarta.annotation.Nullable List<String> certTrustedIssuers) {
     this.certTrustedIssuers = certTrustedIssuers;
     return this;
@@ -248,6 +222,86 @@ public class UpdateAdminSettingsCertsRequest {
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public void setCertTrustedIssuers(@jakarta.annotation.Nullable List<String> certTrustedIssuers) {
     this.certTrustedIssuers = certTrustedIssuers;
+  }
+
+
+  public UpdateAdminSettingsCertsRequest certTrustedTypes(@jakarta.annotation.Nullable List<TrustedCertType> certTrustedTypes) {
+    this.certTrustedTypes = certTrustedTypes;
+    return this;
+  }
+
+  public UpdateAdminSettingsCertsRequest addCertTrustedTypesItem(TrustedCertType certTrustedTypesItem) {
+    if (this.certTrustedTypes == null) {
+      this.certTrustedTypes = new ArrayList<>();
+    }
+    this.certTrustedTypes.add(certTrustedTypesItem);
+    return this;
+  }
+
+  /**
+   * Get certTrustedTypes
+   * @return certTrustedTypes
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_CERT_TRUSTED_TYPES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<TrustedCertType> getCertTrustedTypes() {
+    return certTrustedTypes;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_CERT_TRUSTED_TYPES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setCertTrustedTypes(@jakarta.annotation.Nullable List<TrustedCertType> certTrustedTypes) {
+    this.certTrustedTypes = certTrustedTypes;
+  }
+
+
+  public UpdateAdminSettingsCertsRequest certOthers(@jakarta.annotation.Nullable CertOthersEnum certOthers) {
+    this.certOthers = certOthers;
+    return this;
+  }
+
+  /**
+   * Get certOthers
+   * @return certOthers
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_CERT_OTHERS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public CertOthersEnum getCertOthers() {
+    return certOthers;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_CERT_OTHERS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setCertOthers(@jakarta.annotation.Nullable CertOthersEnum certOthers) {
+    this.certOthers = certOthers;
+  }
+
+
+  public UpdateAdminSettingsCertsRequest certReplacesInvite(@jakarta.annotation.Nullable UpdateAdminSettingsCertsRequestCertAutoIssue certReplacesInvite) {
+    this.certReplacesInvite = certReplacesInvite;
+    return this;
+  }
+
+  /**
+   * Get certReplacesInvite
+   * @return certReplacesInvite
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_CERT_REPLACES_INVITE)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public UpdateAdminSettingsCertsRequestCertAutoIssue getCertReplacesInvite() {
+    return certReplacesInvite;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_CERT_REPLACES_INVITE)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setCertReplacesInvite(@jakarta.annotation.Nullable UpdateAdminSettingsCertsRequestCertAutoIssue certReplacesInvite) {
+    this.certReplacesInvite = certReplacesInvite;
   }
 
 
@@ -283,54 +337,6 @@ public class UpdateAdminSettingsCertsRequest {
   }
 
 
-  public UpdateAdminSettingsCertsRequest certRequire(@jakarta.annotation.Nullable UpdateAdminSettingsCertsRequestCertRequire certRequire) {
-    this.certRequire = certRequire;
-    return this;
-  }
-
-  /**
-   * Get certRequire
-   * @return certRequire
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_CERT_REQUIRE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public UpdateAdminSettingsCertsRequestCertRequire getCertRequire() {
-    return certRequire;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_CERT_REQUIRE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCertRequire(@jakarta.annotation.Nullable UpdateAdminSettingsCertsRequestCertRequire certRequire) {
-    this.certRequire = certRequire;
-  }
-
-
-  public UpdateAdminSettingsCertsRequest certMinPowLevel(@jakarta.annotation.Nullable UpdateAdminSettingsCertsRequestCertMinAgeDays certMinPowLevel) {
-    this.certMinPowLevel = certMinPowLevel;
-    return this;
-  }
-
-  /**
-   * Get certMinPowLevel
-   * @return certMinPowLevel
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_CERT_MIN_POW_LEVEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public UpdateAdminSettingsCertsRequestCertMinAgeDays getCertMinPowLevel() {
-    return certMinPowLevel;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_CERT_MIN_POW_LEVEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCertMinPowLevel(@jakarta.annotation.Nullable UpdateAdminSettingsCertsRequestCertMinAgeDays certMinPowLevel) {
-    this.certMinPowLevel = certMinPowLevel;
-  }
-
-
   /**
    * Return true if this updateAdminSettingsCerts_request object is equal to o.
    */
@@ -346,16 +352,16 @@ public class UpdateAdminSettingsCertsRequest {
     return Objects.equals(this.certAutoIssue, updateAdminSettingsCertsRequest.certAutoIssue) &&
         Objects.equals(this.certMinAgeDays, updateAdminSettingsCertsRequest.certMinAgeDays) &&
         Objects.equals(this.certValidityDays, updateAdminSettingsCertsRequest.certValidityDays) &&
-        Objects.equals(this.certMode, updateAdminSettingsCertsRequest.certMode) &&
         Objects.equals(this.certTrustedIssuers, updateAdminSettingsCertsRequest.certTrustedIssuers) &&
-        Objects.equals(this.certIssuerUrls, updateAdminSettingsCertsRequest.certIssuerUrls) &&
-        Objects.equals(this.certRequire, updateAdminSettingsCertsRequest.certRequire) &&
-        Objects.equals(this.certMinPowLevel, updateAdminSettingsCertsRequest.certMinPowLevel);
+        Objects.equals(this.certTrustedTypes, updateAdminSettingsCertsRequest.certTrustedTypes) &&
+        Objects.equals(this.certOthers, updateAdminSettingsCertsRequest.certOthers) &&
+        Objects.equals(this.certReplacesInvite, updateAdminSettingsCertsRequest.certReplacesInvite) &&
+        Objects.equals(this.certIssuerUrls, updateAdminSettingsCertsRequest.certIssuerUrls);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(certAutoIssue, certMinAgeDays, certValidityDays, certMode, certTrustedIssuers, certIssuerUrls, certRequire, certMinPowLevel);
+    return Objects.hash(certAutoIssue, certMinAgeDays, certValidityDays, certTrustedIssuers, certTrustedTypes, certOthers, certReplacesInvite, certIssuerUrls);
   }
 
   @Override
@@ -365,11 +371,11 @@ public class UpdateAdminSettingsCertsRequest {
     sb.append("    certAutoIssue: ").append(toIndentedString(certAutoIssue)).append("\n");
     sb.append("    certMinAgeDays: ").append(toIndentedString(certMinAgeDays)).append("\n");
     sb.append("    certValidityDays: ").append(toIndentedString(certValidityDays)).append("\n");
-    sb.append("    certMode: ").append(toIndentedString(certMode)).append("\n");
     sb.append("    certTrustedIssuers: ").append(toIndentedString(certTrustedIssuers)).append("\n");
+    sb.append("    certTrustedTypes: ").append(toIndentedString(certTrustedTypes)).append("\n");
+    sb.append("    certOthers: ").append(toIndentedString(certOthers)).append("\n");
+    sb.append("    certReplacesInvite: ").append(toIndentedString(certReplacesInvite)).append("\n");
     sb.append("    certIssuerUrls: ").append(toIndentedString(certIssuerUrls)).append("\n");
-    sb.append("    certRequire: ").append(toIndentedString(certRequire)).append("\n");
-    sb.append("    certMinPowLevel: ").append(toIndentedString(certMinPowLevel)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -432,11 +438,6 @@ public class UpdateAdminSettingsCertsRequest {
       joiner.add(getCertValidityDays().toUrlQueryString(prefix + "cert_validity_days" + suffix));
     }
 
-    // add `cert_mode` to the URL query string
-    if (getCertMode() != null) {
-      joiner.add(String.format("%scert_mode%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCertMode()))));
-    }
-
     // add `cert_trusted_issuers` to the URL query string
     if (getCertTrustedIssuers() != null) {
       for (int i = 0; i < getCertTrustedIssuers().size(); i++) {
@@ -446,6 +447,26 @@ public class UpdateAdminSettingsCertsRequest {
       }
     }
 
+    // add `cert_trusted_types` to the URL query string
+    if (getCertTrustedTypes() != null) {
+      for (int i = 0; i < getCertTrustedTypes().size(); i++) {
+        if (getCertTrustedTypes().get(i) != null) {
+          joiner.add(getCertTrustedTypes().get(i).toUrlQueryString(String.format("%scert_trusted_types%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
+    }
+
+    // add `cert_others` to the URL query string
+    if (getCertOthers() != null) {
+      joiner.add(String.format("%scert_others%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCertOthers()))));
+    }
+
+    // add `cert_replaces_invite` to the URL query string
+    if (getCertReplacesInvite() != null) {
+      joiner.add(getCertReplacesInvite().toUrlQueryString(prefix + "cert_replaces_invite" + suffix));
+    }
+
     // add `cert_issuer_urls` to the URL query string
     if (getCertIssuerUrls() != null) {
       for (String _key : getCertIssuerUrls().keySet()) {
@@ -453,16 +474,6 @@ public class UpdateAdminSettingsCertsRequest {
             "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, _key, containerSuffix),
             getCertIssuerUrls().get(_key), ApiClient.urlEncode(ApiClient.valueToString(getCertIssuerUrls().get(_key)))));
       }
-    }
-
-    // add `cert_require` to the URL query string
-    if (getCertRequire() != null) {
-      joiner.add(getCertRequire().toUrlQueryString(prefix + "cert_require" + suffix));
-    }
-
-    // add `cert_min_pow_level` to the URL query string
-    if (getCertMinPowLevel() != null) {
-      joiner.add(getCertMinPowLevel().toUrlQueryString(prefix + "cert_min_pow_level" + suffix));
     }
 
     return joiner.toString();

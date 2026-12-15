@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, screen-share chunk relay, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). Binary frames are used   only for screen-share chunk data and are always preceded by a   `screen_share_chunk` JSON envelope. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -26,9 +26,14 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.wavvon.sdk.generated.model.HubInfoBadgesInner;
 import org.wavvon.sdk.generated.model.HubInfoCertRequirement;
+import org.wavvon.sdk.generated.model.HubInfoMessageDisclosuresInner;
+import org.wavvon.sdk.generated.model.HubInfoTheme;
+import org.wavvon.sdk.generated.model.HubLanguages;
 import org.wavvon.sdk.generated.model.Landing;
 import org.wavvon.sdk.generated.model.StreamLimits;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -47,12 +52,16 @@ import org.wavvon.sdk.generated.ApiClient;
   HubInfo.JSON_PROPERTY_CAPABILITIES,
   HubInfo.JSON_PROPERTY_CANONICAL_URL,
   HubInfo.JSON_PROPERTY_LANDING,
+  HubInfo.JSON_PROPERTY_THEME,
+  HubInfo.JSON_PROPERTY_LANGUAGES,
+  HubInfo.JSON_PROPERTY_MESSAGE_DISCLOSURES,
   HubInfo.JSON_PROPERTY_INVITE_ONLY,
   HubInfo.JSON_PROPERTY_MIN_SECURITY_LEVEL,
-  HubInfo.JSON_PROPERTY_MIN_POW_LEVEL,
   HubInfo.JSON_PROPERTY_CHALLENGE_MODE,
   HubInfo.JSON_PROPERTY_FARM_URL,
   HubInfo.JSON_PROPERTY_SELF_TAGS,
+  HubInfo.JSON_PROPERTY_SELF_TAG_EMOJI,
+  HubInfo.JSON_PROPERTY_SPOKEN_LANGUAGES,
   HubInfo.JSON_PROPERTY_NSFW,
   HubInfo.JSON_PROPERTY_BADGES,
   HubInfo.JSON_PROPERTY_CERT_REQUIREMENT,
@@ -62,11 +71,7 @@ import org.wavvon.sdk.generated.ApiClient;
   HubInfo.JSON_PROPERTY_LAN_MODE,
   HubInfo.JSON_PROPERTY_LAN_TLS,
   HubInfo.JSON_PROPERTY_LAN_FINGERPRINT,
-  HubInfo.JSON_PROPERTY_WELCOME_LABEL,
-  HubInfo.JSON_PROPERTY_WELCOME_INVITE_URL,
-  HubInfo.JSON_PROPERTY_FAREWELL_LABEL,
-  HubInfo.JSON_PROPERTY_VOICE_WT_URL,
-  HubInfo.JSON_PROPERTY_VOICE_CERT_HASH,
+  HubInfo.JSON_PROPERTY_CREATED_AT,
   HubInfo.JSON_PROPERTY_TIMEZONE,
   HubInfo.JSON_PROPERTY_BIRTHDAYS_ENABLED,
   HubInfo.JSON_PROPERTY_MAX_ATTACHMENT_BYTES,
@@ -106,6 +111,18 @@ public class HubInfo {
   @jakarta.annotation.Nullable
   private Landing landing;
 
+  public static final String JSON_PROPERTY_THEME = "theme";
+  @jakarta.annotation.Nullable
+  private HubInfoTheme theme;
+
+  public static final String JSON_PROPERTY_LANGUAGES = "languages";
+  @jakarta.annotation.Nullable
+  private HubLanguages languages;
+
+  public static final String JSON_PROPERTY_MESSAGE_DISCLOSURES = "message_disclosures";
+  @jakarta.annotation.Nullable
+  private List<HubInfoMessageDisclosuresInner> messageDisclosures = new ArrayList<>();
+
   public static final String JSON_PROPERTY_INVITE_ONLY = "invite_only";
   @jakarta.annotation.Nonnull
   private Boolean inviteOnly;
@@ -113,10 +130,6 @@ public class HubInfo {
   public static final String JSON_PROPERTY_MIN_SECURITY_LEVEL = "min_security_level";
   @jakarta.annotation.Nonnull
   private Integer minSecurityLevel;
-
-  public static final String JSON_PROPERTY_MIN_POW_LEVEL = "min_pow_level";
-  @jakarta.annotation.Nonnull
-  private Integer minPowLevel;
 
   /**
    * Gets or Sets challengeMode
@@ -169,6 +182,14 @@ public class HubInfo {
   @jakarta.annotation.Nonnull
   private List<String> selfTags = new ArrayList<>();
 
+  public static final String JSON_PROPERTY_SELF_TAG_EMOJI = "self_tag_emoji";
+  @jakarta.annotation.Nullable
+  private Map<String, String> selfTagEmoji = new HashMap<>();
+
+  public static final String JSON_PROPERTY_SPOKEN_LANGUAGES = "spoken_languages";
+  @jakarta.annotation.Nullable
+  private List<String> spokenLanguages = new ArrayList<>();
+
   public static final String JSON_PROPERTY_NSFW = "nsfw";
   @jakarta.annotation.Nonnull
   private Boolean nsfw;
@@ -205,25 +226,9 @@ public class HubInfo {
   @jakarta.annotation.Nullable
   private String lanFingerprint;
 
-  public static final String JSON_PROPERTY_WELCOME_LABEL = "welcome_label";
+  public static final String JSON_PROPERTY_CREATED_AT = "created_at";
   @jakarta.annotation.Nullable
-  private String welcomeLabel;
-
-  public static final String JSON_PROPERTY_WELCOME_INVITE_URL = "welcome_invite_url";
-  @jakarta.annotation.Nullable
-  private String welcomeInviteUrl;
-
-  public static final String JSON_PROPERTY_FAREWELL_LABEL = "farewell_label";
-  @jakarta.annotation.Nullable
-  private String farewellLabel;
-
-  public static final String JSON_PROPERTY_VOICE_WT_URL = "voice_wt_url";
-  @jakarta.annotation.Nullable
-  private String voiceWtUrl;
-
-  public static final String JSON_PROPERTY_VOICE_CERT_HASH = "voice_cert_hash";
-  @jakarta.annotation.Nullable
-  private String voiceCertHash;
+  private Long createdAt;
 
   public static final String JSON_PROPERTY_TIMEZONE = "timezone";
   @jakarta.annotation.Nullable
@@ -444,6 +449,86 @@ public class HubInfo {
   }
 
 
+  public HubInfo theme(@jakarta.annotation.Nullable HubInfoTheme theme) {
+    this.theme = theme;
+    return this;
+  }
+
+  /**
+   * Get theme
+   * @return theme
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_THEME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public HubInfoTheme getTheme() {
+    return theme;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_THEME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTheme(@jakarta.annotation.Nullable HubInfoTheme theme) {
+    this.theme = theme;
+  }
+
+
+  public HubInfo languages(@jakarta.annotation.Nullable HubLanguages languages) {
+    this.languages = languages;
+    return this;
+  }
+
+  /**
+   * The hub&#39;s language packs and default language (&#x60;hub.languages&#x60;), the same value as &#x60;GET /hub/languages&#x60;. Absent while the hub has neither.
+   * @return languages
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_LANGUAGES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public HubLanguages getLanguages() {
+    return languages;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_LANGUAGES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setLanguages(@jakarta.annotation.Nullable HubLanguages languages) {
+    this.languages = languages;
+  }
+
+
+  public HubInfo messageDisclosures(@jakarta.annotation.Nullable List<HubInfoMessageDisclosuresInner> messageDisclosures) {
+    this.messageDisclosures = messageDisclosures;
+    return this;
+  }
+
+  public HubInfo addMessageDisclosuresItem(HubInfoMessageDisclosuresInner messageDisclosuresItem) {
+    if (this.messageDisclosures == null) {
+      this.messageDisclosures = new ArrayList<>();
+    }
+    this.messageDisclosures.add(messageDisclosuresItem);
+    return this;
+  }
+
+  /**
+   * Capability &#x60;webhooks.disclosure&#x60;. One entry per active outgoing webhook subscribed to a &#x60;message.*&#x60; event: where message content leaves the hub. Derived from the subscriptions, never a setting, so an admin cannot switch it off. Webhooks that receive no message content are not listed. Omitted while the list is empty.
+   * @return messageDisclosures
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_MESSAGE_DISCLOSURES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<HubInfoMessageDisclosuresInner> getMessageDisclosures() {
+    return messageDisclosures;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_MESSAGE_DISCLOSURES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setMessageDisclosures(@jakarta.annotation.Nullable List<HubInfoMessageDisclosuresInner> messageDisclosures) {
+    this.messageDisclosures = messageDisclosures;
+  }
+
+
   public HubInfo inviteOnly(@jakarta.annotation.Nonnull Boolean inviteOnly) {
     this.inviteOnly = inviteOnly;
     return this;
@@ -489,30 +574,6 @@ public class HubInfo {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setMinSecurityLevel(@jakarta.annotation.Nonnull Integer minSecurityLevel) {
     this.minSecurityLevel = minSecurityLevel;
-  }
-
-
-  public HubInfo minPowLevel(@jakarta.annotation.Nonnull Integer minPowLevel) {
-    this.minPowLevel = minPowLevel;
-    return this;
-  }
-
-  /**
-   * Get minPowLevel
-   * @return minPowLevel
-   */
-  @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_MIN_POW_LEVEL)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public Integer getMinPowLevel() {
-    return minPowLevel;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_MIN_POW_LEVEL)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setMinPowLevel(@jakarta.annotation.Nonnull Integer minPowLevel) {
-    this.minPowLevel = minPowLevel;
   }
 
 
@@ -593,6 +654,70 @@ public class HubInfo {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setSelfTags(@jakarta.annotation.Nonnull List<String> selfTags) {
     this.selfTags = selfTags;
+  }
+
+
+  public HubInfo selfTagEmoji(@jakarta.annotation.Nullable Map<String, String> selfTagEmoji) {
+    this.selfTagEmoji = selfTagEmoji;
+    return this;
+  }
+
+  public HubInfo putSelfTagEmojiItem(String key, String selfTagEmojiItem) {
+    if (this.selfTagEmoji == null) {
+      this.selfTagEmoji = new HashMap<>();
+    }
+    this.selfTagEmoji.put(key, selfTagEmojiItem);
+    return this;
+  }
+
+  /**
+   * Optional emoji per self-tag, keyed by tag; presentation only (&#x60;hub.tagemoji&#x60;).
+   * @return selfTagEmoji
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_SELF_TAG_EMOJI)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Map<String, String> getSelfTagEmoji() {
+    return selfTagEmoji;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_SELF_TAG_EMOJI)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setSelfTagEmoji(@jakarta.annotation.Nullable Map<String, String> selfTagEmoji) {
+    this.selfTagEmoji = selfTagEmoji;
+  }
+
+
+  public HubInfo spokenLanguages(@jakarta.annotation.Nullable List<String> spokenLanguages) {
+    this.spokenLanguages = spokenLanguages;
+    return this;
+  }
+
+  public HubInfo addSpokenLanguagesItem(String spokenLanguagesItem) {
+    if (this.spokenLanguages == null) {
+      this.spokenLanguages = new ArrayList<>();
+    }
+    this.spokenLanguages.add(spokenLanguagesItem);
+    return this;
+  }
+
+  /**
+   * Language codes spoken on the hub.
+   * @return spokenLanguages
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_SPOKEN_LANGUAGES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<String> getSpokenLanguages() {
+    return spokenLanguages;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_SPOKEN_LANGUAGES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setSpokenLanguages(@jakarta.annotation.Nullable List<String> spokenLanguages) {
+    this.spokenLanguages = spokenLanguages;
   }
 
 
@@ -820,123 +945,27 @@ public class HubInfo {
   }
 
 
-  public HubInfo welcomeLabel(@jakarta.annotation.Nullable String welcomeLabel) {
-    this.welcomeLabel = welcomeLabel;
+  public HubInfo createdAt(@jakarta.annotation.Nullable Long createdAt) {
+    this.createdAt = createdAt;
     return this;
   }
 
   /**
-   * Omitted unless set.
-   * @return welcomeLabel
+   * When the hub was created, unix seconds. Recorded once; for a hub that predates the field it is the earliest timestamp the database holds. Omitted when unknown (capability &#x60;hub.createdat&#x60;).
+   * @return createdAt
    */
   @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_WELCOME_LABEL)
+  @JsonProperty(JSON_PROPERTY_CREATED_AT)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getWelcomeLabel() {
-    return welcomeLabel;
+  public Long getCreatedAt() {
+    return createdAt;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_WELCOME_LABEL)
+  @JsonProperty(JSON_PROPERTY_CREATED_AT)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setWelcomeLabel(@jakarta.annotation.Nullable String welcomeLabel) {
-    this.welcomeLabel = welcomeLabel;
-  }
-
-
-  public HubInfo welcomeInviteUrl(@jakarta.annotation.Nullable String welcomeInviteUrl) {
-    this.welcomeInviteUrl = welcomeInviteUrl;
-    return this;
-  }
-
-  /**
-   * Omitted unless set.
-   * @return welcomeInviteUrl
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_WELCOME_INVITE_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getWelcomeInviteUrl() {
-    return welcomeInviteUrl;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_WELCOME_INVITE_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setWelcomeInviteUrl(@jakarta.annotation.Nullable String welcomeInviteUrl) {
-    this.welcomeInviteUrl = welcomeInviteUrl;
-  }
-
-
-  public HubInfo farewellLabel(@jakarta.annotation.Nullable String farewellLabel) {
-    this.farewellLabel = farewellLabel;
-    return this;
-  }
-
-  /**
-   * Omitted unless set.
-   * @return farewellLabel
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_FAREWELL_LABEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getFarewellLabel() {
-    return farewellLabel;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_FAREWELL_LABEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setFarewellLabel(@jakarta.annotation.Nullable String farewellLabel) {
-    this.farewellLabel = farewellLabel;
-  }
-
-
-  public HubInfo voiceWtUrl(@jakarta.annotation.Nullable String voiceWtUrl) {
-    this.voiceWtUrl = voiceWtUrl;
-    return this;
-  }
-
-  /**
-   * WebTransport voice endpoint. Omitted unless set.
-   * @return voiceWtUrl
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_VOICE_WT_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getVoiceWtUrl() {
-    return voiceWtUrl;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_VOICE_WT_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setVoiceWtUrl(@jakarta.annotation.Nullable String voiceWtUrl) {
-    this.voiceWtUrl = voiceWtUrl;
-  }
-
-
-  public HubInfo voiceCertHash(@jakarta.annotation.Nullable String voiceCertHash) {
-    this.voiceCertHash = voiceCertHash;
-    return this;
-  }
-
-  /**
-   * Omitted unless set.
-   * @return voiceCertHash
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_VOICE_CERT_HASH)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getVoiceCertHash() {
-    return voiceCertHash;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_VOICE_CERT_HASH)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setVoiceCertHash(@jakarta.annotation.Nullable String voiceCertHash) {
-    this.voiceCertHash = voiceCertHash;
+  public void setCreatedAt(@jakarta.annotation.Nullable Long createdAt) {
+    this.createdAt = createdAt;
   }
 
 
@@ -1056,12 +1085,16 @@ public class HubInfo {
         Objects.equals(this.capabilities, hubInfo.capabilities) &&
         Objects.equals(this.canonicalUrl, hubInfo.canonicalUrl) &&
         Objects.equals(this.landing, hubInfo.landing) &&
+        Objects.equals(this.theme, hubInfo.theme) &&
+        Objects.equals(this.languages, hubInfo.languages) &&
+        Objects.equals(this.messageDisclosures, hubInfo.messageDisclosures) &&
         Objects.equals(this.inviteOnly, hubInfo.inviteOnly) &&
         Objects.equals(this.minSecurityLevel, hubInfo.minSecurityLevel) &&
-        Objects.equals(this.minPowLevel, hubInfo.minPowLevel) &&
         Objects.equals(this.challengeMode, hubInfo.challengeMode) &&
         Objects.equals(this.farmUrl, hubInfo.farmUrl) &&
         Objects.equals(this.selfTags, hubInfo.selfTags) &&
+        Objects.equals(this.selfTagEmoji, hubInfo.selfTagEmoji) &&
+        Objects.equals(this.spokenLanguages, hubInfo.spokenLanguages) &&
         Objects.equals(this.nsfw, hubInfo.nsfw) &&
         Objects.equals(this.badges, hubInfo.badges) &&
         Objects.equals(this.certRequirement, hubInfo.certRequirement) &&
@@ -1071,11 +1104,7 @@ public class HubInfo {
         Objects.equals(this.lanMode, hubInfo.lanMode) &&
         Objects.equals(this.lanTls, hubInfo.lanTls) &&
         Objects.equals(this.lanFingerprint, hubInfo.lanFingerprint) &&
-        Objects.equals(this.welcomeLabel, hubInfo.welcomeLabel) &&
-        Objects.equals(this.welcomeInviteUrl, hubInfo.welcomeInviteUrl) &&
-        Objects.equals(this.farewellLabel, hubInfo.farewellLabel) &&
-        Objects.equals(this.voiceWtUrl, hubInfo.voiceWtUrl) &&
-        Objects.equals(this.voiceCertHash, hubInfo.voiceCertHash) &&
+        Objects.equals(this.createdAt, hubInfo.createdAt) &&
         Objects.equals(this.timezone, hubInfo.timezone) &&
         Objects.equals(this.birthdaysEnabled, hubInfo.birthdaysEnabled) &&
         Objects.equals(this.maxAttachmentBytes, hubInfo.maxAttachmentBytes) &&
@@ -1084,7 +1113,7 @@ public class HubInfo {
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, description, icon, publicKey, version, capabilities, canonicalUrl, landing, inviteOnly, minSecurityLevel, minPowLevel, challengeMode, farmUrl, selfTags, nsfw, badges, certRequirement, sfuUrl, emojiCount, rotation, lanMode, lanTls, lanFingerprint, welcomeLabel, welcomeInviteUrl, farewellLabel, voiceWtUrl, voiceCertHash, timezone, birthdaysEnabled, maxAttachmentBytes, streamLimits);
+    return Objects.hash(name, description, icon, publicKey, version, capabilities, canonicalUrl, landing, theme, languages, messageDisclosures, inviteOnly, minSecurityLevel, challengeMode, farmUrl, selfTags, selfTagEmoji, spokenLanguages, nsfw, badges, certRequirement, sfuUrl, emojiCount, rotation, lanMode, lanTls, lanFingerprint, createdAt, timezone, birthdaysEnabled, maxAttachmentBytes, streamLimits);
   }
 
   @Override
@@ -1099,12 +1128,16 @@ public class HubInfo {
     sb.append("    capabilities: ").append(toIndentedString(capabilities)).append("\n");
     sb.append("    canonicalUrl: ").append(toIndentedString(canonicalUrl)).append("\n");
     sb.append("    landing: ").append(toIndentedString(landing)).append("\n");
+    sb.append("    theme: ").append(toIndentedString(theme)).append("\n");
+    sb.append("    languages: ").append(toIndentedString(languages)).append("\n");
+    sb.append("    messageDisclosures: ").append(toIndentedString(messageDisclosures)).append("\n");
     sb.append("    inviteOnly: ").append(toIndentedString(inviteOnly)).append("\n");
     sb.append("    minSecurityLevel: ").append(toIndentedString(minSecurityLevel)).append("\n");
-    sb.append("    minPowLevel: ").append(toIndentedString(minPowLevel)).append("\n");
     sb.append("    challengeMode: ").append(toIndentedString(challengeMode)).append("\n");
     sb.append("    farmUrl: ").append(toIndentedString(farmUrl)).append("\n");
     sb.append("    selfTags: ").append(toIndentedString(selfTags)).append("\n");
+    sb.append("    selfTagEmoji: ").append(toIndentedString(selfTagEmoji)).append("\n");
+    sb.append("    spokenLanguages: ").append(toIndentedString(spokenLanguages)).append("\n");
     sb.append("    nsfw: ").append(toIndentedString(nsfw)).append("\n");
     sb.append("    badges: ").append(toIndentedString(badges)).append("\n");
     sb.append("    certRequirement: ").append(toIndentedString(certRequirement)).append("\n");
@@ -1114,11 +1147,7 @@ public class HubInfo {
     sb.append("    lanMode: ").append(toIndentedString(lanMode)).append("\n");
     sb.append("    lanTls: ").append(toIndentedString(lanTls)).append("\n");
     sb.append("    lanFingerprint: ").append(toIndentedString(lanFingerprint)).append("\n");
-    sb.append("    welcomeLabel: ").append(toIndentedString(welcomeLabel)).append("\n");
-    sb.append("    welcomeInviteUrl: ").append(toIndentedString(welcomeInviteUrl)).append("\n");
-    sb.append("    farewellLabel: ").append(toIndentedString(farewellLabel)).append("\n");
-    sb.append("    voiceWtUrl: ").append(toIndentedString(voiceWtUrl)).append("\n");
-    sb.append("    voiceCertHash: ").append(toIndentedString(voiceCertHash)).append("\n");
+    sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
     sb.append("    timezone: ").append(toIndentedString(timezone)).append("\n");
     sb.append("    birthdaysEnabled: ").append(toIndentedString(birthdaysEnabled)).append("\n");
     sb.append("    maxAttachmentBytes: ").append(toIndentedString(maxAttachmentBytes)).append("\n");
@@ -1214,6 +1243,26 @@ public class HubInfo {
       joiner.add(getLanding().toUrlQueryString(prefix + "landing" + suffix));
     }
 
+    // add `theme` to the URL query string
+    if (getTheme() != null) {
+      joiner.add(getTheme().toUrlQueryString(prefix + "theme" + suffix));
+    }
+
+    // add `languages` to the URL query string
+    if (getLanguages() != null) {
+      joiner.add(getLanguages().toUrlQueryString(prefix + "languages" + suffix));
+    }
+
+    // add `message_disclosures` to the URL query string
+    if (getMessageDisclosures() != null) {
+      for (int i = 0; i < getMessageDisclosures().size(); i++) {
+        if (getMessageDisclosures().get(i) != null) {
+          joiner.add(getMessageDisclosures().get(i).toUrlQueryString(String.format("%smessage_disclosures%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
+    }
+
     // add `invite_only` to the URL query string
     if (getInviteOnly() != null) {
       joiner.add(String.format("%sinvite_only%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getInviteOnly()))));
@@ -1222,11 +1271,6 @@ public class HubInfo {
     // add `min_security_level` to the URL query string
     if (getMinSecurityLevel() != null) {
       joiner.add(String.format("%smin_security_level%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMinSecurityLevel()))));
-    }
-
-    // add `min_pow_level` to the URL query string
-    if (getMinPowLevel() != null) {
-      joiner.add(String.format("%smin_pow_level%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMinPowLevel()))));
     }
 
     // add `challenge_mode` to the URL query string
@@ -1245,6 +1289,24 @@ public class HubInfo {
         joiner.add(String.format("%sself_tags%s%s=%s", prefix, suffix,
             "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
             ApiClient.urlEncode(ApiClient.valueToString(getSelfTags().get(i)))));
+      }
+    }
+
+    // add `self_tag_emoji` to the URL query string
+    if (getSelfTagEmoji() != null) {
+      for (String _key : getSelfTagEmoji().keySet()) {
+        joiner.add(String.format("%sself_tag_emoji%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, _key, containerSuffix),
+            getSelfTagEmoji().get(_key), ApiClient.urlEncode(ApiClient.valueToString(getSelfTagEmoji().get(_key)))));
+      }
+    }
+
+    // add `spoken_languages` to the URL query string
+    if (getSpokenLanguages() != null) {
+      for (int i = 0; i < getSpokenLanguages().size(); i++) {
+        joiner.add(String.format("%sspoken_languages%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
+            ApiClient.urlEncode(ApiClient.valueToString(getSpokenLanguages().get(i)))));
       }
     }
 
@@ -1298,29 +1360,9 @@ public class HubInfo {
       joiner.add(String.format("%slan_fingerprint%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getLanFingerprint()))));
     }
 
-    // add `welcome_label` to the URL query string
-    if (getWelcomeLabel() != null) {
-      joiner.add(String.format("%swelcome_label%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getWelcomeLabel()))));
-    }
-
-    // add `welcome_invite_url` to the URL query string
-    if (getWelcomeInviteUrl() != null) {
-      joiner.add(String.format("%swelcome_invite_url%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getWelcomeInviteUrl()))));
-    }
-
-    // add `farewell_label` to the URL query string
-    if (getFarewellLabel() != null) {
-      joiner.add(String.format("%sfarewell_label%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getFarewellLabel()))));
-    }
-
-    // add `voice_wt_url` to the URL query string
-    if (getVoiceWtUrl() != null) {
-      joiner.add(String.format("%svoice_wt_url%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getVoiceWtUrl()))));
-    }
-
-    // add `voice_cert_hash` to the URL query string
-    if (getVoiceCertHash() != null) {
-      joiner.add(String.format("%svoice_cert_hash%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getVoiceCertHash()))));
+    // add `created_at` to the URL query string
+    if (getCreatedAt() != null) {
+      joiner.add(String.format("%screated_at%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCreatedAt()))));
     }
 
     // add `timezone` to the URL query string

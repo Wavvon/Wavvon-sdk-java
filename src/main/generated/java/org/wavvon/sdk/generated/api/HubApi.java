@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, screen-share chunk relay, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). Binary frames are used   only for screen-share chunk data and are always preceded by a   `screen_share_chunk` JSON envelope. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -20,17 +20,17 @@ import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.CreateHubIconRequest;
 import java.io.File;
-import org.wavvon.sdk.generated.model.GetAdminSettingsModeration200Response;
-import org.wavvon.sdk.generated.model.GetAdminSettingsPow200Response;
 import org.wavvon.sdk.generated.model.GetAdminSettingsTags200Response;
+import org.wavvon.sdk.generated.model.HubLanguagePack;
+import org.wavvon.sdk.generated.model.HubLanguages;
+import org.wavvon.sdk.generated.model.HubTheme;
 import org.wavvon.sdk.generated.model.ListHubPending200ResponseInner;
 import org.wavvon.sdk.generated.model.MemberAdminInfo;
 import org.wavvon.sdk.generated.model.PatchAdminSettingsChallengeRequest;
 import org.wavvon.sdk.generated.model.PatchAdminSettingsLobbyRequest;
 import org.wavvon.sdk.generated.model.RejectHubPendingRequest;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsListingRequest;
-import org.wavvon.sdk.generated.model.UpdateAdminSettingsModerationRequest;
-import org.wavvon.sdk.generated.model.UpdateAdminSettingsPowRequest;
+import org.wavvon.sdk.generated.model.UpdateAdminSettingsTags200Response;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsTagsRequest;
 import org.wavvon.sdk.generated.model.UpdateHubIconRequest;
 import org.wavvon.sdk.generated.model.UpdateHubRequest;
@@ -256,6 +256,95 @@ public class HubApi {
   }
 
   /**
+   * Save a new theme, not in use (hub.appearance)
+   * The body is a &#x60;.wavvontheme&#x60; package (themes.md). The hub checks it with the client&#39;s rules (size limits, relative paths, no links, allowed file types, colour token values, sound lengths) and refuses anything the client would. The theme&#39;s name is the manifest&#39;s.
+   * @param body  (required)
+   * @return HubTheme
+   * @throws ApiException if fails to make API call
+   */
+  public HubTheme createHubTheme(File body) throws ApiException {
+    ApiResponse<HubTheme> localVarResponse = createHubThemeWithHttpInfo(body);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Save a new theme, not in use (hub.appearance)
+   * The body is a &#x60;.wavvontheme&#x60; package (themes.md). The hub checks it with the client&#39;s rules (size limits, relative paths, no links, allowed file types, colour token values, sound lengths) and refuses anything the client would. The theme&#39;s name is the manifest&#39;s.
+   * @param body  (required)
+   * @return ApiResponse&lt;HubTheme&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<HubTheme> createHubThemeWithHttpInfo(File body) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createHubThemeRequestBuilder(body);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createHubTheme", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<HubTheme>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<HubTheme>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HubTheme>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createHubThemeRequestBuilder(File body) throws ApiException {
+    // verify the required parameter 'body' is set
+    if (body == null) {
+      throw new ApiException(400, "Missing the required parameter 'body' when calling createHubTheme");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/hub/themes";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/zip");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(body);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Delete a hub icon (admin)
    * 
    * @param iconId  (required)
@@ -332,24 +421,24 @@ public class HubApi {
   }
 
   /**
-   * Read the auto-moderation webhook settings (moderation.settings)
+   * Remove a language pack (owner only)
    * 
-   * @return GetAdminSettingsModeration200Response
+   * @param sha256  (required)
    * @throws ApiException if fails to make API call
    */
-  public GetAdminSettingsModeration200Response getAdminSettingsModeration() throws ApiException {
-    ApiResponse<GetAdminSettingsModeration200Response> localVarResponse = getAdminSettingsModerationWithHttpInfo();
-    return localVarResponse.getData();
+  public void deleteHubLanguage(String sha256) throws ApiException {
+    deleteHubLanguageWithHttpInfo(sha256);
   }
 
   /**
-   * Read the auto-moderation webhook settings (moderation.settings)
+   * Remove a language pack (owner only)
    * 
-   * @return ApiResponse&lt;GetAdminSettingsModeration200Response&gt;
+   * @param sha256  (required)
+   * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<GetAdminSettingsModeration200Response> getAdminSettingsModerationWithHttpInfo() throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getAdminSettingsModerationRequestBuilder();
+  public ApiResponse<Void> deleteHubLanguageWithHttpInfo(String sha256) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteHubLanguageRequestBuilder(sha256);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -359,25 +448,19 @@ public class HubApi {
       }
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("getAdminSettingsModeration", localVarResponse);
+          throw getApiException("deleteHubLanguage", localVarResponse);
         }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<GetAdminSettingsModeration200Response>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        localVarResponse.body().close();
-
-        return new ApiResponse<GetAdminSettingsModeration200Response>(
+        return new ApiResponse<>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetAdminSettingsModeration200Response>() {})
+            null
         );
       } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -388,17 +471,22 @@ public class HubApi {
     }
   }
 
-  private HttpRequest.Builder getAdminSettingsModerationRequestBuilder() throws ApiException {
+  private HttpRequest.Builder deleteHubLanguageRequestBuilder(String sha256) throws ApiException {
+    // verify the required parameter 'sha256' is set
+    if (sha256 == null) {
+      throw new ApiException(400, "Missing the required parameter 'sha256' when calling deleteHubLanguage");
+    }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/admin/settings/moderation";
+    String localVarPath = "/hub/languages/{sha256}"
+        .replace("{sha256}", ApiClient.urlEncode(sha256.toString()));
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
     localVarRequestBuilder.header("Accept", "application/json");
 
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
@@ -409,24 +497,24 @@ public class HubApi {
   }
 
   /**
-   * Get the minimum PoW level setting (admin)
-   * 
-   * @return GetAdminSettingsPow200Response
+   * Delete a theme (hub.appearance)
+   * Deleting the theme in use leaves the hub with none in use; the hub never picks another one.
+   * @param id  (required)
    * @throws ApiException if fails to make API call
    */
-  public GetAdminSettingsPow200Response getAdminSettingsPow() throws ApiException {
-    ApiResponse<GetAdminSettingsPow200Response> localVarResponse = getAdminSettingsPowWithHttpInfo();
-    return localVarResponse.getData();
+  public void deleteHubTheme(String id) throws ApiException {
+    deleteHubThemeWithHttpInfo(id);
   }
 
   /**
-   * Get the minimum PoW level setting (admin)
-   * 
-   * @return ApiResponse&lt;GetAdminSettingsPow200Response&gt;
+   * Delete a theme (hub.appearance)
+   * Deleting the theme in use leaves the hub with none in use; the hub never picks another one.
+   * @param id  (required)
+   * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<GetAdminSettingsPow200Response> getAdminSettingsPowWithHttpInfo() throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getAdminSettingsPowRequestBuilder();
+  public ApiResponse<Void> deleteHubThemeWithHttpInfo(String id) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteHubThemeRequestBuilder(id);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -436,25 +524,19 @@ public class HubApi {
       }
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("getAdminSettingsPow", localVarResponse);
+          throw getApiException("deleteHubTheme", localVarResponse);
         }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<GetAdminSettingsPow200Response>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        localVarResponse.body().close();
-
-        return new ApiResponse<GetAdminSettingsPow200Response>(
+        return new ApiResponse<>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetAdminSettingsPow200Response>() {})
+            null
         );
       } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -465,17 +547,22 @@ public class HubApi {
     }
   }
 
-  private HttpRequest.Builder getAdminSettingsPowRequestBuilder() throws ApiException {
+  private HttpRequest.Builder deleteHubThemeRequestBuilder(String id) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling deleteHubTheme");
+    }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/admin/settings/pow";
+    String localVarPath = "/hub/themes/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
     localVarRequestBuilder.header("Accept", "application/json");
 
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
@@ -640,8 +727,92 @@ public class HubApi {
   }
 
   /**
+   * A hub language pack (public, immutable)
+   * Answers only for a stored pack&#39;s hash, with &#x60;Cache-Control: public, max-age&#x3D;31536000, immutable&#x60;.
+   * @param sha256  (required)
+   * @return File
+   * @throws ApiException if fails to make API call
+   */
+  public File getHubLanguage(String sha256) throws ApiException {
+    ApiResponse<File> localVarResponse = getHubLanguageWithHttpInfo(sha256);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * A hub language pack (public, immutable)
+   * Answers only for a stored pack&#39;s hash, with &#x60;Cache-Control: public, max-age&#x3D;31536000, immutable&#x60;.
+   * @param sha256  (required)
+   * @return ApiResponse&lt;File&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<File> getHubLanguageWithHttpInfo(String sha256) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getHubLanguageRequestBuilder(sha256);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getHubLanguage", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<File>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<File>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<File>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getHubLanguageRequestBuilder(String sha256) throws ApiException {
+    // verify the required parameter 'sha256' is set
+    if (sha256 == null) {
+      throw new ApiException(400, "Missing the required parameter 'sha256' when calling getHubLanguage");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/hub/languages/{sha256}"
+        .replace("{sha256}", ApiClient.urlEncode(sha256.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/zip");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Get hub settings (admin)
-   * Besides the settings, &#x60;attachments_usage&#x60; is &#x60;{used_bytes, cap_bytes, warning, evictions}&#x60;: disk used by attachment blobs against &#x60;attachments_cap_bytes&#x60;, whether it is at &#x60;attachments_warn_percent&#x60;, and the blobs evicted for space since the hub started. &#x60;stream_limits&#x60; is the same object as on &#x60;/info&#x60;, and &#x60;landing&#x60; the one on the invite preview.
+   * Besides the settings, &#x60;attachments_usage&#x60; is &#x60;{used_bytes, cap_bytes, warning, evictions}&#x60;: disk used by attachment blobs against &#x60;attachments_cap_bytes&#x60;, whether it is at &#x60;attachments_warn_percent&#x60;, and the blobs evicted for space since the hub started. &#x60;stream_limits&#x60; is the same object as on &#x60;/info&#x60;, and &#x60;landing&#x60; the one on the invite preview. &#x60;lobby_enabled&#x60; (boolean, default true) is the waiting-room switch set by &#x60;PATCH /admin/settings/lobby&#x60;, and &#x60;challenge_difficulty&#x60; (&#x60;easy&#x60; or &#x60;medium&#x60;, default &#x60;easy&#x60;) the anti-spam difficulty set by &#x60;PATCH /admin/settings/challenge&#x60;; both are advertised as the &#x60;settings.readback&#x60; capability. Requires &#x60;hub.settings&#x60;.
    * @throws ApiException if fails to make API call
    */
   public void getHubSettings() throws ApiException {
@@ -650,7 +821,7 @@ public class HubApi {
 
   /**
    * Get hub settings (admin)
-   * Besides the settings, &#x60;attachments_usage&#x60; is &#x60;{used_bytes, cap_bytes, warning, evictions}&#x60;: disk used by attachment blobs against &#x60;attachments_cap_bytes&#x60;, whether it is at &#x60;attachments_warn_percent&#x60;, and the blobs evicted for space since the hub started. &#x60;stream_limits&#x60; is the same object as on &#x60;/info&#x60;, and &#x60;landing&#x60; the one on the invite preview.
+   * Besides the settings, &#x60;attachments_usage&#x60; is &#x60;{used_bytes, cap_bytes, warning, evictions}&#x60;: disk used by attachment blobs against &#x60;attachments_cap_bytes&#x60;, whether it is at &#x60;attachments_warn_percent&#x60;, and the blobs evicted for space since the hub started. &#x60;stream_limits&#x60; is the same object as on &#x60;/info&#x60;, and &#x60;landing&#x60; the one on the invite preview. &#x60;lobby_enabled&#x60; (boolean, default true) is the waiting-room switch set by &#x60;PATCH /admin/settings/lobby&#x60;, and &#x60;challenge_difficulty&#x60; (&#x60;easy&#x60; or &#x60;medium&#x60;, default &#x60;easy&#x60;) the anti-spam difficulty set by &#x60;PATCH /admin/settings/challenge&#x60;; both are advertised as the &#x60;settings.readback&#x60; capability. Requires &#x60;hub.settings&#x60;.
    * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call
    */
@@ -709,24 +880,26 @@ public class HubApi {
   }
 
   /**
-   * Who is online, for a community&#39;s own website
-   * Public, unauthenticated, rate limited per address, cached for ten seconds and served with &#x60;Access-Control-Allow-Origin: *&#x60;. Capability &#x60;hub.widget&#x60;.
-   * @return WidgetData
+   * The hub theme in use, as a package (public, immutable)
+   * Answers only for the hash of the theme in use, with &#x60;Cache-Control: public, max-age&#x3D;31536000, immutable&#x60;.
+   * @param sha256  (required)
+   * @return File
    * @throws ApiException if fails to make API call
    */
-  public WidgetData getPublicWidget() throws ApiException {
-    ApiResponse<WidgetData> localVarResponse = getPublicWidgetWithHttpInfo();
+  public File getHubTheme(String sha256) throws ApiException {
+    ApiResponse<File> localVarResponse = getHubThemeWithHttpInfo(sha256);
     return localVarResponse.getData();
   }
 
   /**
-   * Who is online, for a community&#39;s own website
-   * Public, unauthenticated, rate limited per address, cached for ten seconds and served with &#x60;Access-Control-Allow-Origin: *&#x60;. Capability &#x60;hub.widget&#x60;.
-   * @return ApiResponse&lt;WidgetData&gt;
+   * The hub theme in use, as a package (public, immutable)
+   * Answers only for the hash of the theme in use, with &#x60;Cache-Control: public, max-age&#x3D;31536000, immutable&#x60;.
+   * @param sha256  (required)
+   * @return ApiResponse&lt;File&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<WidgetData> getPublicWidgetWithHttpInfo() throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getPublicWidgetRequestBuilder();
+  public ApiResponse<File> getHubThemeWithHttpInfo(String sha256) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getHubThemeRequestBuilder(sha256);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -736,10 +909,10 @@ public class HubApi {
       }
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("getPublicWidget", localVarResponse);
+          throw getApiException("getHubTheme", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<WidgetData>(
+          return new ApiResponse<File>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -749,10 +922,10 @@ public class HubApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<WidgetData>(
+        return new ApiResponse<File>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<WidgetData>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<File>() {})
         );
       } finally {
       }
@@ -765,15 +938,20 @@ public class HubApi {
     }
   }
 
-  private HttpRequest.Builder getPublicWidgetRequestBuilder() throws ApiException {
+  private HttpRequest.Builder getHubThemeRequestBuilder(String sha256) throws ApiException {
+    // verify the required parameter 'sha256' is set
+    if (sha256 == null) {
+      throw new ApiException(400, "Missing the required parameter 'sha256' when calling getHubTheme");
+    }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/public/widget.json";
+    String localVarPath = "/hub/theme/{sha256}"
+        .replace("{sha256}", ApiClient.urlEncode(sha256.toString()));
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
-    localVarRequestBuilder.header("Accept", "application/json");
+    localVarRequestBuilder.header("Accept", "application/zip");
 
     localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
     if (memberVarReadTimeout != null) {
@@ -786,26 +964,194 @@ public class HubApi {
   }
 
   /**
-   * The online widget as a page for an iframe
-   * Script-free HTML whose Content-Security-Policy allows any site to frame it. Capability &#x60;hub.widget&#x60;.
-   * @param theme  (optional)
-   * @return String
+   * Download any saved theme&#39;s package (hub.appearance)
+   * For the editor and for export. Not public, and not cached: a theme that is not in use is not served to members.
+   * @param id  (required)
+   * @return File
    * @throws ApiException if fails to make API call
    */
-  public String getWidgetPage(String theme) throws ApiException {
-    ApiResponse<String> localVarResponse = getWidgetPageWithHttpInfo(theme);
+  public File getHubThemePackage(String id) throws ApiException {
+    ApiResponse<File> localVarResponse = getHubThemePackageWithHttpInfo(id);
     return localVarResponse.getData();
   }
 
   /**
-   * The online widget as a page for an iframe
-   * Script-free HTML whose Content-Security-Policy allows any site to frame it. Capability &#x60;hub.widget&#x60;.
-   * @param theme  (optional)
+   * Download any saved theme&#39;s package (hub.appearance)
+   * For the editor and for export. Not public, and not cached: a theme that is not in use is not served to members.
+   * @param id  (required)
+   * @return ApiResponse&lt;File&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<File> getHubThemePackageWithHttpInfo(String id) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getHubThemePackageRequestBuilder(id);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getHubThemePackage", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<File>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<File>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<File>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getHubThemePackageRequestBuilder(String id) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getHubThemePackage");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/hub/themes/{id}/package"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/zip");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * The preview image of the theme in use (public, immutable)
+   * 
+   * @param sha256  (required)
+   * @return File
+   * @throws ApiException if fails to make API call
+   */
+  public File getHubThemePreview(String sha256) throws ApiException {
+    ApiResponse<File> localVarResponse = getHubThemePreviewWithHttpInfo(sha256);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The preview image of the theme in use (public, immutable)
+   * 
+   * @param sha256  (required)
+   * @return ApiResponse&lt;File&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<File> getHubThemePreviewWithHttpInfo(String sha256) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getHubThemePreviewRequestBuilder(sha256);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getHubThemePreview", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<File>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<File>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<File>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getHubThemePreviewRequestBuilder(String sha256) throws ApiException {
+    // verify the required parameter 'sha256' is set
+    if (sha256 == null) {
+      throw new ApiException(400, "Missing the required parameter 'sha256' when calling getHubThemePreview");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/hub/theme/{sha256}/preview"
+        .replace("{sha256}", ApiClient.urlEncode(sha256.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "image/*");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * A saved widget as a page for an iframe, or as data with a &#x60;.json&#x60; suffix
+   * Public, unauthenticated, rate limited per address and cached for ten seconds per widget (dropped when the widget is updated or deleted). &#x60;/widget/{id}&#x60; is script-free HTML whose Content-Security-Policy allows any site to frame it (&#x60;default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data: &#39;self&#39;; frame-ancestors *&#x60;). &#x60;/widget/{id}.json&#x60; is the same widget&#39;s data, served with &#x60;Access-Control-Allow-Origin: *&#x60;. A deleted or unknown id answers 404 on both. Capability &#x60;hub.widgets&#x60;.
+   * @param id The widget id, with &#x60;.json&#x60; appended for the data. (required)
+   * @return String
+   * @throws ApiException if fails to make API call
+   */
+  public String getWidgetPage(String id) throws ApiException {
+    ApiResponse<String> localVarResponse = getWidgetPageWithHttpInfo(id);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * A saved widget as a page for an iframe, or as data with a &#x60;.json&#x60; suffix
+   * Public, unauthenticated, rate limited per address and cached for ten seconds per widget (dropped when the widget is updated or deleted). &#x60;/widget/{id}&#x60; is script-free HTML whose Content-Security-Policy allows any site to frame it (&#x60;default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data: &#39;self&#39;; frame-ancestors *&#x60;). &#x60;/widget/{id}.json&#x60; is the same widget&#39;s data, served with &#x60;Access-Control-Allow-Origin: *&#x60;. A deleted or unknown id answers 404 on both. Capability &#x60;hub.widgets&#x60;.
+   * @param id The widget id, with &#x60;.json&#x60; appended for the data. (required)
    * @return ApiResponse&lt;String&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<String> getWidgetPageWithHttpInfo(String theme) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getWidgetPageRequestBuilder(theme);
+  public ApiResponse<String> getWidgetPageWithHttpInfo(String id) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getWidgetPageRequestBuilder(id);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -844,30 +1190,20 @@ public class HubApi {
     }
   }
 
-  private HttpRequest.Builder getWidgetPageRequestBuilder(String theme) throws ApiException {
+  private HttpRequest.Builder getWidgetPageRequestBuilder(String id) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling getWidgetPage");
+    }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/widget";
+    String localVarPath = "/widget/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
 
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "theme";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("theme", theme));
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    localVarRequestBuilder.header("Accept", "text/html");
+    localVarRequestBuilder.header("Accept", "text/html, application/json");
 
     localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
     if (memberVarReadTimeout != null) {
@@ -933,6 +1269,83 @@ public class HubApi {
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
     String localVarPath = "/hub/icons";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * The hub&#39;s language packs and default language (public)
+   * 
+   * @return HubLanguages
+   * @throws ApiException if fails to make API call
+   */
+  public HubLanguages listHubLanguages() throws ApiException {
+    ApiResponse<HubLanguages> localVarResponse = listHubLanguagesWithHttpInfo();
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The hub&#39;s language packs and default language (public)
+   * 
+   * @return ApiResponse&lt;HubLanguages&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<HubLanguages> listHubLanguagesWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listHubLanguagesRequestBuilder();
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listHubLanguages", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<HubLanguages>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<HubLanguages>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HubLanguages>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listHubLanguagesRequestBuilder() throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/hub/languages";
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
@@ -1145,6 +1558,83 @@ public class HubApi {
   }
 
   /**
+   * The hub&#39;s saved themes (hub.appearance)
+   * Every saved theme, oldest first, at most 50 (so there is no paging). Never carries the package; fetch it from &#x60;/hub/themes/{id}/package&#x60;. Advertised as &#x60;hub.themes&#x60;.
+   * @return List&lt;HubTheme&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<HubTheme> listHubThemes() throws ApiException {
+    ApiResponse<List<HubTheme>> localVarResponse = listHubThemesWithHttpInfo();
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The hub&#39;s saved themes (hub.appearance)
+   * Every saved theme, oldest first, at most 50 (so there is no paging). Never carries the package; fetch it from &#x60;/hub/themes/{id}/package&#x60;. Advertised as &#x60;hub.themes&#x60;.
+   * @return ApiResponse&lt;List&lt;HubTheme&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<HubTheme>> listHubThemesWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listHubThemesRequestBuilder();
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listHubThemes", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<HubTheme>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<HubTheme>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<HubTheme>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listHubThemesRequestBuilder() throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/hub/themes";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Update bot-challenge mode (admin)
    * 
    * @param patchAdminSettingsChallengeRequest  (required)
@@ -1307,8 +1797,97 @@ public class HubApi {
   }
 
   /**
-   * Reject a pending joiner&#39;s application (hub.admission)
-   * The joiner stays pending, reads the reason at &#x60;GET /application/status&#x60;, and may apply again after a cooldown. They leave the approval queue until they do.
+   * Upload a language pack (owner only)
+   * The body is a &#x60;.wavvonlang&#x60; package (language-packs.md). The hub checks the envelope only: a zip holding &#x60;lang.json&#x60; alone, format and version, a BCP-47 code, a 1-48 character name, string-only &#x60;strings&#x60;, 512 KB. Locked keys and placeholders are the client&#39;s to enforce. A pack with the code of one already stored replaces it. Advertised as &#x60;hub.languages&#x60;.
+   * @param body  (required)
+   * @return HubLanguagePack
+   * @throws ApiException if fails to make API call
+   */
+  public HubLanguagePack putHubLanguage(File body) throws ApiException {
+    ApiResponse<HubLanguagePack> localVarResponse = putHubLanguageWithHttpInfo(body);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Upload a language pack (owner only)
+   * The body is a &#x60;.wavvonlang&#x60; package (language-packs.md). The hub checks the envelope only: a zip holding &#x60;lang.json&#x60; alone, format and version, a BCP-47 code, a 1-48 character name, string-only &#x60;strings&#x60;, 512 KB. Locked keys and placeholders are the client&#39;s to enforce. A pack with the code of one already stored replaces it. Advertised as &#x60;hub.languages&#x60;.
+   * @param body  (required)
+   * @return ApiResponse&lt;HubLanguagePack&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<HubLanguagePack> putHubLanguageWithHttpInfo(File body) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = putHubLanguageRequestBuilder(body);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("putHubLanguage", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<HubLanguagePack>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<HubLanguagePack>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HubLanguagePack>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder putHubLanguageRequestBuilder(File body) throws ApiException {
+    // verify the required parameter 'body' is set
+    if (body == null) {
+      throw new ApiException(400, "Missing the required parameter 'body' when calling putHubLanguage");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/hub/languages";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/zip");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(body);
+      localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Reject a pending joiner (hub.admission)
+   * Works for any pending joiner, with or without an application (hubs advertising &#x60;admission.rejectany&#x60;; older hubs answer 404 without one). The joiner stays pending, reads the optional reason at &#x60;GET /application/status&#x60;, and may apply again after a cooldown (seven days). They leave the approval queue until then; a joiner refused without an application re-enters the queue when the cooldown ends.
    * @param pubkey  (required)
    * @param rejectHubPendingRequest  (optional)
    * @throws ApiException if fails to make API call
@@ -1318,8 +1897,8 @@ public class HubApi {
   }
 
   /**
-   * Reject a pending joiner&#39;s application (hub.admission)
-   * The joiner stays pending, reads the reason at &#x60;GET /application/status&#x60;, and may apply again after a cooldown. They leave the approval queue until they do.
+   * Reject a pending joiner (hub.admission)
+   * Works for any pending joiner, with or without an application (hubs advertising &#x60;admission.rejectany&#x60;; older hubs answer 404 without one). The joiner stays pending, reads the optional reason at &#x60;GET /application/status&#x60;, and may apply again after a cooldown (seven days). They leave the approval queue until then; a joiner refused without an application re-enters the queue when the cooldown ends.
    * @param pubkey  (required)
    * @param rejectHubPendingRequest  (optional)
    * @return ApiResponse&lt;Void&gt;
@@ -1378,6 +1957,102 @@ public class HubApi {
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(rejectHubPendingRequest);
       localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Replace one theme&#39;s package (hub.appearance)
+   * The editor&#39;s Publish. Same body and checks as the create route. Whether the theme is in use is left as it was; when it is, members get the new hash at once.
+   * @param id  (required)
+   * @param body  (required)
+   * @return HubTheme
+   * @throws ApiException if fails to make API call
+   */
+  public HubTheme replaceHubTheme(String id, File body) throws ApiException {
+    ApiResponse<HubTheme> localVarResponse = replaceHubThemeWithHttpInfo(id, body);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Replace one theme&#39;s package (hub.appearance)
+   * The editor&#39;s Publish. Same body and checks as the create route. Whether the theme is in use is left as it was; when it is, members get the new hash at once.
+   * @param id  (required)
+   * @param body  (required)
+   * @return ApiResponse&lt;HubTheme&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<HubTheme> replaceHubThemeWithHttpInfo(String id, File body) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = replaceHubThemeRequestBuilder(id, body);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("replaceHubTheme", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<HubTheme>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<HubTheme>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HubTheme>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder replaceHubThemeRequestBuilder(String id, File body) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling replaceHubTheme");
+    }
+    // verify the required parameter 'body' is set
+    if (body == null) {
+      throw new ApiException(400, "Missing the required parameter 'body' when calling replaceHubTheme");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/hub/themes/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/zip");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(body);
+      localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
     }
@@ -1472,185 +2147,25 @@ public class HubApi {
   }
 
   /**
-   * Set the auto-moderation webhook URL and HMAC secret (admin)
-   * 
-   * @param updateAdminSettingsModerationRequest  (required)
+   * Replace hub self-tags (admin)
+   * Max 12 tags, each 1–32 chars of &#x60;a-z0-9-&#x60; after normalisation. Reserved words (verified, certified, official, partner, admin) are rejected. Returns the normalised tag list. &#x60;emoji&#x60; (&#x60;hub.tagemoji&#x60;), when present, replaces the per-tag emoji map: each key must be one of &#x60;tags&#x60;, each value a single emoji, and an empty value clears it; when absent, the emoji of every tag that stays is kept. The emoji is presentation only and never part of the tag.
+   * @param updateAdminSettingsTagsRequest  (required)
+   * @return UpdateAdminSettingsTags200Response
    * @throws ApiException if fails to make API call
    */
-  public void updateAdminSettingsModeration(UpdateAdminSettingsModerationRequest updateAdminSettingsModerationRequest) throws ApiException {
-    updateAdminSettingsModerationWithHttpInfo(updateAdminSettingsModerationRequest);
-  }
-
-  /**
-   * Set the auto-moderation webhook URL and HMAC secret (admin)
-   * 
-   * @param updateAdminSettingsModerationRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> updateAdminSettingsModerationWithHttpInfo(UpdateAdminSettingsModerationRequest updateAdminSettingsModerationRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = updateAdminSettingsModerationRequestBuilder(updateAdminSettingsModerationRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("updateAdminSettingsModeration", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder updateAdminSettingsModerationRequestBuilder(UpdateAdminSettingsModerationRequest updateAdminSettingsModerationRequest) throws ApiException {
-    // verify the required parameter 'updateAdminSettingsModerationRequest' is set
-    if (updateAdminSettingsModerationRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'updateAdminSettingsModerationRequest' when calling updateAdminSettingsModeration");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/admin/settings/moderation";
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(updateAdminSettingsModerationRequest);
-      localVarRequestBuilder.method("PATCH", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Update the minimum PoW level (admin)
-   * 
-   * @param updateAdminSettingsPowRequest  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void updateAdminSettingsPow(UpdateAdminSettingsPowRequest updateAdminSettingsPowRequest) throws ApiException {
-    updateAdminSettingsPowWithHttpInfo(updateAdminSettingsPowRequest);
-  }
-
-  /**
-   * Update the minimum PoW level (admin)
-   * 
-   * @param updateAdminSettingsPowRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> updateAdminSettingsPowWithHttpInfo(UpdateAdminSettingsPowRequest updateAdminSettingsPowRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = updateAdminSettingsPowRequestBuilder(updateAdminSettingsPowRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("updateAdminSettingsPow", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder updateAdminSettingsPowRequestBuilder(UpdateAdminSettingsPowRequest updateAdminSettingsPowRequest) throws ApiException {
-    // verify the required parameter 'updateAdminSettingsPowRequest' is set
-    if (updateAdminSettingsPowRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'updateAdminSettingsPowRequest' when calling updateAdminSettingsPow");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/admin/settings/pow";
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(updateAdminSettingsPowRequest);
-      localVarRequestBuilder.method("PATCH", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
+  public UpdateAdminSettingsTags200Response updateAdminSettingsTags(UpdateAdminSettingsTagsRequest updateAdminSettingsTagsRequest) throws ApiException {
+    ApiResponse<UpdateAdminSettingsTags200Response> localVarResponse = updateAdminSettingsTagsWithHttpInfo(updateAdminSettingsTagsRequest);
+    return localVarResponse.getData();
   }
 
   /**
    * Replace hub self-tags (admin)
-   * Max 12 tags, each 1–32 chars of &#x60;a-z0-9-&#x60; after normalisation. Reserved words (verified, certified, official, partner, admin) are rejected. Returns the normalised tag list.
+   * Max 12 tags, each 1–32 chars of &#x60;a-z0-9-&#x60; after normalisation. Reserved words (verified, certified, official, partner, admin) are rejected. Returns the normalised tag list. &#x60;emoji&#x60; (&#x60;hub.tagemoji&#x60;), when present, replaces the per-tag emoji map: each key must be one of &#x60;tags&#x60;, each value a single emoji, and an empty value clears it; when absent, the emoji of every tag that stays is kept. The emoji is presentation only and never part of the tag.
    * @param updateAdminSettingsTagsRequest  (required)
+   * @return ApiResponse&lt;UpdateAdminSettingsTags200Response&gt;
    * @throws ApiException if fails to make API call
    */
-  public void updateAdminSettingsTags(UpdateAdminSettingsTagsRequest updateAdminSettingsTagsRequest) throws ApiException {
-    updateAdminSettingsTagsWithHttpInfo(updateAdminSettingsTagsRequest);
-  }
-
-  /**
-   * Replace hub self-tags (admin)
-   * Max 12 tags, each 1–32 chars of &#x60;a-z0-9-&#x60; after normalisation. Reserved words (verified, certified, official, partner, admin) are rejected. Returns the normalised tag list.
-   * @param updateAdminSettingsTagsRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> updateAdminSettingsTagsWithHttpInfo(UpdateAdminSettingsTagsRequest updateAdminSettingsTagsRequest) throws ApiException {
+  public ApiResponse<UpdateAdminSettingsTags200Response> updateAdminSettingsTagsWithHttpInfo(UpdateAdminSettingsTagsRequest updateAdminSettingsTagsRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = updateAdminSettingsTagsRequestBuilder(updateAdminSettingsTagsRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1663,17 +2178,23 @@ public class HubApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("updateAdminSettingsTags", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<UpdateAdminSettingsTags200Response>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<UpdateAdminSettingsTags200Response>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<UpdateAdminSettingsTags200Response>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1874,6 +2395,90 @@ public class HubApi {
     } catch (IOException e) {
       throw new ApiException(e);
     }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Make this the theme in use (hub.appearance)
+   * No body. The theme that was in use stops being. Idempotent.
+   * @param id  (required)
+   * @return HubTheme
+   * @throws ApiException if fails to make API call
+   */
+  public HubTheme useHubTheme(String id) throws ApiException {
+    ApiResponse<HubTheme> localVarResponse = useHubThemeWithHttpInfo(id);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Make this the theme in use (hub.appearance)
+   * No body. The theme that was in use stops being. Idempotent.
+   * @param id  (required)
+   * @return ApiResponse&lt;HubTheme&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<HubTheme> useHubThemeWithHttpInfo(String id) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = useHubThemeRequestBuilder(id);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("useHubTheme", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<HubTheme>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<HubTheme>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HubTheme>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder useHubThemeRequestBuilder(String id) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling useHubTheme");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/hub/themes/{id}/use"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.noBody());
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }

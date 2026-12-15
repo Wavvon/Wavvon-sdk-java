@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, screen-share chunk relay, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). Binary frames are used   only for screen-share chunk data and are always preceded by a   `screen_share_chunk` JSON envelope. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -37,6 +37,7 @@ import org.wavvon.sdk.generated.ApiClient;
   ListBadges200ResponseInner.JSON_PROPERTY_ID,
   ListBadges200ResponseInner.JSON_PROPERTY_ISSUER_PUBKEY,
   ListBadges200ResponseInner.JSON_PROPERTY_ISSUER_URL,
+  ListBadges200ResponseInner.JSON_PROPERTY_ISSUER_NAME,
   ListBadges200ResponseInner.JSON_PROPERTY_LABEL,
   ListBadges200ResponseInner.JSON_PROPERTY_PAYLOAD,
   ListBadges200ResponseInner.JSON_PROPERTY_ACCEPTED_AT
@@ -55,6 +56,10 @@ public class ListBadges200ResponseInner {
   @jakarta.annotation.Nullable
   private String issuerUrl;
 
+  public static final String JSON_PROPERTY_ISSUER_NAME = "issuer_name";
+  @jakarta.annotation.Nullable
+  private String issuerName;
+
   public static final String JSON_PROPERTY_LABEL = "label";
   @jakarta.annotation.Nullable
   private String label;
@@ -65,7 +70,7 @@ public class ListBadges200ResponseInner {
 
   public static final String JSON_PROPERTY_ACCEPTED_AT = "accepted_at";
   @jakarta.annotation.Nullable
-  private String acceptedAt;
+  private Long acceptedAt;
 
   public ListBadges200ResponseInner() { 
   }
@@ -142,6 +147,30 @@ public class ListBadges200ResponseInner {
   }
 
 
+  public ListBadges200ResponseInner issuerName(@jakarta.annotation.Nullable String issuerName) {
+    this.issuerName = issuerName;
+    return this;
+  }
+
+  /**
+   * The issuing hub&#39;s name as it sent it with the offer; null when it did not. Capability &#x60;links.names&#x60;.
+   * @return issuerName
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ISSUER_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getIssuerName() {
+    return issuerName;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ISSUER_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setIssuerName(@jakarta.annotation.Nullable String issuerName) {
+    this.issuerName = issuerName;
+  }
+
+
   public ListBadges200ResponseInner label(@jakarta.annotation.Nullable String label) {
     this.label = label;
     return this;
@@ -190,7 +219,7 @@ public class ListBadges200ResponseInner {
   }
 
 
-  public ListBadges200ResponseInner acceptedAt(@jakarta.annotation.Nullable String acceptedAt) {
+  public ListBadges200ResponseInner acceptedAt(@jakarta.annotation.Nullable Long acceptedAt) {
     this.acceptedAt = acceptedAt;
     return this;
   }
@@ -202,14 +231,14 @@ public class ListBadges200ResponseInner {
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_ACCEPTED_AT)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getAcceptedAt() {
+  public Long getAcceptedAt() {
     return acceptedAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ACCEPTED_AT)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setAcceptedAt(@jakarta.annotation.Nullable String acceptedAt) {
+  public void setAcceptedAt(@jakarta.annotation.Nullable Long acceptedAt) {
     this.acceptedAt = acceptedAt;
   }
 
@@ -229,6 +258,7 @@ public class ListBadges200ResponseInner {
     return Objects.equals(this.id, listBadges200ResponseInner.id) &&
         Objects.equals(this.issuerPubkey, listBadges200ResponseInner.issuerPubkey) &&
         Objects.equals(this.issuerUrl, listBadges200ResponseInner.issuerUrl) &&
+        Objects.equals(this.issuerName, listBadges200ResponseInner.issuerName) &&
         Objects.equals(this.label, listBadges200ResponseInner.label) &&
         Objects.equals(this.payload, listBadges200ResponseInner.payload) &&
         Objects.equals(this.acceptedAt, listBadges200ResponseInner.acceptedAt);
@@ -236,7 +266,7 @@ public class ListBadges200ResponseInner {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, issuerPubkey, issuerUrl, label, payload, acceptedAt);
+    return Objects.hash(id, issuerPubkey, issuerUrl, issuerName, label, payload, acceptedAt);
   }
 
   @Override
@@ -246,6 +276,7 @@ public class ListBadges200ResponseInner {
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    issuerPubkey: ").append(toIndentedString(issuerPubkey)).append("\n");
     sb.append("    issuerUrl: ").append(toIndentedString(issuerUrl)).append("\n");
+    sb.append("    issuerName: ").append(toIndentedString(issuerName)).append("\n");
     sb.append("    label: ").append(toIndentedString(label)).append("\n");
     sb.append("    payload: ").append(toIndentedString(payload)).append("\n");
     sb.append("    acceptedAt: ").append(toIndentedString(acceptedAt)).append("\n");
@@ -309,6 +340,11 @@ public class ListBadges200ResponseInner {
     // add `issuer_url` to the URL query string
     if (getIssuerUrl() != null) {
       joiner.add(String.format("%sissuer_url%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIssuerUrl()))));
+    }
+
+    // add `issuer_name` to the URL query string
+    if (getIssuerName() != null) {
+      joiner.add(String.format("%sissuer_name%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIssuerName()))));
     }
 
     // add `label` to the URL query string

@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, screen-share chunk relay, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). Binary frames are used   only for screen-share chunk data and are always preceded by a   `screen_share_chunk` JSON envelope. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -19,8 +19,13 @@ import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.CreateAllianceVoiceGrantRequest;
+import org.wavvon.sdk.generated.model.CreateSoundboardSound201Response;
 import java.io.File;
+import org.wavvon.sdk.generated.model.GetSoundboardSettings200Response;
 import org.wavvon.sdk.generated.model.ListSoundboardSounds200ResponseInner;
+import org.wavvon.sdk.generated.model.UpdateSoundboardSettings200Response;
+import org.wavvon.sdk.generated.model.UpdateSoundboardSettingsRequest;
+import org.wavvon.sdk.generated.model.UpdateSoundboardSoundRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -92,28 +97,28 @@ public class SoundboardApi {
 
   /**
    * Upload a soundboard clip (manage_soundboard)
-   * Multipart upload: &#x60;name&#x60; (text), optional &#x60;emoji&#x60; (text), &#x60;audio&#x60; (Opus-in-Ogg file, ≤512 KB, ≤10s). Hubs cap at 50 clips.
+   * Multipart upload: &#x60;name&#x60; (text), optional &#x60;emoji&#x60; (text), &#x60;audio&#x60; (Opus-in-Ogg file). The duration and byte limits are the hub&#39;s (&#x60;GET /soundboard/settings&#x60;; 10 s and 512 KB by default). There is no cap on the number of clips.
    * @param name  (required)
    * @param audio  (required)
    * @param emoji  (optional)
-   * @return ListSoundboardSounds200ResponseInner
+   * @return CreateSoundboardSound201Response
    * @throws ApiException if fails to make API call
    */
-  public ListSoundboardSounds200ResponseInner createSoundboardSound(String name, File audio, String emoji) throws ApiException {
-    ApiResponse<ListSoundboardSounds200ResponseInner> localVarResponse = createSoundboardSoundWithHttpInfo(name, audio, emoji);
+  public CreateSoundboardSound201Response createSoundboardSound(String name, File audio, String emoji) throws ApiException {
+    ApiResponse<CreateSoundboardSound201Response> localVarResponse = createSoundboardSoundWithHttpInfo(name, audio, emoji);
     return localVarResponse.getData();
   }
 
   /**
    * Upload a soundboard clip (manage_soundboard)
-   * Multipart upload: &#x60;name&#x60; (text), optional &#x60;emoji&#x60; (text), &#x60;audio&#x60; (Opus-in-Ogg file, ≤512 KB, ≤10s). Hubs cap at 50 clips.
+   * Multipart upload: &#x60;name&#x60; (text), optional &#x60;emoji&#x60; (text), &#x60;audio&#x60; (Opus-in-Ogg file). The duration and byte limits are the hub&#39;s (&#x60;GET /soundboard/settings&#x60;; 10 s and 512 KB by default). There is no cap on the number of clips.
    * @param name  (required)
    * @param audio  (required)
    * @param emoji  (optional)
-   * @return ApiResponse&lt;ListSoundboardSounds200ResponseInner&gt;
+   * @return ApiResponse&lt;CreateSoundboardSound201Response&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ListSoundboardSounds200ResponseInner> createSoundboardSoundWithHttpInfo(String name, File audio, String emoji) throws ApiException {
+  public ApiResponse<CreateSoundboardSound201Response> createSoundboardSoundWithHttpInfo(String name, File audio, String emoji) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createSoundboardSoundRequestBuilder(name, audio, emoji);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -127,7 +132,7 @@ public class SoundboardApi {
           throw getApiException("createSoundboardSound", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<ListSoundboardSounds200ResponseInner>(
+          return new ApiResponse<CreateSoundboardSound201Response>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -137,10 +142,10 @@ public class SoundboardApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<ListSoundboardSounds200ResponseInner>(
+        return new ApiResponse<CreateSoundboardSound201Response>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ListSoundboardSounds200ResponseInner>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CreateSoundboardSound201Response>() {})
         );
       } finally {
       }
@@ -293,6 +298,83 @@ public class SoundboardApi {
   }
 
   /**
+   * The limits an uploaded clip is held to
+   * Any authenticated member may read. A client that trims a clip to fit reads the maximum here. Advertised by the &#x60;soundboard.cliplimit&#x60; capability.
+   * @return GetSoundboardSettings200Response
+   * @throws ApiException if fails to make API call
+   */
+  public GetSoundboardSettings200Response getSoundboardSettings() throws ApiException {
+    ApiResponse<GetSoundboardSettings200Response> localVarResponse = getSoundboardSettingsWithHttpInfo();
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The limits an uploaded clip is held to
+   * Any authenticated member may read. A client that trims a clip to fit reads the maximum here. Advertised by the &#x60;soundboard.cliplimit&#x60; capability.
+   * @return ApiResponse&lt;GetSoundboardSettings200Response&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<GetSoundboardSettings200Response> getSoundboardSettingsWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getSoundboardSettingsRequestBuilder();
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getSoundboardSettings", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<GetSoundboardSettings200Response>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<GetSoundboardSettings200Response>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetSoundboardSettings200Response>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getSoundboardSettingsRequestBuilder() throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/soundboard/settings";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Fetch a clip&#39;s raw Opus-in-Ogg audio bytes
    * Clips are immutable once uploaded, so responses are cacheable indefinitely.
    * @param id  (required)
@@ -369,24 +451,28 @@ public class SoundboardApi {
   }
 
   /**
-   * List every clip in the hub&#39;s soundboard library
-   * Any authenticated member may list; playing one is gated separately by use_soundboard.
+   * List the hub&#39;s soundboard library by name, one page at a time
+   * Any authenticated member may list; playing one is gated separately by use_soundboard. There is no cap on the number of clips, so clients page to exhaustion.
+   * @param limit Page size, clamped to 1..500. (optional, default to 100)
+   * @param cursor Keyset cursor — the &#x60;id&#x60; of the previous page&#39;s last clip. (optional)
    * @return List&lt;ListSoundboardSounds200ResponseInner&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListSoundboardSounds200ResponseInner> listSoundboardSounds() throws ApiException {
-    ApiResponse<List<ListSoundboardSounds200ResponseInner>> localVarResponse = listSoundboardSoundsWithHttpInfo();
+  public List<ListSoundboardSounds200ResponseInner> listSoundboardSounds(Long limit, String cursor) throws ApiException {
+    ApiResponse<List<ListSoundboardSounds200ResponseInner>> localVarResponse = listSoundboardSoundsWithHttpInfo(limit, cursor);
     return localVarResponse.getData();
   }
 
   /**
-   * List every clip in the hub&#39;s soundboard library
-   * Any authenticated member may list; playing one is gated separately by use_soundboard.
+   * List the hub&#39;s soundboard library by name, one page at a time
+   * Any authenticated member may list; playing one is gated separately by use_soundboard. There is no cap on the number of clips, so clients page to exhaustion.
+   * @param limit Page size, clamped to 1..500. (optional, default to 100)
+   * @param cursor Keyset cursor — the &#x60;id&#x60; of the previous page&#39;s last clip. (optional)
    * @return ApiResponse&lt;List&lt;ListSoundboardSounds200ResponseInner&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListSoundboardSounds200ResponseInner>> listSoundboardSoundsWithHttpInfo() throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = listSoundboardSoundsRequestBuilder();
+  public ApiResponse<List<ListSoundboardSounds200ResponseInner>> listSoundboardSoundsWithHttpInfo(Long limit, String cursor) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listSoundboardSoundsRequestBuilder(limit, cursor);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -425,13 +511,30 @@ public class SoundboardApi {
     }
   }
 
-  private HttpRequest.Builder listSoundboardSoundsRequestBuilder() throws ApiException {
+  private HttpRequest.Builder listSoundboardSoundsRequestBuilder(Long limit, String cursor) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
     String localVarPath = "/soundboard";
 
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "limit";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
+    localVarQueryParameterBaseName = "cursor";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("cursor", cursor));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
 
     localVarRequestBuilder.header("Accept", "application/json");
 
@@ -521,6 +624,191 @@ public class SoundboardApi {
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createAllianceVoiceGrantRequest);
       localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Set the maximum clip duration (manage_soundboard)
+   * Lowering it leaves clips already in the library alone; it applies to later uploads.
+   * @param updateSoundboardSettingsRequest  (required)
+   * @return UpdateSoundboardSettings200Response
+   * @throws ApiException if fails to make API call
+   */
+  public UpdateSoundboardSettings200Response updateSoundboardSettings(UpdateSoundboardSettingsRequest updateSoundboardSettingsRequest) throws ApiException {
+    ApiResponse<UpdateSoundboardSettings200Response> localVarResponse = updateSoundboardSettingsWithHttpInfo(updateSoundboardSettingsRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Set the maximum clip duration (manage_soundboard)
+   * Lowering it leaves clips already in the library alone; it applies to later uploads.
+   * @param updateSoundboardSettingsRequest  (required)
+   * @return ApiResponse&lt;UpdateSoundboardSettings200Response&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<UpdateSoundboardSettings200Response> updateSoundboardSettingsWithHttpInfo(UpdateSoundboardSettingsRequest updateSoundboardSettingsRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = updateSoundboardSettingsRequestBuilder(updateSoundboardSettingsRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("updateSoundboardSettings", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<UpdateSoundboardSettings200Response>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<UpdateSoundboardSettings200Response>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<UpdateSoundboardSettings200Response>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder updateSoundboardSettingsRequestBuilder(UpdateSoundboardSettingsRequest updateSoundboardSettingsRequest) throws ApiException {
+    // verify the required parameter 'updateSoundboardSettingsRequest' is set
+    if (updateSoundboardSettingsRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'updateSoundboardSettingsRequest' when calling updateSoundboardSettings");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/soundboard/settings";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(updateSoundboardSettingsRequest);
+      localVarRequestBuilder.method("PATCH", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Change a clip&#39;s icon (voice.soundboard.manage)
+   * Edits in place, so the id and audio stay. &#x60;emoji&#x60; null or empty clears the icon, as an upload without one. Publishes the hub event &#x60;soundboard.clip_updated&#x60;. Advertised by the &#x60;content.edit&#x60; capability.
+   * @param id  (required)
+   * @param updateSoundboardSoundRequest  (required)
+   * @return CreateSoundboardSound201Response
+   * @throws ApiException if fails to make API call
+   */
+  public CreateSoundboardSound201Response updateSoundboardSound(String id, UpdateSoundboardSoundRequest updateSoundboardSoundRequest) throws ApiException {
+    ApiResponse<CreateSoundboardSound201Response> localVarResponse = updateSoundboardSoundWithHttpInfo(id, updateSoundboardSoundRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Change a clip&#39;s icon (voice.soundboard.manage)
+   * Edits in place, so the id and audio stay. &#x60;emoji&#x60; null or empty clears the icon, as an upload without one. Publishes the hub event &#x60;soundboard.clip_updated&#x60;. Advertised by the &#x60;content.edit&#x60; capability.
+   * @param id  (required)
+   * @param updateSoundboardSoundRequest  (required)
+   * @return ApiResponse&lt;CreateSoundboardSound201Response&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<CreateSoundboardSound201Response> updateSoundboardSoundWithHttpInfo(String id, UpdateSoundboardSoundRequest updateSoundboardSoundRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = updateSoundboardSoundRequestBuilder(id, updateSoundboardSoundRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("updateSoundboardSound", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<CreateSoundboardSound201Response>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<CreateSoundboardSound201Response>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CreateSoundboardSound201Response>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder updateSoundboardSoundRequestBuilder(String id, UpdateSoundboardSoundRequest updateSoundboardSoundRequest) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling updateSoundboardSound");
+    }
+    // verify the required parameter 'updateSoundboardSoundRequest' is set
+    if (updateSoundboardSoundRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'updateSoundboardSoundRequest' when calling updateSoundboardSound");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/soundboard/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(updateSoundboardSoundRequest);
+      localVarRequestBuilder.method("PATCH", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
     }
