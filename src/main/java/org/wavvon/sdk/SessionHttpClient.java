@@ -55,7 +55,8 @@ final class SessionHttpClient extends HttpClient {
           if (request.timeout().isEmpty()) b.timeout(timeout);
           return delegate.send(b.build(), handler);
         },
-        retry);
+        retry,
+        request.method());
   }
 
   @Override

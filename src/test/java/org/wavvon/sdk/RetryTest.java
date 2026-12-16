@@ -60,6 +60,11 @@ class RetryTest {
     return Retry.send(attempt, opts, ms -> {}, () -> 1.0);
   }
 
+  static <T> HttpResponse<T> run(Retry.Attempt<T> attempt, RetryOptions opts, String method)
+      throws InterruptedException {
+    return Retry.send(attempt, opts, method, ms -> {}, () -> 1.0);
+  }
+
   @Test
   void treats429And5xxAsTransientOtherStatusesAsAnswers() {
     IntStream.of(429, 500, 502, 503).forEach(s -> assertTrue(Retry.isTransientStatus(s)));
@@ -137,5 +142,96 @@ class RetryTest {
                 },
                 RetryOptions.DEFAULTS));
     assertEquals(1, calls.get());
+  }
+
+  @Test
+  void postAndPatchAreRetriedOn429Only() throws Exception {
+    for (String method : new String[] {"POST", "PATCH"}) {
+      ArrayDeque<Integer> statuses = new ArrayDeque<>(List.of(429, 429, 200));
+      AtomicInteger calls = new AtomicInteger();
+      HttpResponse<String> res =
+          run(
+              t -> {
+                calls.incrementAndGet();
+                return new Res(statuses.pop(), "");
+              },
+              RetryOptions.DEFAULTS,
+              method);
+      assertEquals(200, res.statusCode());
+      assertEquals(3, calls.get());
+    }
+  }
+
+  @Test
+  void postAndPatchAreNotRetriedAfter5xx() {
+    for (String method : new String[] {"POST", "PATCH"}) {
+      AtomicInteger calls = new AtomicInteger();
+      List<Integer> retries = new ArrayList<>();
+      HubUnavailableException e =
+          assertThrows(
+              HubUnavailableException.class,
+              () ->
+                  run(
+                      t -> {
+                        calls.incrementAndGet();
+                        return new Res(503, "busy");
+                      },
+                      RetryOptions.DEFAULTS.withOnRetry(i -> retries.add(i.status())),
+                      method));
+      assertEquals(503, e.lastStatus());
+      assertEquals(1, calls.get());
+      assertTrue(retries.isEmpty());
+    }
+  }
+
+  @Test
+  void postAndPatchAreNotRetriedAfterATransportFailure() {
+    for (String method : new String[] {"POST", "PATCH"}) {
+      AtomicInteger calls = new AtomicInteger();
+      IOException timeout = new IOException("request timed out");
+      HubUnavailableException e =
+          assertThrows(
+              HubUnavailableException.class,
+              () ->
+                  run(
+                      t -> {
+                        calls.incrementAndGet();
+                        throw timeout;
+                      },
+                      RetryOptions.DEFAULTS,
+                      method));
+      assertEquals(null, e.lastStatus());
+      assertTrue(e.getCause() == timeout);
+      assertEquals(1, calls.get());
+    }
+  }
+
+  @Test
+  void idempotentMethodsKeepRetrying5xxAndTransportFailures() throws Exception {
+    for (String method : new String[] {"GET", "HEAD", "PUT", "DELETE", "OPTIONS"}) {
+      ArrayDeque<Integer> statuses = new ArrayDeque<>(List.of(503, 200));
+      AtomicInteger calls = new AtomicInteger();
+      HttpResponse<String> res =
+          run(
+              t -> {
+                calls.incrementAndGet();
+                return new Res(statuses.pop(), "");
+              },
+              RetryOptions.DEFAULTS,
+              method);
+      assertEquals(200, res.statusCode());
+      assertEquals(2, calls.get());
+    }
+    AtomicInteger calls = new AtomicInteger();
+    HttpResponse<String> res =
+        run(
+            t -> {
+              if (calls.getAndIncrement() == 0) throw new IOException("reset");
+              return new Res(200, "ok");
+            },
+            RetryOptions.DEFAULTS,
+            "GET");
+    assertEquals("ok", res.body());
+    assertEquals(2, calls.get());
   }
 }

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -102,6 +103,62 @@ class ClientTest {
       assertThrows(HubUnavailableException.class, () -> client.send("GET", "/channels", null));
       assertThrows(
           HubUnavailableException.class, () -> new ChannelsApi(client.api()).listChannels());
+    }
+  }
+
+  @Test
+  void retriesNonIdempotentRequestsOn429Only() throws Exception {
+    AtomicInteger postServerErrors = new AtomicInteger();
+    AtomicInteger patchServerErrors = new AtomicInteger();
+    AtomicInteger postBusy = new AtomicInteger();
+    AtomicInteger getServerErrors = new AtomicInteger();
+    try (TestHub hub =
+        new TestHub(
+            req ->
+                switch (req.path()) {
+                  case "/auth/challenge" ->
+                      TestHub.Res.json(
+                          "{\"challenge\":\"" + "00".repeat(32) + "\",\"scheme\":\"tagged-v1\"}");
+                  case "/auth/verify" -> TestHub.Res.json("{\"token\":\"t\"}");
+                  case "/post-5xx" -> {
+                    postServerErrors.incrementAndGet();
+                    yield new TestHub.Res(503, "busy");
+                  }
+                  case "/patch-5xx" -> {
+                    patchServerErrors.incrementAndGet();
+                    yield new TestHub.Res(500, "boom");
+                  }
+                  case "/post-429" ->
+                      postBusy.getAndDecrement() > 0
+                          ? new TestHub.Res(429, null)
+                          : TestHub.Res.json("{\"ok\":true}");
+                  case "/get-5xx" ->
+                      getServerErrors.getAndDecrement() > 0
+                          ? new TestHub.Res(503, "busy")
+                          : TestHub.Res.json("{\"ok\":true}");
+                  default -> new TestHub.Res(404, "no");
+                })) {
+      WavvonClient client =
+          WavvonClient.builder(hub.url()).seed(SEED).retry(FAST.withMaxAttempts(3)).build();
+      HubUnavailableException post =
+          assertThrows(
+              HubUnavailableException.class, () -> client.send("POST", "/post-5xx", Map.of("x", 1)));
+      assertEquals(503, post.lastStatus());
+      assertEquals(1, postServerErrors.get());
+      HubUnavailableException patch =
+          assertThrows(
+              HubUnavailableException.class,
+              () -> client.send("PATCH", "/patch-5xx", Map.of("x", 1)));
+      assertEquals(500, patch.lastStatus());
+      assertEquals(1, patchServerErrors.get());
+      postBusy.set(2);
+      assertTrue(client.send("POST", "/post-429", Map.of("x", 1)).get("ok").asBoolean());
+      getServerErrors.set(1);
+      assertTrue(client.send("GET", "/get-5xx", null).get("ok").asBoolean());
+      assertEquals(1, hub.count("POST", "/post-5xx"));
+      assertEquals(1, hub.count("PATCH", "/patch-5xx"));
+      assertEquals(3, hub.count("POST", "/post-429"));
+      assertEquals(2, hub.count("GET", "/get-5xx"));
     }
   }
 
