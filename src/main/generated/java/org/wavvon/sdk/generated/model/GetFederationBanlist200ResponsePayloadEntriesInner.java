@@ -40,7 +40,7 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class GetFederationBanlist200ResponsePayloadEntriesInner {
   public static final String JSON_PROPERTY_MASTER_PUBKEY = "master_pubkey";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String masterPubkey;
 
   public static final String JSON_PROPERTY_REASON = "reason";
@@ -48,13 +48,13 @@ public class GetFederationBanlist200ResponsePayloadEntriesInner {
   private String reason;
 
   public static final String JSON_PROPERTY_ADDED_AT = "added_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long addedAt;
 
   public GetFederationBanlist200ResponsePayloadEntriesInner() { 
   }
 
-  public GetFederationBanlist200ResponsePayloadEntriesInner masterPubkey(@jakarta.annotation.Nullable String masterPubkey) {
+  public GetFederationBanlist200ResponsePayloadEntriesInner masterPubkey(@jakarta.annotation.Nonnull String masterPubkey) {
     this.masterPubkey = masterPubkey;
     return this;
   }
@@ -63,17 +63,17 @@ public class GetFederationBanlist200ResponsePayloadEntriesInner {
    * Get masterPubkey
    * @return masterPubkey
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_MASTER_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getMasterPubkey() {
     return masterPubkey;
   }
 
 
   @JsonProperty(JSON_PROPERTY_MASTER_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMasterPubkey(@jakarta.annotation.Nullable String masterPubkey) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setMasterPubkey(@jakarta.annotation.Nonnull String masterPubkey) {
     this.masterPubkey = masterPubkey;
   }
 
@@ -89,20 +89,20 @@ public class GetFederationBanlist200ResponsePayloadEntriesInner {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_REASON)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getReason() {
     return reason;
   }
 
 
   @JsonProperty(JSON_PROPERTY_REASON)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setReason(@jakarta.annotation.Nullable String reason) {
     this.reason = reason;
   }
 
 
-  public GetFederationBanlist200ResponsePayloadEntriesInner addedAt(@jakarta.annotation.Nullable Long addedAt) {
+  public GetFederationBanlist200ResponsePayloadEntriesInner addedAt(@jakarta.annotation.Nonnull Long addedAt) {
     this.addedAt = addedAt;
     return this;
   }
@@ -111,17 +111,17 @@ public class GetFederationBanlist200ResponsePayloadEntriesInner {
    * Get addedAt
    * @return addedAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ADDED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getAddedAt() {
     return addedAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ADDED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setAddedAt(@jakarta.annotation.Nullable Long addedAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setAddedAt(@jakarta.annotation.Nonnull Long addedAt) {
     this.addedAt = addedAt;
   }
 

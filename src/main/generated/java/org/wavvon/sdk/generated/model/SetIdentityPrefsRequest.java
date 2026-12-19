@@ -25,6 +25,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.Arrays;
+import org.wavvon.sdk.generated.model.SubkeyCert;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -33,16 +34,18 @@ import org.wavvon.sdk.generated.ApiClient;
  * SetIdentityPrefsRequest
  */
 @JsonPropertyOrder({
-  SetIdentityPrefsRequest.JSON_PROPERTY_MASTER_PUBKEY,
+  SetIdentityPrefsRequest.JSON_PROPERTY_IDENTITY_ID,
   SetIdentityPrefsRequest.JSON_PROPERTY_BLOB_VERSION,
   SetIdentityPrefsRequest.JSON_PROPERTY_CIPHERTEXT_HEX,
+  SetIdentityPrefsRequest.JSON_PROPERTY_SIGNER_PUBKEY,
+  SetIdentityPrefsRequest.JSON_PROPERTY_SIGNER_CERT,
   SetIdentityPrefsRequest.JSON_PROPERTY_SIGNATURE
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class SetIdentityPrefsRequest {
-  public static final String JSON_PROPERTY_MASTER_PUBKEY = "master_pubkey";
+  public static final String JSON_PROPERTY_IDENTITY_ID = "identity_id";
   @jakarta.annotation.Nonnull
-  private String masterPubkey;
+  private String identityId;
 
   public static final String JSON_PROPERTY_BLOB_VERSION = "blob_version";
   @jakarta.annotation.Nonnull
@@ -52,6 +55,14 @@ public class SetIdentityPrefsRequest {
   @jakarta.annotation.Nonnull
   private String ciphertextHex;
 
+  public static final String JSON_PROPERTY_SIGNER_PUBKEY = "signer_pubkey";
+  @jakarta.annotation.Nonnull
+  private String signerPubkey;
+
+  public static final String JSON_PROPERTY_SIGNER_CERT = "signer_cert";
+  @jakarta.annotation.Nonnull
+  private SubkeyCert signerCert;
+
   public static final String JSON_PROPERTY_SIGNATURE = "signature";
   @jakarta.annotation.Nonnull
   private String signature;
@@ -59,27 +70,27 @@ public class SetIdentityPrefsRequest {
   public SetIdentityPrefsRequest() { 
   }
 
-  public SetIdentityPrefsRequest masterPubkey(@jakarta.annotation.Nonnull String masterPubkey) {
-    this.masterPubkey = masterPubkey;
+  public SetIdentityPrefsRequest identityId(@jakarta.annotation.Nonnull String identityId) {
+    this.identityId = identityId;
     return this;
   }
 
   /**
-   * Get masterPubkey
-   * @return masterPubkey
+   * Get identityId
+   * @return identityId
    */
   @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_MASTER_PUBKEY)
+  @JsonProperty(JSON_PROPERTY_IDENTITY_ID)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public String getMasterPubkey() {
-    return masterPubkey;
+  public String getIdentityId() {
+    return identityId;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_MASTER_PUBKEY)
+  @JsonProperty(JSON_PROPERTY_IDENTITY_ID)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setMasterPubkey(@jakarta.annotation.Nonnull String masterPubkey) {
-    this.masterPubkey = masterPubkey;
+  public void setIdentityId(@jakarta.annotation.Nonnull String identityId) {
+    this.identityId = identityId;
   }
 
 
@@ -131,6 +142,54 @@ public class SetIdentityPrefsRequest {
   }
 
 
+  public SetIdentityPrefsRequest signerPubkey(@jakarta.annotation.Nonnull String signerPubkey) {
+    this.signerPubkey = signerPubkey;
+    return this;
+  }
+
+  /**
+   * Get signerPubkey
+   * @return signerPubkey
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_SIGNER_PUBKEY)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public String getSignerPubkey() {
+    return signerPubkey;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_SIGNER_PUBKEY)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setSignerPubkey(@jakarta.annotation.Nonnull String signerPubkey) {
+    this.signerPubkey = signerPubkey;
+  }
+
+
+  public SetIdentityPrefsRequest signerCert(@jakarta.annotation.Nonnull SubkeyCert signerCert) {
+    this.signerCert = signerCert;
+    return this;
+  }
+
+  /**
+   * Get signerCert
+   * @return signerCert
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_SIGNER_CERT)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public SubkeyCert getSignerCert() {
+    return signerCert;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_SIGNER_CERT)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setSignerCert(@jakarta.annotation.Nonnull SubkeyCert signerCert) {
+    this.signerCert = signerCert;
+  }
+
+
   public SetIdentityPrefsRequest signature(@jakarta.annotation.Nonnull String signature) {
     this.signature = signature;
     return this;
@@ -167,24 +226,28 @@ public class SetIdentityPrefsRequest {
       return false;
     }
     SetIdentityPrefsRequest setIdentityPrefsRequest = (SetIdentityPrefsRequest) o;
-    return Objects.equals(this.masterPubkey, setIdentityPrefsRequest.masterPubkey) &&
+    return Objects.equals(this.identityId, setIdentityPrefsRequest.identityId) &&
         Objects.equals(this.blobVersion, setIdentityPrefsRequest.blobVersion) &&
         Objects.equals(this.ciphertextHex, setIdentityPrefsRequest.ciphertextHex) &&
+        Objects.equals(this.signerPubkey, setIdentityPrefsRequest.signerPubkey) &&
+        Objects.equals(this.signerCert, setIdentityPrefsRequest.signerCert) &&
         Objects.equals(this.signature, setIdentityPrefsRequest.signature);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(masterPubkey, blobVersion, ciphertextHex, signature);
+    return Objects.hash(identityId, blobVersion, ciphertextHex, signerPubkey, signerCert, signature);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class SetIdentityPrefsRequest {\n");
-    sb.append("    masterPubkey: ").append(toIndentedString(masterPubkey)).append("\n");
+    sb.append("    identityId: ").append(toIndentedString(identityId)).append("\n");
     sb.append("    blobVersion: ").append(toIndentedString(blobVersion)).append("\n");
     sb.append("    ciphertextHex: ").append(toIndentedString(ciphertextHex)).append("\n");
+    sb.append("    signerPubkey: ").append(toIndentedString(signerPubkey)).append("\n");
+    sb.append("    signerCert: ").append(toIndentedString(signerCert)).append("\n");
     sb.append("    signature: ").append(toIndentedString(signature)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -233,9 +296,9 @@ public class SetIdentityPrefsRequest {
 
     StringJoiner joiner = new StringJoiner("&");
 
-    // add `master_pubkey` to the URL query string
-    if (getMasterPubkey() != null) {
-      joiner.add(String.format("%smaster_pubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMasterPubkey()))));
+    // add `identity_id` to the URL query string
+    if (getIdentityId() != null) {
+      joiner.add(String.format("%sidentity_id%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIdentityId()))));
     }
 
     // add `blob_version` to the URL query string
@@ -246,6 +309,16 @@ public class SetIdentityPrefsRequest {
     // add `ciphertext_hex` to the URL query string
     if (getCiphertextHex() != null) {
       joiner.add(String.format("%sciphertext_hex%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCiphertextHex()))));
+    }
+
+    // add `signer_pubkey` to the URL query string
+    if (getSignerPubkey() != null) {
+      joiner.add(String.format("%ssigner_pubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSignerPubkey()))));
+    }
+
+    // add `signer_cert` to the URL query string
+    if (getSignerCert() != null) {
+      joiner.add(getSignerCert().toUrlQueryString(prefix + "signer_cert" + suffix));
     }
 
     // add `signature` to the URL query string

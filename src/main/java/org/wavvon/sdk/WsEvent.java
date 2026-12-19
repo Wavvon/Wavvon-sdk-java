@@ -29,6 +29,9 @@ public sealed interface WsEvent
         WsEvent.AppOpen,
         WsEvent.AppClose,
         WsEvent.MiniAppMessage,
+        WsEvent.IdentityControlChanged,
+        WsEvent.IdentityRecoveryRequested,
+        WsEvent.RecoveryApprovalRequested,
         WsEvent.Unknown {
 
   /**
@@ -226,6 +229,64 @@ public sealed interface WsEvent
       implements WsEvent {}
 
   /**
+   * {@code identity_control_changed}: an identity this program talks to, or its own, has a new
+   * control record. Read its chain again ({@link Devices#handleEvent(WsEvent)} does).
+   *
+   * @param identityId the identity
+   * @param sequence its new control sequence
+   */
+  record IdentityControlChanged(String identityId, long sequence) implements WsEvent {}
+
+  /**
+   * {@code identity_recovery_requested}: someone opened a recovery of this program's identity at a
+   * home hub. A program has no recovery policy, so this is a notice only.
+   *
+   * @param identityId the identity
+   * @param requestId the request
+   * @param requestHash its hash
+   * @param runningHub the key of the hub the request runs at
+   * @param deviceLabel the name of the device asking
+   * @param openedAt Unix seconds
+   * @param waitEndsAt when the waiting period ends, Unix seconds, or null when unknown
+   */
+  record IdentityRecoveryRequested(
+      String identityId,
+      String requestId,
+      String requestHash,
+      String runningHub,
+      String deviceLabel,
+      long openedAt,
+      Long waitEndsAt)
+      implements WsEvent {}
+
+  /**
+   * {@code recovery_approval_requested}: this identity is a friend guardian of {@code identityId},
+   * whose recovery asks for its approval. The SDK signs no approval: answering is a person's
+   * decision.
+   *
+   * @param friendId this identity, as the guardian
+   * @param identityId the identity being recovered
+   * @param requestId the request
+   * @param requestHash its hash
+   * @param factorId the guardian factor
+   * @param salt the factor's salt, hex
+   * @param runningHubUrl where the request runs
+   * @param deviceLabel the name of the device asking
+   * @param openedAt Unix seconds
+   */
+  record RecoveryApprovalRequested(
+      String friendId,
+      String identityId,
+      String requestId,
+      String requestHash,
+      String factorId,
+      String salt,
+      String runningHubUrl,
+      String deviceLabel,
+      long openedAt)
+      implements WsEvent {}
+
+  /**
    * A frame this SDK does not model.
    *
    * @param rawType the frame's own {@code type}, {@code "binary"} for a binary frame, {@code ""} if
@@ -254,7 +315,10 @@ public sealed interface WsEvent
           Map.entry("app_launch", AppLaunch.class),
           Map.entry("app_open", AppOpen.class),
           Map.entry("app_close", AppClose.class),
-          Map.entry("mini_app_message", MiniAppMessage.class));
+          Map.entry("mini_app_message", MiniAppMessage.class),
+          Map.entry("identity_control_changed", IdentityControlChanged.class),
+          Map.entry("identity_recovery_requested", IdentityRecoveryRequested.class),
+          Map.entry("recovery_approval_requested", RecoveryApprovalRequested.class));
 
   /**
    * Turns one text frame into a typed event.

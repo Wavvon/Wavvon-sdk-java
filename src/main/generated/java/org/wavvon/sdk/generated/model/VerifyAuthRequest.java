@@ -29,6 +29,7 @@ import java.util.Arrays;
 import java.util.List;
 import org.wavvon.sdk.generated.model.AllianceVoiceGrant;
 import org.wavvon.sdk.generated.model.Certification;
+import org.wavvon.sdk.generated.model.ControlRecord;
 import org.wavvon.sdk.generated.model.SubkeyCert;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
@@ -45,6 +46,7 @@ import org.wavvon.sdk.generated.ApiClient;
   VerifyAuthRequest.JSON_PROPERTY_SECURITY_NONCE,
   VerifyAuthRequest.JSON_PROPERTY_SECURITY_LEVEL,
   VerifyAuthRequest.JSON_PROPERTY_SUBKEY_CERT,
+  VerifyAuthRequest.JSON_PROPERTY_CONTROL_CHAIN,
   VerifyAuthRequest.JSON_PROPERTY_CHALLENGE_TOKEN,
   VerifyAuthRequest.JSON_PROPERTY_IS_HUB,
   VerifyAuthRequest.JSON_PROPERTY_CERTIFICATIONS,
@@ -79,6 +81,10 @@ public class VerifyAuthRequest {
   public static final String JSON_PROPERTY_SUBKEY_CERT = "subkey_cert";
   @jakarta.annotation.Nullable
   private SubkeyCert subkeyCert;
+
+  public static final String JSON_PROPERTY_CONTROL_CHAIN = "control_chain";
+  @jakarta.annotation.Nullable
+  private List<ControlRecord> controlChain = new ArrayList<>();
 
   public static final String JSON_PROPERTY_CHALLENGE_TOKEN = "challenge_token";
   @jakarta.annotation.Nullable
@@ -249,7 +255,7 @@ public class VerifyAuthRequest {
   }
 
   /**
-   * Multi-device: links a device subkey to a master key
+   * Multi-device: links a device subkey to an identity. Needs &#x60;control_chain&#x60; unless the hub already holds the chain (401 otherwise). The hub judges the cert against the higher of the two chains.
    * @return subkeyCert
    */
   @jakarta.annotation.Nullable
@@ -264,6 +270,38 @@ public class VerifyAuthRequest {
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public void setSubkeyCert(@jakarta.annotation.Nullable SubkeyCert subkeyCert) {
     this.subkeyCert = subkeyCert;
+  }
+
+
+  public VerifyAuthRequest controlChain(@jakarta.annotation.Nullable List<ControlRecord> controlChain) {
+    this.controlChain = controlChain;
+    return this;
+  }
+
+  public VerifyAuthRequest addControlChainItem(ControlRecord controlChainItem) {
+    if (this.controlChain == null) {
+      this.controlChain = new ArrayList<>();
+    }
+    this.controlChain.add(controlChainItem);
+    return this;
+  }
+
+  /**
+   * The control chain the cert was issued under, genesis first.
+   * @return controlChain
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_CONTROL_CHAIN)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<ControlRecord> getControlChain() {
+    return controlChain;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_CONTROL_CHAIN)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setControlChain(@jakarta.annotation.Nullable List<ControlRecord> controlChain) {
+    this.controlChain = controlChain;
   }
 
 
@@ -390,6 +428,7 @@ public class VerifyAuthRequest {
         Objects.equals(this.securityNonce, verifyAuthRequest.securityNonce) &&
         Objects.equals(this.securityLevel, verifyAuthRequest.securityLevel) &&
         Objects.equals(this.subkeyCert, verifyAuthRequest.subkeyCert) &&
+        Objects.equals(this.controlChain, verifyAuthRequest.controlChain) &&
         Objects.equals(this.challengeToken, verifyAuthRequest.challengeToken) &&
         Objects.equals(this.isHub, verifyAuthRequest.isHub) &&
         Objects.equals(this.certifications, verifyAuthRequest.certifications) &&
@@ -398,7 +437,7 @@ public class VerifyAuthRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(publicKey, challenge, signature, inviteCode, securityNonce, securityLevel, subkeyCert, challengeToken, isHub, certifications, allianceVoiceGrant);
+    return Objects.hash(publicKey, challenge, signature, inviteCode, securityNonce, securityLevel, subkeyCert, controlChain, challengeToken, isHub, certifications, allianceVoiceGrant);
   }
 
   @Override
@@ -412,6 +451,7 @@ public class VerifyAuthRequest {
     sb.append("    securityNonce: ").append(toIndentedString(securityNonce)).append("\n");
     sb.append("    securityLevel: ").append(toIndentedString(securityLevel)).append("\n");
     sb.append("    subkeyCert: ").append(toIndentedString(subkeyCert)).append("\n");
+    sb.append("    controlChain: ").append(toIndentedString(controlChain)).append("\n");
     sb.append("    challengeToken: ").append(toIndentedString(challengeToken)).append("\n");
     sb.append("    isHub: ").append(toIndentedString(isHub)).append("\n");
     sb.append("    certifications: ").append(toIndentedString(certifications)).append("\n");
@@ -496,6 +536,16 @@ public class VerifyAuthRequest {
     // add `subkey_cert` to the URL query string
     if (getSubkeyCert() != null) {
       joiner.add(getSubkeyCert().toUrlQueryString(prefix + "subkey_cert" + suffix));
+    }
+
+    // add `control_chain` to the URL query string
+    if (getControlChain() != null) {
+      for (int i = 0; i < getControlChain().size(); i++) {
+        if (getControlChain().get(i) != null) {
+          joiner.add(getControlChain().get(i).toUrlQueryString(String.format("%scontrol_chain%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
     }
 
     // add `challenge_token` to the URL query string

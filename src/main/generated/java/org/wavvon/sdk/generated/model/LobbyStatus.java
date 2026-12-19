@@ -42,12 +42,10 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class LobbyStatus {
   /**
-   * Gets or Sets status
+   * &#x60;lobby&#x60; while the session is confined to the lobby and the level is unmet; &#x60;member&#x60; otherwise. It follows the session&#39;s scope: asking with the level met (or the floor lowered) releases a confined session, so a client never sees &#x60;member&#x60; while member routes still answer 403 &#x60;lobby_scope_confined&#x60;.
    */
   public enum StatusEnum {
     LOBBY(String.valueOf("lobby")),
-    
-    PROMOTED(String.valueOf("promoted")),
     
     MEMBER(String.valueOf("member"));
 
@@ -79,15 +77,15 @@ public class LobbyStatus {
   }
 
   public static final String JSON_PROPERTY_STATUS = "status";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private StatusEnum status;
 
   public static final String JSON_PROPERTY_REQUIRED_LEVEL = "required_level";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Integer requiredLevel;
 
   public static final String JSON_PROPERTY_CURRENT_LEVEL = "current_level";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Integer currentLevel;
 
   public static final String JSON_PROPERTY_ENTERED_AT = "entered_at";
@@ -101,31 +99,31 @@ public class LobbyStatus {
   public LobbyStatus() { 
   }
 
-  public LobbyStatus status(@jakarta.annotation.Nullable StatusEnum status) {
+  public LobbyStatus status(@jakarta.annotation.Nonnull StatusEnum status) {
     this.status = status;
     return this;
   }
 
   /**
-   * Get status
+   * &#x60;lobby&#x60; while the session is confined to the lobby and the level is unmet; &#x60;member&#x60; otherwise. It follows the session&#39;s scope: asking with the level met (or the floor lowered) releases a confined session, so a client never sees &#x60;member&#x60; while member routes still answer 403 &#x60;lobby_scope_confined&#x60;.
    * @return status
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_STATUS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public StatusEnum getStatus() {
     return status;
   }
 
 
   @JsonProperty(JSON_PROPERTY_STATUS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setStatus(@jakarta.annotation.Nullable StatusEnum status) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setStatus(@jakarta.annotation.Nonnull StatusEnum status) {
     this.status = status;
   }
 
 
-  public LobbyStatus requiredLevel(@jakarta.annotation.Nullable Integer requiredLevel) {
+  public LobbyStatus requiredLevel(@jakarta.annotation.Nonnull Integer requiredLevel) {
     this.requiredLevel = requiredLevel;
     return this;
   }
@@ -134,22 +132,22 @@ public class LobbyStatus {
    * Get requiredLevel
    * @return requiredLevel
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_REQUIRED_LEVEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Integer getRequiredLevel() {
     return requiredLevel;
   }
 
 
   @JsonProperty(JSON_PROPERTY_REQUIRED_LEVEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setRequiredLevel(@jakarta.annotation.Nullable Integer requiredLevel) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setRequiredLevel(@jakarta.annotation.Nonnull Integer requiredLevel) {
     this.requiredLevel = requiredLevel;
   }
 
 
-  public LobbyStatus currentLevel(@jakarta.annotation.Nullable Integer currentLevel) {
+  public LobbyStatus currentLevel(@jakarta.annotation.Nonnull Integer currentLevel) {
     this.currentLevel = currentLevel;
     return this;
   }
@@ -158,17 +156,17 @@ public class LobbyStatus {
    * Get currentLevel
    * @return currentLevel
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CURRENT_LEVEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Integer getCurrentLevel() {
     return currentLevel;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CURRENT_LEVEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCurrentLevel(@jakarta.annotation.Nullable Integer currentLevel) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCurrentLevel(@jakarta.annotation.Nonnull Integer currentLevel) {
     this.currentLevel = currentLevel;
   }
 
@@ -184,14 +182,14 @@ public class LobbyStatus {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_ENTERED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getEnteredAt() {
     return enteredAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ENTERED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setEnteredAt(@jakarta.annotation.Nullable Long enteredAt) {
     this.enteredAt = enteredAt;
   }
@@ -208,14 +206,14 @@ public class LobbyStatus {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_WELCOME_MD)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getWelcomeMd() {
     return welcomeMd;
   }
 
 
   @JsonProperty(JSON_PROPERTY_WELCOME_MD)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setWelcomeMd(@jakarta.annotation.Nullable String welcomeMd) {
     this.welcomeMd = welcomeMd;
   }

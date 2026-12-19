@@ -50,7 +50,7 @@ public class RenameAdminEmojiRequest {
   }
 
   /**
-   * Get name
+   * Not empty, checked by the hub.
    * @return name
    */
   @jakarta.annotation.Nonnull

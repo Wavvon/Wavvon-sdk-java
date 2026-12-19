@@ -19,8 +19,9 @@ import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.CreateChannelPollRequest;
-import org.wavvon.sdk.generated.model.GetPoll200Response;
-import org.wavvon.sdk.generated.model.ListChannelPolls200ResponseInner;
+import org.wavvon.sdk.generated.model.Poll;
+import org.wavvon.sdk.generated.model.PollDetail;
+import org.wavvon.sdk.generated.model.PollListItem;
 import org.wavvon.sdk.generated.model.VotePollRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -90,10 +91,12 @@ public class PollsApi {
    * Also posts a system card message into the channel. At least 2 options required.
    * @param channelId  (required)
    * @param createChannelPollRequest  (required)
+   * @return Poll
    * @throws ApiException if fails to make API call
    */
-  public void createChannelPoll(String channelId, CreateChannelPollRequest createChannelPollRequest) throws ApiException {
-    createChannelPollWithHttpInfo(channelId, createChannelPollRequest);
+  public Poll createChannelPoll(String channelId, CreateChannelPollRequest createChannelPollRequest) throws ApiException {
+    ApiResponse<Poll> localVarResponse = createChannelPollWithHttpInfo(channelId, createChannelPollRequest);
+    return localVarResponse.getData();
   }
 
   /**
@@ -101,10 +104,10 @@ public class PollsApi {
    * Also posts a system card message into the channel. At least 2 options required.
    * @param channelId  (required)
    * @param createChannelPollRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;Poll&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> createChannelPollWithHttpInfo(String channelId, CreateChannelPollRequest createChannelPollRequest) throws ApiException {
+  public ApiResponse<Poll> createChannelPollWithHttpInfo(String channelId, CreateChannelPollRequest createChannelPollRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createChannelPollRequestBuilder(channelId, createChannelPollRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -117,17 +120,23 @@ public class PollsApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("createChannelPoll", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Poll>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Poll>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Poll>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -253,11 +262,11 @@ public class PollsApi {
    * Get a poll with vote totals and the caller&#39;s vote
    * 
    * @param pollId  (required)
-   * @return GetPoll200Response
+   * @return PollDetail
    * @throws ApiException if fails to make API call
    */
-  public GetPoll200Response getPoll(String pollId) throws ApiException {
-    ApiResponse<GetPoll200Response> localVarResponse = getPollWithHttpInfo(pollId);
+  public PollDetail getPoll(String pollId) throws ApiException {
+    ApiResponse<PollDetail> localVarResponse = getPollWithHttpInfo(pollId);
     return localVarResponse.getData();
   }
 
@@ -265,10 +274,10 @@ public class PollsApi {
    * Get a poll with vote totals and the caller&#39;s vote
    * 
    * @param pollId  (required)
-   * @return ApiResponse&lt;GetPoll200Response&gt;
+   * @return ApiResponse&lt;PollDetail&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<GetPoll200Response> getPollWithHttpInfo(String pollId) throws ApiException {
+  public ApiResponse<PollDetail> getPollWithHttpInfo(String pollId) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getPollRequestBuilder(pollId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -282,7 +291,7 @@ public class PollsApi {
           throw getApiException("getPoll", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<GetPoll200Response>(
+          return new ApiResponse<PollDetail>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -292,10 +301,10 @@ public class PollsApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<GetPoll200Response>(
+        return new ApiResponse<PollDetail>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetPoll200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<PollDetail>() {})
         );
       } finally {
       }
@@ -339,11 +348,11 @@ public class PollsApi {
    * @param channelId  (required)
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;id&#x60; of the previous page&#39;s last row. (optional)
-   * @return List&lt;ListChannelPolls200ResponseInner&gt;
+   * @return List&lt;PollListItem&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListChannelPolls200ResponseInner> listChannelPolls(String channelId, Long limit, String cursor) throws ApiException {
-    ApiResponse<List<ListChannelPolls200ResponseInner>> localVarResponse = listChannelPollsWithHttpInfo(channelId, limit, cursor);
+  public List<PollListItem> listChannelPolls(String channelId, Long limit, String cursor) throws ApiException {
+    ApiResponse<List<PollListItem>> localVarResponse = listChannelPollsWithHttpInfo(channelId, limit, cursor);
     return localVarResponse.getData();
   }
 
@@ -353,10 +362,10 @@ public class PollsApi {
    * @param channelId  (required)
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;id&#x60; of the previous page&#39;s last row. (optional)
-   * @return ApiResponse&lt;List&lt;ListChannelPolls200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;PollListItem&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListChannelPolls200ResponseInner>> listChannelPollsWithHttpInfo(String channelId, Long limit, String cursor) throws ApiException {
+  public ApiResponse<List<PollListItem>> listChannelPollsWithHttpInfo(String channelId, Long limit, String cursor) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listChannelPollsRequestBuilder(channelId, limit, cursor);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -370,7 +379,7 @@ public class PollsApi {
           throw getApiException("listChannelPolls", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListChannelPolls200ResponseInner>>(
+          return new ApiResponse<List<PollListItem>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -380,10 +389,10 @@ public class PollsApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListChannelPolls200ResponseInner>>(
+        return new ApiResponse<List<PollListItem>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListChannelPolls200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<PollListItem>>() {})
         );
       } finally {
       }

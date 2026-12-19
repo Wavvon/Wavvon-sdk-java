@@ -18,13 +18,13 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
+import org.wavvon.sdk.generated.model.CertIssuance;
+import org.wavvon.sdk.generated.model.CertSettings;
 import org.wavvon.sdk.generated.model.CertType;
 import org.wavvon.sdk.generated.model.Certification;
 import org.wavvon.sdk.generated.model.CreateAdminCertBadgeRequest;
 import org.wavvon.sdk.generated.model.CreateCertTypeRequest;
 import org.wavvon.sdk.generated.model.IssueAdminCertRequest;
-import org.wavvon.sdk.generated.model.ListAdminCerts200ResponseInner;
-import org.wavvon.sdk.generated.model.ListAdminSettingsCerts200Response;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsCertsRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -447,11 +447,11 @@ public class CertificationsApi {
    * 
    * @param limit  (optional, default to 100)
    * @param cursor The &#x60;id&#x60; of the last issuance of the previous page (optional)
-   * @return List&lt;ListAdminCerts200ResponseInner&gt;
+   * @return List&lt;CertIssuance&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListAdminCerts200ResponseInner> listAdminCerts(Long limit, String cursor) throws ApiException {
-    ApiResponse<List<ListAdminCerts200ResponseInner>> localVarResponse = listAdminCertsWithHttpInfo(limit, cursor);
+  public List<CertIssuance> listAdminCerts(Long limit, String cursor) throws ApiException {
+    ApiResponse<List<CertIssuance>> localVarResponse = listAdminCertsWithHttpInfo(limit, cursor);
     return localVarResponse.getData();
   }
 
@@ -460,10 +460,10 @@ public class CertificationsApi {
    * 
    * @param limit  (optional, default to 100)
    * @param cursor The &#x60;id&#x60; of the last issuance of the previous page (optional)
-   * @return ApiResponse&lt;List&lt;ListAdminCerts200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;CertIssuance&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListAdminCerts200ResponseInner>> listAdminCertsWithHttpInfo(Long limit, String cursor) throws ApiException {
+  public ApiResponse<List<CertIssuance>> listAdminCertsWithHttpInfo(Long limit, String cursor) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAdminCertsRequestBuilder(limit, cursor);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -477,7 +477,7 @@ public class CertificationsApi {
           throw getApiException("listAdminCerts", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListAdminCerts200ResponseInner>>(
+          return new ApiResponse<List<CertIssuance>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -487,10 +487,10 @@ public class CertificationsApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListAdminCerts200ResponseInner>>(
+        return new ApiResponse<List<CertIssuance>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListAdminCerts200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<CertIssuance>>() {})
         );
       } finally {
       }
@@ -543,21 +543,21 @@ public class CertificationsApi {
   /**
    * Get certification settings (admin)
    * 
-   * @return ListAdminSettingsCerts200Response
+   * @return CertSettings
    * @throws ApiException if fails to make API call
    */
-  public ListAdminSettingsCerts200Response listAdminSettingsCerts() throws ApiException {
-    ApiResponse<ListAdminSettingsCerts200Response> localVarResponse = listAdminSettingsCertsWithHttpInfo();
+  public CertSettings listAdminSettingsCerts() throws ApiException {
+    ApiResponse<CertSettings> localVarResponse = listAdminSettingsCertsWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * Get certification settings (admin)
    * 
-   * @return ApiResponse&lt;ListAdminSettingsCerts200Response&gt;
+   * @return ApiResponse&lt;CertSettings&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ListAdminSettingsCerts200Response> listAdminSettingsCertsWithHttpInfo() throws ApiException {
+  public ApiResponse<CertSettings> listAdminSettingsCertsWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAdminSettingsCertsRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -571,7 +571,7 @@ public class CertificationsApi {
           throw getApiException("listAdminSettingsCerts", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<ListAdminSettingsCerts200Response>(
+          return new ApiResponse<CertSettings>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -581,10 +581,10 @@ public class CertificationsApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<ListAdminSettingsCerts200Response>(
+        return new ApiResponse<CertSettings>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ListAdminSettingsCerts200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CertSettings>() {})
         );
       } finally {
       }

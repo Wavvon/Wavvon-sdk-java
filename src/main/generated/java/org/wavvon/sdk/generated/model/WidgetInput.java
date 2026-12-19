@@ -43,9 +43,15 @@ import org.wavvon.sdk.generated.ApiClient;
   WidgetInput.JSON_PROPERTY_VOICE_ROOMS,
   WidgetInput.JSON_PROPERTY_INVITE_CODE,
   WidgetInput.JSON_PROPERTY_BUTTON_LABEL,
+  WidgetInput.JSON_PROPERTY_ONLINE_LABEL,
+  WidgetInput.JSON_PROPERTY_MORE_LABEL,
   WidgetInput.JSON_PROPERTY_ACCENT,
   WidgetInput.JSON_PROPERTY_THEME,
-  WidgetInput.JSON_PROPERTY_LANG,
+  WidgetInput.JSON_PROPERTY_ORDER,
+  WidgetInput.JSON_PROPERTY_ALIGN,
+  WidgetInput.JSON_PROPERTY_BUTTON_PLACE,
+  WidgetInput.JSON_PROPERTY_DENSITY,
+  WidgetInput.JSON_PROPERTY_NOTE,
   WidgetInput.JSON_PROPERTY_WIDTH,
   WidgetInput.JSON_PROPERTY_HEIGHT
 })
@@ -120,6 +126,14 @@ public class WidgetInput {
   @jakarta.annotation.Nullable
   private String buttonLabel;
 
+  public static final String JSON_PROPERTY_ONLINE_LABEL = "online_label";
+  @jakarta.annotation.Nullable
+  private String onlineLabel;
+
+  public static final String JSON_PROPERTY_MORE_LABEL = "more_label";
+  @jakarta.annotation.Nullable
+  private String moreLabel;
+
   public static final String JSON_PROPERTY_ACCENT = "accent";
   @jakarta.annotation.Nullable
   private String accent;
@@ -166,20 +180,18 @@ public class WidgetInput {
   private ThemeEnum theme = ThemeEnum.LIGHT;
 
   /**
-   * Gets or Sets lang
+   * Gets or Sets order
    */
-  public enum LangEnum {
-    EN(String.valueOf("en")),
+  public enum OrderEnum {
+    HEADER(String.valueOf("header")),
     
-    IT(String.valueOf("it")),
+    WHO(String.valueOf("who")),
     
-    ES(String.valueOf("es")),
-    
-    DE(String.valueOf("de"));
+    BUTTON(String.valueOf("button"));
 
     private String value;
 
-    LangEnum(String value) {
+    OrderEnum(String value) {
       this.value = value;
     }
 
@@ -194,8 +206,8 @@ public class WidgetInput {
     }
 
     @JsonCreator
-    public static LangEnum fromValue(String value) {
-      for (LangEnum b : LangEnum.values()) {
+    public static OrderEnum fromValue(String value) {
+      for (OrderEnum b : OrderEnum.values()) {
         if (b.value.equals(value)) {
           return b;
         }
@@ -204,9 +216,134 @@ public class WidgetInput {
     }
   }
 
-  public static final String JSON_PROPERTY_LANG = "lang";
+  public static final String JSON_PROPERTY_ORDER = "order";
   @jakarta.annotation.Nullable
-  private LangEnum lang = LangEnum.EN;
+  private List<OrderEnum> order = new ArrayList<>(Arrays.asList(OrderEnum.HEADER, OrderEnum.WHO, OrderEnum.BUTTON));
+
+  /**
+   * Gets or Sets align
+   */
+  public enum AlignEnum {
+    LEFT(String.valueOf("left")),
+    
+    CENTER(String.valueOf("center"));
+
+    private String value;
+
+    AlignEnum(String value) {
+      this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static AlignEnum fromValue(String value) {
+      for (AlignEnum b : AlignEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
+  }
+
+  public static final String JSON_PROPERTY_ALIGN = "align";
+  @jakarta.annotation.Nullable
+  private AlignEnum align = AlignEnum.LEFT;
+
+  /**
+   * Gets or Sets buttonPlace
+   */
+  public enum ButtonPlaceEnum {
+    BELOW_FULL(String.valueOf("below_full")),
+    
+    BELOW_COMPACT(String.valueOf("below_compact")),
+    
+    HEADER(String.valueOf("header"));
+
+    private String value;
+
+    ButtonPlaceEnum(String value) {
+      this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static ButtonPlaceEnum fromValue(String value) {
+      for (ButtonPlaceEnum b : ButtonPlaceEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
+  }
+
+  public static final String JSON_PROPERTY_BUTTON_PLACE = "button_place";
+  @jakarta.annotation.Nullable
+  private ButtonPlaceEnum buttonPlace = ButtonPlaceEnum.BELOW_COMPACT;
+
+  /**
+   * Gets or Sets density
+   */
+  public enum DensityEnum {
+    COMPACT(String.valueOf("compact")),
+    
+    NORMAL(String.valueOf("normal")),
+    
+    ROOMY(String.valueOf("roomy"));
+
+    private String value;
+
+    DensityEnum(String value) {
+      this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static DensityEnum fromValue(String value) {
+      for (DensityEnum b : DensityEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
+  }
+
+  public static final String JSON_PROPERTY_DENSITY = "density";
+  @jakarta.annotation.Nullable
+  private DensityEnum density = DensityEnum.NORMAL;
+
+  public static final String JSON_PROPERTY_NOTE = "note";
+  @jakarta.annotation.Nullable
+  private String note;
 
   public static final String JSON_PROPERTY_WIDTH = "width";
   @jakarta.annotation.Nullable
@@ -225,7 +362,7 @@ public class WidgetInput {
   }
 
   /**
-   * Required to save; a preview needs none.
+   * 1 to 64 characters to save (the hub refuses an empty name with 400); a preview takes an empty one.
    * @return name
    */
   @jakarta.annotation.Nullable
@@ -403,7 +540,7 @@ public class WidgetInput {
   }
 
   /**
-   * Get buttonLabel
+   * Trimmed; empty is none.
    * @return buttonLabel
    */
   @jakarta.annotation.Nullable
@@ -418,6 +555,54 @@ public class WidgetInput {
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public void setButtonLabel(@jakarta.annotation.Nullable String buttonLabel) {
     this.buttonLabel = buttonLabel;
+  }
+
+
+  public WidgetInput onlineLabel(@jakarta.annotation.Nullable String onlineLabel) {
+    this.onlineLabel = onlineLabel;
+    return this;
+  }
+
+  /**
+   * Trimmed; empty is none.
+   * @return onlineLabel
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ONLINE_LABEL)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getOnlineLabel() {
+    return onlineLabel;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ONLINE_LABEL)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setOnlineLabel(@jakarta.annotation.Nullable String onlineLabel) {
+    this.onlineLabel = onlineLabel;
+  }
+
+
+  public WidgetInput moreLabel(@jakarta.annotation.Nullable String moreLabel) {
+    this.moreLabel = moreLabel;
+    return this;
+  }
+
+  /**
+   * Trimmed; empty is none.
+   * @return moreLabel
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_MORE_LABEL)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getMoreLabel() {
+    return moreLabel;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_MORE_LABEL)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setMoreLabel(@jakarta.annotation.Nullable String moreLabel) {
+    this.moreLabel = moreLabel;
   }
 
 
@@ -469,27 +654,131 @@ public class WidgetInput {
   }
 
 
-  public WidgetInput lang(@jakarta.annotation.Nullable LangEnum lang) {
-    this.lang = lang;
+  public WidgetInput order(@jakarta.annotation.Nullable List<OrderEnum> order) {
+    this.order = order;
+    return this;
+  }
+
+  public WidgetInput addOrderItem(OrderEnum orderItem) {
+    if (this.order == null) {
+      this.order = new ArrayList<>(Arrays.asList(OrderEnum.HEADER, OrderEnum.WHO, OrderEnum.BUTTON));
+    }
+    this.order.add(orderItem);
     return this;
   }
 
   /**
-   * Get lang
-   * @return lang
+   * Capability &#x60;hub.widgets.layout&#x60;, as are the fields below and the two labels above.
+   * @return order
    */
   @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_LANG)
+  @JsonProperty(JSON_PROPERTY_ORDER)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public LangEnum getLang() {
-    return lang;
+  public List<OrderEnum> getOrder() {
+    return order;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_LANG)
+  @JsonProperty(JSON_PROPERTY_ORDER)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setLang(@jakarta.annotation.Nullable LangEnum lang) {
-    this.lang = lang;
+  public void setOrder(@jakarta.annotation.Nullable List<OrderEnum> order) {
+    this.order = order;
+  }
+
+
+  public WidgetInput align(@jakarta.annotation.Nullable AlignEnum align) {
+    this.align = align;
+    return this;
+  }
+
+  /**
+   * Get align
+   * @return align
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ALIGN)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public AlignEnum getAlign() {
+    return align;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ALIGN)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setAlign(@jakarta.annotation.Nullable AlignEnum align) {
+    this.align = align;
+  }
+
+
+  public WidgetInput buttonPlace(@jakarta.annotation.Nullable ButtonPlaceEnum buttonPlace) {
+    this.buttonPlace = buttonPlace;
+    return this;
+  }
+
+  /**
+   * Get buttonPlace
+   * @return buttonPlace
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_BUTTON_PLACE)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public ButtonPlaceEnum getButtonPlace() {
+    return buttonPlace;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_BUTTON_PLACE)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setButtonPlace(@jakarta.annotation.Nullable ButtonPlaceEnum buttonPlace) {
+    this.buttonPlace = buttonPlace;
+  }
+
+
+  public WidgetInput density(@jakarta.annotation.Nullable DensityEnum density) {
+    this.density = density;
+    return this;
+  }
+
+  /**
+   * Get density
+   * @return density
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_DENSITY)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public DensityEnum getDensity() {
+    return density;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_DENSITY)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setDensity(@jakarta.annotation.Nullable DensityEnum density) {
+    this.density = density;
+  }
+
+
+  public WidgetInput note(@jakarta.annotation.Nullable String note) {
+    this.note = note;
+    return this;
+  }
+
+  /**
+   * Trimmed; empty is none.
+   * @return note
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_NOTE)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getNote() {
+    return note;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_NOTE)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setNote(@jakarta.annotation.Nullable String note) {
+    this.note = note;
   }
 
 
@@ -565,16 +854,22 @@ public class WidgetInput {
         Objects.equals(this.voiceRooms, widgetInput.voiceRooms) &&
         Objects.equals(this.inviteCode, widgetInput.inviteCode) &&
         Objects.equals(this.buttonLabel, widgetInput.buttonLabel) &&
+        Objects.equals(this.onlineLabel, widgetInput.onlineLabel) &&
+        Objects.equals(this.moreLabel, widgetInput.moreLabel) &&
         Objects.equals(this.accent, widgetInput.accent) &&
         Objects.equals(this.theme, widgetInput.theme) &&
-        Objects.equals(this.lang, widgetInput.lang) &&
+        Objects.equals(this.order, widgetInput.order) &&
+        Objects.equals(this.align, widgetInput.align) &&
+        Objects.equals(this.buttonPlace, widgetInput.buttonPlace) &&
+        Objects.equals(this.density, widgetInput.density) &&
+        Objects.equals(this.note, widgetInput.note) &&
         Objects.equals(this.width, widgetInput.width) &&
         Objects.equals(this.height, widgetInput.height);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, mode, showBanner, avatars, maxNames, voiceRooms, inviteCode, buttonLabel, accent, theme, lang, width, height);
+    return Objects.hash(name, mode, showBanner, avatars, maxNames, voiceRooms, inviteCode, buttonLabel, onlineLabel, moreLabel, accent, theme, order, align, buttonPlace, density, note, width, height);
   }
 
   @Override
@@ -589,9 +884,15 @@ public class WidgetInput {
     sb.append("    voiceRooms: ").append(toIndentedString(voiceRooms)).append("\n");
     sb.append("    inviteCode: ").append(toIndentedString(inviteCode)).append("\n");
     sb.append("    buttonLabel: ").append(toIndentedString(buttonLabel)).append("\n");
+    sb.append("    onlineLabel: ").append(toIndentedString(onlineLabel)).append("\n");
+    sb.append("    moreLabel: ").append(toIndentedString(moreLabel)).append("\n");
     sb.append("    accent: ").append(toIndentedString(accent)).append("\n");
     sb.append("    theme: ").append(toIndentedString(theme)).append("\n");
-    sb.append("    lang: ").append(toIndentedString(lang)).append("\n");
+    sb.append("    order: ").append(toIndentedString(order)).append("\n");
+    sb.append("    align: ").append(toIndentedString(align)).append("\n");
+    sb.append("    buttonPlace: ").append(toIndentedString(buttonPlace)).append("\n");
+    sb.append("    density: ").append(toIndentedString(density)).append("\n");
+    sb.append("    note: ").append(toIndentedString(note)).append("\n");
     sb.append("    width: ").append(toIndentedString(width)).append("\n");
     sb.append("    height: ").append(toIndentedString(height)).append("\n");
     sb.append("}");
@@ -685,6 +986,16 @@ public class WidgetInput {
       joiner.add(String.format("%sbutton_label%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getButtonLabel()))));
     }
 
+    // add `online_label` to the URL query string
+    if (getOnlineLabel() != null) {
+      joiner.add(String.format("%sonline_label%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getOnlineLabel()))));
+    }
+
+    // add `more_label` to the URL query string
+    if (getMoreLabel() != null) {
+      joiner.add(String.format("%smore_label%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMoreLabel()))));
+    }
+
     // add `accent` to the URL query string
     if (getAccent() != null) {
       joiner.add(String.format("%saccent%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAccent()))));
@@ -695,9 +1006,33 @@ public class WidgetInput {
       joiner.add(String.format("%stheme%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTheme()))));
     }
 
-    // add `lang` to the URL query string
-    if (getLang() != null) {
-      joiner.add(String.format("%slang%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getLang()))));
+    // add `order` to the URL query string
+    if (getOrder() != null) {
+      for (int i = 0; i < getOrder().size(); i++) {
+        joiner.add(String.format("%sorder%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
+            ApiClient.urlEncode(ApiClient.valueToString(getOrder().get(i)))));
+      }
+    }
+
+    // add `align` to the URL query string
+    if (getAlign() != null) {
+      joiner.add(String.format("%salign%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAlign()))));
+    }
+
+    // add `button_place` to the URL query string
+    if (getButtonPlace() != null) {
+      joiner.add(String.format("%sbutton_place%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getButtonPlace()))));
+    }
+
+    // add `density` to the URL query string
+    if (getDensity() != null) {
+      joiner.add(String.format("%sdensity%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getDensity()))));
+    }
+
+    // add `note` to the URL query string
+    if (getNote() != null) {
+      joiner.add(String.format("%snote%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getNote()))));
     }
 
     // add `width` to the URL query string

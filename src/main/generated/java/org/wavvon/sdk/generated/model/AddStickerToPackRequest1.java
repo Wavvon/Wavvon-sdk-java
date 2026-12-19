@@ -79,7 +79,7 @@ public class AddStickerToPackRequest1 {
   }
 
   /**
-   * Get name
+   * Cut to 32 characters by the hub.
    * @return name
    */
   @jakarta.annotation.Nullable

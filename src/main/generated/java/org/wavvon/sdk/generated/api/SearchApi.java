@@ -18,7 +18,7 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
-import org.wavvon.sdk.generated.model.Search200ResponseInner;
+import org.wavvon.sdk.generated.model.SearchResult;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -87,11 +87,11 @@ public class SearchApi {
    * Searches the hub message index across all text channels the caller is not banned from. Queries shorter than 2 characters return an empty array.
    * @param q  (required)
    * @param limit  (optional, default to 20)
-   * @return List&lt;Search200ResponseInner&gt;
+   * @return List&lt;SearchResult&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<Search200ResponseInner> search(String q, Long limit) throws ApiException {
-    ApiResponse<List<Search200ResponseInner>> localVarResponse = searchWithHttpInfo(q, limit);
+  public List<SearchResult> search(String q, Long limit) throws ApiException {
+    ApiResponse<List<SearchResult>> localVarResponse = searchWithHttpInfo(q, limit);
     return localVarResponse.getData();
   }
 
@@ -100,10 +100,10 @@ public class SearchApi {
    * Searches the hub message index across all text channels the caller is not banned from. Queries shorter than 2 characters return an empty array.
    * @param q  (required)
    * @param limit  (optional, default to 20)
-   * @return ApiResponse&lt;List&lt;Search200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;SearchResult&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<Search200ResponseInner>> searchWithHttpInfo(String q, Long limit) throws ApiException {
+  public ApiResponse<List<SearchResult>> searchWithHttpInfo(String q, Long limit) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = searchRequestBuilder(q, limit);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -117,7 +117,7 @@ public class SearchApi {
           throw getApiException("search", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<Search200ResponseInner>>(
+          return new ApiResponse<List<SearchResult>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -127,10 +127,10 @@ public class SearchApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<Search200ResponseInner>>(
+        return new ApiResponse<List<SearchResult>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Search200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<SearchResult>>() {})
         );
       } finally {
       }

@@ -38,13 +38,13 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class RotateAdminOutgoingWebhookSecret200Response {
   public static final String JSON_PROPERTY_SECRET = "secret";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String secret;
 
   public RotateAdminOutgoingWebhookSecret200Response() { 
   }
 
-  public RotateAdminOutgoingWebhookSecret200Response secret(@jakarta.annotation.Nullable String secret) {
+  public RotateAdminOutgoingWebhookSecret200Response secret(@jakarta.annotation.Nonnull String secret) {
     this.secret = secret;
     return this;
   }
@@ -53,17 +53,17 @@ public class RotateAdminOutgoingWebhookSecret200Response {
    * Shown once. Never persisted or returned again.
    * @return secret
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_SECRET)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getSecret() {
     return secret;
   }
 
 
   @JsonProperty(JSON_PROPERTY_SECRET)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSecret(@jakarta.annotation.Nullable String secret) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setSecret(@jakarta.annotation.Nonnull String secret) {
     this.secret = secret;
   }
 

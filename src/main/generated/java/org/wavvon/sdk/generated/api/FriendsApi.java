@@ -19,6 +19,7 @@ import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.CreateFriendRequest;
+import org.wavvon.sdk.generated.model.Friend;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -318,19 +319,21 @@ public class FriendsApi {
   /**
    * List accepted friends
    * 
+   * @return List&lt;Friend&gt;
    * @throws ApiException if fails to make API call
    */
-  public void listFriends() throws ApiException {
-    listFriendsWithHttpInfo();
+  public List<Friend> listFriends() throws ApiException {
+    ApiResponse<List<Friend>> localVarResponse = listFriendsWithHttpInfo();
+    return localVarResponse.getData();
   }
 
   /**
    * List accepted friends
    * 
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;List&lt;Friend&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> listFriendsWithHttpInfo() throws ApiException {
+  public ApiResponse<List<Friend>> listFriendsWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listFriendsRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -343,17 +346,23 @@ public class FriendsApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("listFriends", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<Friend>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<Friend>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Friend>>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -387,19 +396,21 @@ public class FriendsApi {
   /**
    * List incoming pending friend requests
    * 
+   * @return List&lt;Friend&gt;
    * @throws ApiException if fails to make API call
    */
-  public void listPendingFriends() throws ApiException {
-    listPendingFriendsWithHttpInfo();
+  public List<Friend> listPendingFriends() throws ApiException {
+    ApiResponse<List<Friend>> localVarResponse = listPendingFriendsWithHttpInfo();
+    return localVarResponse.getData();
   }
 
   /**
    * List incoming pending friend requests
    * 
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;List&lt;Friend&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> listPendingFriendsWithHttpInfo() throws ApiException {
+  public ApiResponse<List<Friend>> listPendingFriendsWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listPendingFriendsRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -412,17 +423,23 @@ public class FriendsApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("listPendingFriends", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<Friend>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<Friend>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Friend>>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);

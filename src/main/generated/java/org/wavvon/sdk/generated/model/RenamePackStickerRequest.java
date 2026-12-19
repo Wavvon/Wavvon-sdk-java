@@ -50,7 +50,7 @@ public class RenamePackStickerRequest {
   }
 
   /**
-   * Get name
+   * Not empty; cut to 32 characters by the hub.
    * @return name
    */
   @jakarta.annotation.Nonnull

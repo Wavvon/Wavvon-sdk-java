@@ -19,16 +19,17 @@ import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.Channel;
+import org.wavvon.sdk.generated.model.ChannelPermissions;
 import org.wavvon.sdk.generated.model.CreateChannelRequest;
-import org.wavvon.sdk.generated.model.GetChannelMyPermissions200Response;
-import org.wavvon.sdk.generated.model.ListChannelPermissions200Response;
-import org.wavvon.sdk.generated.model.ListChannelPermissions200ResponseRolesInnerOverwrites;
-import org.wavvon.sdk.generated.model.ListNotifications200ResponseInner;
-import org.wavvon.sdk.generated.model.ListUnreadChannels200ResponseInner;
 import org.wavvon.sdk.generated.model.MarkChannelRead200Response;
 import org.wavvon.sdk.generated.model.MarkChannelReadRequest;
+import org.wavvon.sdk.generated.model.MyChannelPermissions;
+import org.wavvon.sdk.generated.model.Notification;
 import org.wavvon.sdk.generated.model.ReorderChannelsRequest;
+import org.wavvon.sdk.generated.model.RolePermissions;
+import org.wavvon.sdk.generated.model.SetChannelPermissionRequest;
 import org.wavvon.sdk.generated.model.SetChannelVisibilityRequest;
+import org.wavvon.sdk.generated.model.UnreadCount;
 import org.wavvon.sdk.generated.model.UpdateChannelRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -343,24 +344,24 @@ public class ChannelsApi {
 
   /**
    * Caller&#39;s resolved effective permissions on a channel
-   * Not gated on manage_roles — any member may see their own effective channel-scoped permission set (hub-wide baseline + ancestor-chain overwrite cascade). &#x60;is_admin&#x60; short-circuits every check.
+   * Not gated on manage_roles — any member may see their own effective channel-scoped permission set (hub-wide baseline + ancestor-chain overwrite cascade). &#x60;is_owner&#x60; short-circuits every check.
    * @param channelId  (required)
-   * @return GetChannelMyPermissions200Response
+   * @return MyChannelPermissions
    * @throws ApiException if fails to make API call
    */
-  public GetChannelMyPermissions200Response getChannelMyPermissions(String channelId) throws ApiException {
-    ApiResponse<GetChannelMyPermissions200Response> localVarResponse = getChannelMyPermissionsWithHttpInfo(channelId);
+  public MyChannelPermissions getChannelMyPermissions(String channelId) throws ApiException {
+    ApiResponse<MyChannelPermissions> localVarResponse = getChannelMyPermissionsWithHttpInfo(channelId);
     return localVarResponse.getData();
   }
 
   /**
    * Caller&#39;s resolved effective permissions on a channel
-   * Not gated on manage_roles — any member may see their own effective channel-scoped permission set (hub-wide baseline + ancestor-chain overwrite cascade). &#x60;is_admin&#x60; short-circuits every check.
+   * Not gated on manage_roles — any member may see their own effective channel-scoped permission set (hub-wide baseline + ancestor-chain overwrite cascade). &#x60;is_owner&#x60; short-circuits every check.
    * @param channelId  (required)
-   * @return ApiResponse&lt;GetChannelMyPermissions200Response&gt;
+   * @return ApiResponse&lt;MyChannelPermissions&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<GetChannelMyPermissions200Response> getChannelMyPermissionsWithHttpInfo(String channelId) throws ApiException {
+  public ApiResponse<MyChannelPermissions> getChannelMyPermissionsWithHttpInfo(String channelId) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getChannelMyPermissionsRequestBuilder(channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -374,7 +375,7 @@ public class ChannelsApi {
           throw getApiException("getChannelMyPermissions", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<GetChannelMyPermissions200Response>(
+          return new ApiResponse<MyChannelPermissions>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -384,10 +385,10 @@ public class ChannelsApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<GetChannelMyPermissions200Response>(
+        return new ApiResponse<MyChannelPermissions>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetChannelMyPermissions200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<MyChannelPermissions>() {})
         );
       } finally {
       }
@@ -429,11 +430,11 @@ public class ChannelsApi {
    * Get resolved permission overwrites for every role on a channel (manage_roles)
    * 
    * @param channelId  (required)
-   * @return ListChannelPermissions200Response
+   * @return ChannelPermissions
    * @throws ApiException if fails to make API call
    */
-  public ListChannelPermissions200Response listChannelPermissions(String channelId) throws ApiException {
-    ApiResponse<ListChannelPermissions200Response> localVarResponse = listChannelPermissionsWithHttpInfo(channelId);
+  public ChannelPermissions listChannelPermissions(String channelId) throws ApiException {
+    ApiResponse<ChannelPermissions> localVarResponse = listChannelPermissionsWithHttpInfo(channelId);
     return localVarResponse.getData();
   }
 
@@ -441,10 +442,10 @@ public class ChannelsApi {
    * Get resolved permission overwrites for every role on a channel (manage_roles)
    * 
    * @param channelId  (required)
-   * @return ApiResponse&lt;ListChannelPermissions200Response&gt;
+   * @return ApiResponse&lt;ChannelPermissions&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ListChannelPermissions200Response> listChannelPermissionsWithHttpInfo(String channelId) throws ApiException {
+  public ApiResponse<ChannelPermissions> listChannelPermissionsWithHttpInfo(String channelId) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listChannelPermissionsRequestBuilder(channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -458,7 +459,7 @@ public class ChannelsApi {
           throw getApiException("listChannelPermissions", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<ListChannelPermissions200Response>(
+          return new ApiResponse<ChannelPermissions>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -468,10 +469,10 @@ public class ChannelsApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<ListChannelPermissions200Response>(
+        return new ApiResponse<ChannelPermissions>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ListChannelPermissions200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ChannelPermissions>() {})
         );
       } finally {
       }
@@ -592,11 +593,11 @@ public class ChannelsApi {
    * @param limit  (optional, default to 100)
    * @param cursor The &#x60;id&#x60; of the last notification of the previous page. (optional)
    * @param unread Only those the read marker has not passed. (optional, default to false)
-   * @return List&lt;ListNotifications200ResponseInner&gt;
+   * @return List&lt;Notification&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListNotifications200ResponseInner> listNotifications(Integer limit, String cursor, Boolean unread) throws ApiException {
-    ApiResponse<List<ListNotifications200ResponseInner>> localVarResponse = listNotificationsWithHttpInfo(limit, cursor, unread);
+  public List<Notification> listNotifications(Integer limit, String cursor, Boolean unread) throws ApiException {
+    ApiResponse<List<Notification>> localVarResponse = listNotificationsWithHttpInfo(limit, cursor, unread);
     return localVarResponse.getData();
   }
 
@@ -606,10 +607,10 @@ public class ChannelsApi {
    * @param limit  (optional, default to 100)
    * @param cursor The &#x60;id&#x60; of the last notification of the previous page. (optional)
    * @param unread Only those the read marker has not passed. (optional, default to false)
-   * @return ApiResponse&lt;List&lt;ListNotifications200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;Notification&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListNotifications200ResponseInner>> listNotificationsWithHttpInfo(Integer limit, String cursor, Boolean unread) throws ApiException {
+  public ApiResponse<List<Notification>> listNotificationsWithHttpInfo(Integer limit, String cursor, Boolean unread) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listNotificationsRequestBuilder(limit, cursor, unread);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -623,7 +624,7 @@ public class ChannelsApi {
           throw getApiException("listNotifications", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListNotifications200ResponseInner>>(
+          return new ApiResponse<List<Notification>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -633,10 +634,10 @@ public class ChannelsApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListNotifications200ResponseInner>>(
+        return new ApiResponse<List<Notification>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListNotifications200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Notification>>() {})
         );
       } finally {
       }
@@ -691,21 +692,21 @@ public class ChannelsApi {
   /**
    * Unread message counts for every channel the caller can read
    * 
-   * @return List&lt;ListUnreadChannels200ResponseInner&gt;
+   * @return List&lt;UnreadCount&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListUnreadChannels200ResponseInner> listUnreadChannels() throws ApiException {
-    ApiResponse<List<ListUnreadChannels200ResponseInner>> localVarResponse = listUnreadChannelsWithHttpInfo();
+  public List<UnreadCount> listUnreadChannels() throws ApiException {
+    ApiResponse<List<UnreadCount>> localVarResponse = listUnreadChannelsWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * Unread message counts for every channel the caller can read
    * 
-   * @return ApiResponse&lt;List&lt;ListUnreadChannels200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;UnreadCount&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListUnreadChannels200ResponseInner>> listUnreadChannelsWithHttpInfo() throws ApiException {
+  public ApiResponse<List<UnreadCount>> listUnreadChannelsWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listUnreadChannelsRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -719,7 +720,7 @@ public class ChannelsApi {
           throw getApiException("listUnreadChannels", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListUnreadChannels200ResponseInner>>(
+          return new ApiResponse<List<UnreadCount>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -729,10 +730,10 @@ public class ChannelsApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListUnreadChannels200ResponseInner>>(
+        return new ApiResponse<List<UnreadCount>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListUnreadChannels200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<UnreadCount>>() {})
         );
       } finally {
       }
@@ -1019,11 +1020,13 @@ public class ChannelsApi {
    * Cannot grant &#x60;admin&#x60; via an overwrite, cannot edit a role at or above the caller&#39;s own priority, and can only allow permissions the caller effectively holds on the channel. &#x60;role_id&#x60; may also be an alliance role id or the base role of an alliance (&#x60;alleati-{alliance_id}&#x60;): then only channel-scoped permissions may be named, and never &#x60;moderation.ban.temporary&#x60; or &#x60;moderation.ban.permanent&#x60;; a hub-scoped permission is refused with 400.
    * @param channelId  (required)
    * @param roleId  (required)
-   * @param listChannelPermissions200ResponseRolesInnerOverwrites  (required)
+   * @param setChannelPermissionRequest  (required)
+   * @return RolePermissions
    * @throws ApiException if fails to make API call
    */
-  public void setChannelPermission(String channelId, String roleId, ListChannelPermissions200ResponseRolesInnerOverwrites listChannelPermissions200ResponseRolesInnerOverwrites) throws ApiException {
-    setChannelPermissionWithHttpInfo(channelId, roleId, listChannelPermissions200ResponseRolesInnerOverwrites);
+  public RolePermissions setChannelPermission(String channelId, String roleId, SetChannelPermissionRequest setChannelPermissionRequest) throws ApiException {
+    ApiResponse<RolePermissions> localVarResponse = setChannelPermissionWithHttpInfo(channelId, roleId, setChannelPermissionRequest);
+    return localVarResponse.getData();
   }
 
   /**
@@ -1031,12 +1034,12 @@ public class ChannelsApi {
    * Cannot grant &#x60;admin&#x60; via an overwrite, cannot edit a role at or above the caller&#39;s own priority, and can only allow permissions the caller effectively holds on the channel. &#x60;role_id&#x60; may also be an alliance role id or the base role of an alliance (&#x60;alleati-{alliance_id}&#x60;): then only channel-scoped permissions may be named, and never &#x60;moderation.ban.temporary&#x60; or &#x60;moderation.ban.permanent&#x60;; a hub-scoped permission is refused with 400.
    * @param channelId  (required)
    * @param roleId  (required)
-   * @param listChannelPermissions200ResponseRolesInnerOverwrites  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @param setChannelPermissionRequest  (required)
+   * @return ApiResponse&lt;RolePermissions&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> setChannelPermissionWithHttpInfo(String channelId, String roleId, ListChannelPermissions200ResponseRolesInnerOverwrites listChannelPermissions200ResponseRolesInnerOverwrites) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = setChannelPermissionRequestBuilder(channelId, roleId, listChannelPermissions200ResponseRolesInnerOverwrites);
+  public ApiResponse<RolePermissions> setChannelPermissionWithHttpInfo(String channelId, String roleId, SetChannelPermissionRequest setChannelPermissionRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = setChannelPermissionRequestBuilder(channelId, roleId, setChannelPermissionRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1048,17 +1051,23 @@ public class ChannelsApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("setChannelPermission", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RolePermissions>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RolePermissions>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RolePermissions>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1069,7 +1078,7 @@ public class ChannelsApi {
     }
   }
 
-  private HttpRequest.Builder setChannelPermissionRequestBuilder(String channelId, String roleId, ListChannelPermissions200ResponseRolesInnerOverwrites listChannelPermissions200ResponseRolesInnerOverwrites) throws ApiException {
+  private HttpRequest.Builder setChannelPermissionRequestBuilder(String channelId, String roleId, SetChannelPermissionRequest setChannelPermissionRequest) throws ApiException {
     // verify the required parameter 'channelId' is set
     if (channelId == null) {
       throw new ApiException(400, "Missing the required parameter 'channelId' when calling setChannelPermission");
@@ -1078,9 +1087,9 @@ public class ChannelsApi {
     if (roleId == null) {
       throw new ApiException(400, "Missing the required parameter 'roleId' when calling setChannelPermission");
     }
-    // verify the required parameter 'listChannelPermissions200ResponseRolesInnerOverwrites' is set
-    if (listChannelPermissions200ResponseRolesInnerOverwrites == null) {
-      throw new ApiException(400, "Missing the required parameter 'listChannelPermissions200ResponseRolesInnerOverwrites' when calling setChannelPermission");
+    // verify the required parameter 'setChannelPermissionRequest' is set
+    if (setChannelPermissionRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'setChannelPermissionRequest' when calling setChannelPermission");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1095,7 +1104,7 @@ public class ChannelsApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(listChannelPermissions200ResponseRolesInnerOverwrites);
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(setChannelPermissionRequest);
       localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);

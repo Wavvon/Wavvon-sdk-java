@@ -31,9 +31,9 @@ import org.wavvon.sdk.generated.model.CreateFederationForumChannelPostRequest;
 import org.wavvon.sdk.generated.model.DeleteFederationForumChannelPostRequest;
 import org.wavvon.sdk.generated.model.ForumTag;
 import org.wavvon.sdk.generated.model.PostDetail;
+import org.wavvon.sdk.generated.model.PostSearchHit;
 import org.wavvon.sdk.generated.model.PostSummary;
 import org.wavvon.sdk.generated.model.ReplyView;
-import org.wavvon.sdk.generated.model.SearchChannelPosts200ResponseInner;
 import org.wavvon.sdk.generated.model.UpdateChannelPostReplyRequest;
 import org.wavvon.sdk.generated.model.UpdateChannelPostRequest;
 import org.wavvon.sdk.generated.model.UpdateTagRequest;
@@ -2650,11 +2650,13 @@ public class ForumApi {
    * @param allianceId  (required)
    * @param channelId  (required)
    * @param postId  (required)
+   * @param after Reply ID cursor — return replies created after it (optional)
+   * @param limit  (optional, default to 50)
    * @return PostDetail
    * @throws ApiException if fails to make API call
    */
-  public PostDetail getAllianceChannelPost(String allianceId, String channelId, String postId) throws ApiException {
-    ApiResponse<PostDetail> localVarResponse = getAllianceChannelPostWithHttpInfo(allianceId, channelId, postId);
+  public PostDetail getAllianceChannelPost(String allianceId, String channelId, String postId, String after, Long limit) throws ApiException {
+    ApiResponse<PostDetail> localVarResponse = getAllianceChannelPostWithHttpInfo(allianceId, channelId, postId, after, limit);
     return localVarResponse.getData();
   }
 
@@ -2664,11 +2666,13 @@ public class ForumApi {
    * @param allianceId  (required)
    * @param channelId  (required)
    * @param postId  (required)
+   * @param after Reply ID cursor — return replies created after it (optional)
+   * @param limit  (optional, default to 50)
    * @return ApiResponse&lt;PostDetail&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<PostDetail> getAllianceChannelPostWithHttpInfo(String allianceId, String channelId, String postId) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getAllianceChannelPostRequestBuilder(allianceId, channelId, postId);
+  public ApiResponse<PostDetail> getAllianceChannelPostWithHttpInfo(String allianceId, String channelId, String postId, String after, Long limit) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getAllianceChannelPostRequestBuilder(allianceId, channelId, postId, after, limit);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -2707,7 +2711,7 @@ public class ForumApi {
     }
   }
 
-  private HttpRequest.Builder getAllianceChannelPostRequestBuilder(String allianceId, String channelId, String postId) throws ApiException {
+  private HttpRequest.Builder getAllianceChannelPostRequestBuilder(String allianceId, String channelId, String postId, String after, Long limit) throws ApiException {
     // verify the required parameter 'allianceId' is set
     if (allianceId == null) {
       throw new ApiException(400, "Missing the required parameter 'allianceId' when calling getAllianceChannelPost");
@@ -2728,7 +2732,24 @@ public class ForumApi {
         .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
         .replace("{post_id}", ApiClient.urlEncode(postId.toString()));
 
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "after";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("after", after));
+    localVarQueryParameterBaseName = "limit";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
 
     localVarRequestBuilder.header("Accept", "application/json");
 
@@ -2861,11 +2882,12 @@ public class ForumApi {
    * @param channelId  (required)
    * @param cursor  (optional)
    * @param limit  (optional, default to 50)
+   * @param tag Only posts carrying this tag id (optional)
    * @return List&lt;PostSummary&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<PostSummary> listAllianceChannelPosts(String allianceId, String channelId, String cursor, Long limit) throws ApiException {
-    ApiResponse<List<PostSummary>> localVarResponse = listAllianceChannelPostsWithHttpInfo(allianceId, channelId, cursor, limit);
+  public List<PostSummary> listAllianceChannelPosts(String allianceId, String channelId, String cursor, Long limit, String tag) throws ApiException {
+    ApiResponse<List<PostSummary>> localVarResponse = listAllianceChannelPostsWithHttpInfo(allianceId, channelId, cursor, limit, tag);
     return localVarResponse.getData();
   }
 
@@ -2876,11 +2898,12 @@ public class ForumApi {
    * @param channelId  (required)
    * @param cursor  (optional)
    * @param limit  (optional, default to 50)
+   * @param tag Only posts carrying this tag id (optional)
    * @return ApiResponse&lt;List&lt;PostSummary&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<PostSummary>> listAllianceChannelPostsWithHttpInfo(String allianceId, String channelId, String cursor, Long limit) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = listAllianceChannelPostsRequestBuilder(allianceId, channelId, cursor, limit);
+  public ApiResponse<List<PostSummary>> listAllianceChannelPostsWithHttpInfo(String allianceId, String channelId, String cursor, Long limit, String tag) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listAllianceChannelPostsRequestBuilder(allianceId, channelId, cursor, limit, tag);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -2919,7 +2942,7 @@ public class ForumApi {
     }
   }
 
-  private HttpRequest.Builder listAllianceChannelPostsRequestBuilder(String allianceId, String channelId, String cursor, Long limit) throws ApiException {
+  private HttpRequest.Builder listAllianceChannelPostsRequestBuilder(String allianceId, String channelId, String cursor, Long limit, String tag) throws ApiException {
     // verify the required parameter 'allianceId' is set
     if (allianceId == null) {
       throw new ApiException(400, "Missing the required parameter 'allianceId' when calling listAllianceChannelPosts");
@@ -2942,6 +2965,8 @@ public class ForumApi {
     localVarQueryParams.addAll(ApiClient.parameterToPairs("cursor", cursor));
     localVarQueryParameterBaseName = "limit";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
+    localVarQueryParameterBaseName = "tag";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("tag", tag));
 
     if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
       StringJoiner queryJoiner = new StringJoiner("&");
@@ -2972,11 +2997,12 @@ public class ForumApi {
    * @param channelId  (required)
    * @param cursor The id of the last post of the previous page (optional)
    * @param limit  (optional, default to 50)
+   * @param tag Only posts carrying this tag id (optional)
    * @return List&lt;PostSummary&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<PostSummary> listChannelPosts(String channelId, String cursor, Long limit) throws ApiException {
-    ApiResponse<List<PostSummary>> localVarResponse = listChannelPostsWithHttpInfo(channelId, cursor, limit);
+  public List<PostSummary> listChannelPosts(String channelId, String cursor, Long limit, String tag) throws ApiException {
+    ApiResponse<List<PostSummary>> localVarResponse = listChannelPostsWithHttpInfo(channelId, cursor, limit, tag);
     return localVarResponse.getData();
   }
 
@@ -2986,11 +3012,12 @@ public class ForumApi {
    * @param channelId  (required)
    * @param cursor The id of the last post of the previous page (optional)
    * @param limit  (optional, default to 50)
+   * @param tag Only posts carrying this tag id (optional)
    * @return ApiResponse&lt;List&lt;PostSummary&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<PostSummary>> listChannelPostsWithHttpInfo(String channelId, String cursor, Long limit) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = listChannelPostsRequestBuilder(channelId, cursor, limit);
+  public ApiResponse<List<PostSummary>> listChannelPostsWithHttpInfo(String channelId, String cursor, Long limit, String tag) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listChannelPostsRequestBuilder(channelId, cursor, limit, tag);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -3029,7 +3056,7 @@ public class ForumApi {
     }
   }
 
-  private HttpRequest.Builder listChannelPostsRequestBuilder(String channelId, String cursor, Long limit) throws ApiException {
+  private HttpRequest.Builder listChannelPostsRequestBuilder(String channelId, String cursor, Long limit, String tag) throws ApiException {
     // verify the required parameter 'channelId' is set
     if (channelId == null) {
       throw new ApiException(400, "Missing the required parameter 'channelId' when calling listChannelPosts");
@@ -3047,6 +3074,8 @@ public class ForumApi {
     localVarQueryParams.addAll(ApiClient.parameterToPairs("cursor", cursor));
     localVarQueryParameterBaseName = "limit";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
+    localVarQueryParameterBaseName = "tag";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("tag", tag));
 
     if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
       StringJoiner queryJoiner = new StringJoiner("&");
@@ -3411,11 +3440,11 @@ public class ForumApi {
    * @param q  (required)
    * @param cursor The &#x60;post_id&#x60; of the last hit of the previous page (optional)
    * @param limit  (optional, default to 50)
-   * @return List&lt;SearchChannelPosts200ResponseInner&gt;
+   * @return List&lt;PostSearchHit&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<SearchChannelPosts200ResponseInner> searchChannelPosts(String channelId, String q, String cursor, Long limit) throws ApiException {
-    ApiResponse<List<SearchChannelPosts200ResponseInner>> localVarResponse = searchChannelPostsWithHttpInfo(channelId, q, cursor, limit);
+  public List<PostSearchHit> searchChannelPosts(String channelId, String q, String cursor, Long limit) throws ApiException {
+    ApiResponse<List<PostSearchHit>> localVarResponse = searchChannelPostsWithHttpInfo(channelId, q, cursor, limit);
     return localVarResponse.getData();
   }
 
@@ -3426,10 +3455,10 @@ public class ForumApi {
    * @param q  (required)
    * @param cursor The &#x60;post_id&#x60; of the last hit of the previous page (optional)
    * @param limit  (optional, default to 50)
-   * @return ApiResponse&lt;List&lt;SearchChannelPosts200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;PostSearchHit&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<SearchChannelPosts200ResponseInner>> searchChannelPostsWithHttpInfo(String channelId, String q, String cursor, Long limit) throws ApiException {
+  public ApiResponse<List<PostSearchHit>> searchChannelPostsWithHttpInfo(String channelId, String q, String cursor, Long limit) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = searchChannelPostsRequestBuilder(channelId, q, cursor, limit);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -3443,7 +3472,7 @@ public class ForumApi {
           throw getApiException("searchChannelPosts", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<SearchChannelPosts200ResponseInner>>(
+          return new ApiResponse<List<PostSearchHit>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -3453,10 +3482,10 @@ public class ForumApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<SearchChannelPosts200ResponseInner>>(
+        return new ApiResponse<List<PostSearchHit>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<SearchChannelPosts200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<PostSearchHit>>() {})
         );
       } finally {
       }

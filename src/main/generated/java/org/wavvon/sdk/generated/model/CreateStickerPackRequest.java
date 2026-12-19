@@ -50,7 +50,7 @@ public class CreateStickerPackRequest {
   }
 
   /**
-   * Get name
+   * 1 to 64 characters, checked by the hub.
    * @return name
    */
   @jakarta.annotation.Nonnull

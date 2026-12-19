@@ -20,12 +20,13 @@ import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.Channel;
 import org.wavvon.sdk.generated.model.CreateEventRequest;
-import org.wavvon.sdk.generated.model.CreateEventSlot201Response;
 import org.wavvon.sdk.generated.model.CreateEventSquadRoomRequest;
 import org.wavvon.sdk.generated.model.CreateSlotRequest;
-import org.wavvon.sdk.generated.model.ListEventAssignments200ResponseInner;
-import org.wavvon.sdk.generated.model.ListEventRsvps200ResponseInner;
-import org.wavvon.sdk.generated.model.ListEvents200ResponseInner;
+import org.wavvon.sdk.generated.model.Event;
+import org.wavvon.sdk.generated.model.EventDetail;
+import org.wavvon.sdk.generated.model.EventMoveAssignment;
+import org.wavvon.sdk.generated.model.EventRsvp;
+import org.wavvon.sdk.generated.model.EventSlot;
 import org.wavvon.sdk.generated.model.RsvpEventRequest;
 import org.wavvon.sdk.generated.model.SetEventRequest;
 import org.wavvon.sdk.generated.model.UpdateEventSlotRequest;
@@ -96,20 +97,22 @@ public class EventsApi {
    * Create an event (create_events)
    * Also posts a system card message into the target channel.
    * @param createEventRequest  (required)
+   * @return Event
    * @throws ApiException if fails to make API call
    */
-  public void createEvent(CreateEventRequest createEventRequest) throws ApiException {
-    createEventWithHttpInfo(createEventRequest);
+  public Event createEvent(CreateEventRequest createEventRequest) throws ApiException {
+    ApiResponse<Event> localVarResponse = createEventWithHttpInfo(createEventRequest);
+    return localVarResponse.getData();
   }
 
   /**
    * Create an event (create_events)
    * Also posts a system card message into the target channel.
    * @param createEventRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;Event&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> createEventWithHttpInfo(CreateEventRequest createEventRequest) throws ApiException {
+  public ApiResponse<Event> createEventWithHttpInfo(CreateEventRequest createEventRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createEventRequestBuilder(createEventRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -122,17 +125,23 @@ public class EventsApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("createEvent", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Event>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Event>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Event>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -178,11 +187,11 @@ public class EventsApi {
    * 
    * @param eventId  (required)
    * @param createSlotRequest  (required)
-   * @return CreateEventSlot201Response
+   * @return EventSlot
    * @throws ApiException if fails to make API call
    */
-  public CreateEventSlot201Response createEventSlot(String eventId, CreateSlotRequest createSlotRequest) throws ApiException {
-    ApiResponse<CreateEventSlot201Response> localVarResponse = createEventSlotWithHttpInfo(eventId, createSlotRequest);
+  public EventSlot createEventSlot(String eventId, CreateSlotRequest createSlotRequest) throws ApiException {
+    ApiResponse<EventSlot> localVarResponse = createEventSlotWithHttpInfo(eventId, createSlotRequest);
     return localVarResponse.getData();
   }
 
@@ -191,10 +200,10 @@ public class EventsApi {
    * 
    * @param eventId  (required)
    * @param createSlotRequest  (required)
-   * @return ApiResponse&lt;CreateEventSlot201Response&gt;
+   * @return ApiResponse&lt;EventSlot&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<CreateEventSlot201Response> createEventSlotWithHttpInfo(String eventId, CreateSlotRequest createSlotRequest) throws ApiException {
+  public ApiResponse<EventSlot> createEventSlotWithHttpInfo(String eventId, CreateSlotRequest createSlotRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createEventSlotRequestBuilder(eventId, createSlotRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -208,7 +217,7 @@ public class EventsApi {
           throw getApiException("createEventSlot", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<CreateEventSlot201Response>(
+          return new ApiResponse<EventSlot>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -218,10 +227,10 @@ public class EventsApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<CreateEventSlot201Response>(
+        return new ApiResponse<EventSlot>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CreateEventSlot201Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<EventSlot>() {})
         );
       } finally {
       }
@@ -528,20 +537,22 @@ public class EventsApi {
    * Get an event with RSVP counts
    * 
    * @param eventId  (required)
+   * @return EventDetail
    * @throws ApiException if fails to make API call
    */
-  public void getEvent(String eventId) throws ApiException {
-    getEventWithHttpInfo(eventId);
+  public EventDetail getEvent(String eventId) throws ApiException {
+    ApiResponse<EventDetail> localVarResponse = getEventWithHttpInfo(eventId);
+    return localVarResponse.getData();
   }
 
   /**
    * Get an event with RSVP counts
    * 
    * @param eventId  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;EventDetail&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getEventWithHttpInfo(String eventId) throws ApiException {
+  public ApiResponse<EventDetail> getEventWithHttpInfo(String eventId) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getEventRequestBuilder(eventId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -554,17 +565,23 @@ public class EventsApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("getEvent", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<EventDetail>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<EventDetail>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<EventDetail>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -604,11 +621,11 @@ public class EventsApi {
    * Every move assignment for an event
    * Requires &#x60;read_messages&#x60; on the event&#39;s anchor channel plus organizer or &#x60;move_members&#x60;. 404 (not 403) when the event does not exist or the caller cannot read its anchor — an id alone must not confirm a hidden channel exists. See events.md §7.4.
    * @param eventId  (required)
-   * @return List&lt;ListEventAssignments200ResponseInner&gt;
+   * @return List&lt;EventMoveAssignment&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListEventAssignments200ResponseInner> listEventAssignments(String eventId) throws ApiException {
-    ApiResponse<List<ListEventAssignments200ResponseInner>> localVarResponse = listEventAssignmentsWithHttpInfo(eventId);
+  public List<EventMoveAssignment> listEventAssignments(String eventId) throws ApiException {
+    ApiResponse<List<EventMoveAssignment>> localVarResponse = listEventAssignmentsWithHttpInfo(eventId);
     return localVarResponse.getData();
   }
 
@@ -616,10 +633,10 @@ public class EventsApi {
    * Every move assignment for an event
    * Requires &#x60;read_messages&#x60; on the event&#39;s anchor channel plus organizer or &#x60;move_members&#x60;. 404 (not 403) when the event does not exist or the caller cannot read its anchor — an id alone must not confirm a hidden channel exists. See events.md §7.4.
    * @param eventId  (required)
-   * @return ApiResponse&lt;List&lt;ListEventAssignments200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;EventMoveAssignment&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListEventAssignments200ResponseInner>> listEventAssignmentsWithHttpInfo(String eventId) throws ApiException {
+  public ApiResponse<List<EventMoveAssignment>> listEventAssignmentsWithHttpInfo(String eventId) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listEventAssignmentsRequestBuilder(eventId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -633,7 +650,7 @@ public class EventsApi {
           throw getApiException("listEventAssignments", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListEventAssignments200ResponseInner>>(
+          return new ApiResponse<List<EventMoveAssignment>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -643,10 +660,10 @@ public class EventsApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListEventAssignments200ResponseInner>>(
+        return new ApiResponse<List<EventMoveAssignment>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListEventAssignments200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<EventMoveAssignment>>() {})
         );
       } finally {
       }
@@ -688,11 +705,11 @@ public class EventsApi {
    * List individual RSVPs for an event
    * 
    * @param eventId  (required)
-   * @return List&lt;ListEventRsvps200ResponseInner&gt;
+   * @return List&lt;EventRsvp&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListEventRsvps200ResponseInner> listEventRsvps(String eventId) throws ApiException {
-    ApiResponse<List<ListEventRsvps200ResponseInner>> localVarResponse = listEventRsvpsWithHttpInfo(eventId);
+  public List<EventRsvp> listEventRsvps(String eventId) throws ApiException {
+    ApiResponse<List<EventRsvp>> localVarResponse = listEventRsvpsWithHttpInfo(eventId);
     return localVarResponse.getData();
   }
 
@@ -700,10 +717,10 @@ public class EventsApi {
    * List individual RSVPs for an event
    * 
    * @param eventId  (required)
-   * @return ApiResponse&lt;List&lt;ListEventRsvps200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;EventRsvp&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListEventRsvps200ResponseInner>> listEventRsvpsWithHttpInfo(String eventId) throws ApiException {
+  public ApiResponse<List<EventRsvp>> listEventRsvpsWithHttpInfo(String eventId) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listEventRsvpsRequestBuilder(eventId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -717,7 +734,7 @@ public class EventsApi {
           throw getApiException("listEventRsvps", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListEventRsvps200ResponseInner>>(
+          return new ApiResponse<List<EventRsvp>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -727,10 +744,10 @@ public class EventsApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListEventRsvps200ResponseInner>>(
+        return new ApiResponse<List<EventRsvp>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListEventRsvps200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<EventRsvp>>() {})
         );
       } finally {
       }
@@ -774,11 +791,11 @@ public class EventsApi {
    * @param upcoming Only events starting now or later (optional, default to false)
    * @param limit  (optional, default to 20)
    * @param channelId One channel&#39;s Events tab: events anchored there, hub_wide events, and events anchored on an ancestor with propagate_to_children. Requires messages.read on that channel (403 otherwise). Hubs that predate it ignore the parameter. (optional)
-   * @return List&lt;ListEvents200ResponseInner&gt;
+   * @return List&lt;EventDetail&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListEvents200ResponseInner> listEvents(Boolean upcoming, Long limit, String channelId) throws ApiException {
-    ApiResponse<List<ListEvents200ResponseInner>> localVarResponse = listEventsWithHttpInfo(upcoming, limit, channelId);
+  public List<EventDetail> listEvents(Boolean upcoming, Long limit, String channelId) throws ApiException {
+    ApiResponse<List<EventDetail>> localVarResponse = listEventsWithHttpInfo(upcoming, limit, channelId);
     return localVarResponse.getData();
   }
 
@@ -788,10 +805,10 @@ public class EventsApi {
    * @param upcoming Only events starting now or later (optional, default to false)
    * @param limit  (optional, default to 20)
    * @param channelId One channel&#39;s Events tab: events anchored there, hub_wide events, and events anchored on an ancestor with propagate_to_children. Requires messages.read on that channel (403 otherwise). Hubs that predate it ignore the parameter. (optional)
-   * @return ApiResponse&lt;List&lt;ListEvents200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;EventDetail&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListEvents200ResponseInner>> listEventsWithHttpInfo(Boolean upcoming, Long limit, String channelId) throws ApiException {
+  public ApiResponse<List<EventDetail>> listEventsWithHttpInfo(Boolean upcoming, Long limit, String channelId) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listEventsRequestBuilder(upcoming, limit, channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -805,7 +822,7 @@ public class EventsApi {
           throw getApiException("listEvents", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListEvents200ResponseInner>>(
+          return new ApiResponse<List<EventDetail>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -815,10 +832,10 @@ public class EventsApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListEvents200ResponseInner>>(
+        return new ApiResponse<List<EventDetail>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListEvents200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<EventDetail>>() {})
         );
       } finally {
       }
@@ -963,10 +980,12 @@ public class EventsApi {
    * 
    * @param eventId  (required)
    * @param setEventRequest  (required)
+   * @return Event
    * @throws ApiException if fails to make API call
    */
-  public void setEvent(String eventId, SetEventRequest setEventRequest) throws ApiException {
-    setEventWithHttpInfo(eventId, setEventRequest);
+  public Event setEvent(String eventId, SetEventRequest setEventRequest) throws ApiException {
+    ApiResponse<Event> localVarResponse = setEventWithHttpInfo(eventId, setEventRequest);
+    return localVarResponse.getData();
   }
 
   /**
@@ -974,10 +993,10 @@ public class EventsApi {
    * 
    * @param eventId  (required)
    * @param setEventRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;Event&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> setEventWithHttpInfo(String eventId, SetEventRequest setEventRequest) throws ApiException {
+  public ApiResponse<Event> setEventWithHttpInfo(String eventId, SetEventRequest setEventRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = setEventRequestBuilder(eventId, setEventRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -990,17 +1009,23 @@ public class EventsApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("setEvent", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Event>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Event>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Event>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1052,11 +1077,11 @@ public class EventsApi {
    * @param eventId  (required)
    * @param slotId  (required)
    * @param updateEventSlotRequest  (required)
-   * @return CreateEventSlot201Response
+   * @return EventSlot
    * @throws ApiException if fails to make API call
    */
-  public CreateEventSlot201Response updateEventSlot(String eventId, String slotId, UpdateEventSlotRequest updateEventSlotRequest) throws ApiException {
-    ApiResponse<CreateEventSlot201Response> localVarResponse = updateEventSlotWithHttpInfo(eventId, slotId, updateEventSlotRequest);
+  public EventSlot updateEventSlot(String eventId, String slotId, UpdateEventSlotRequest updateEventSlotRequest) throws ApiException {
+    ApiResponse<EventSlot> localVarResponse = updateEventSlotWithHttpInfo(eventId, slotId, updateEventSlotRequest);
     return localVarResponse.getData();
   }
 
@@ -1066,10 +1091,10 @@ public class EventsApi {
    * @param eventId  (required)
    * @param slotId  (required)
    * @param updateEventSlotRequest  (required)
-   * @return ApiResponse&lt;CreateEventSlot201Response&gt;
+   * @return ApiResponse&lt;EventSlot&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<CreateEventSlot201Response> updateEventSlotWithHttpInfo(String eventId, String slotId, UpdateEventSlotRequest updateEventSlotRequest) throws ApiException {
+  public ApiResponse<EventSlot> updateEventSlotWithHttpInfo(String eventId, String slotId, UpdateEventSlotRequest updateEventSlotRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = updateEventSlotRequestBuilder(eventId, slotId, updateEventSlotRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1083,7 +1108,7 @@ public class EventsApi {
           throw getApiException("updateEventSlot", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<CreateEventSlot201Response>(
+          return new ApiResponse<EventSlot>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -1093,10 +1118,10 @@ public class EventsApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<CreateEventSlot201Response>(
+        return new ApiResponse<EventSlot>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CreateEventSlot201Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<EventSlot>() {})
         );
       } finally {
       }

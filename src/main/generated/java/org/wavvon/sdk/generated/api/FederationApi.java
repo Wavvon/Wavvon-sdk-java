@@ -19,9 +19,13 @@ import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.AllianceRoleEntry;
-import org.wavvon.sdk.generated.model.CreateAdminBanlistOverride201Response;
+import org.wavvon.sdk.generated.model.BanlistFlag;
+import org.wavvon.sdk.generated.model.BanlistOverride;
+import org.wavvon.sdk.generated.model.BanlistSettings;
+import org.wavvon.sdk.generated.model.BanlistSource;
+import org.wavvon.sdk.generated.model.ControlAnswer;
+import org.wavvon.sdk.generated.model.ControlRecord;
 import org.wavvon.sdk.generated.model.CreateAdminBanlistOverrideRequest;
-import org.wavvon.sdk.generated.model.CreateAdminBanlistSource201Response;
 import org.wavvon.sdk.generated.model.CreateAdminBanlistSourceRequest;
 import org.wavvon.sdk.generated.model.CreateFederationAllianceInviteRequest;
 import org.wavvon.sdk.generated.model.CreateFederationAllianceMemberRequest;
@@ -32,16 +36,19 @@ import org.wavvon.sdk.generated.model.CreateFederationForumChannelPostRequest;
 import org.wavvon.sdk.generated.model.DeleteAdminBanlistSourcesRequest;
 import org.wavvon.sdk.generated.model.DeleteFederationAllianceMemberRequest;
 import org.wavvon.sdk.generated.model.DeleteFederationForumChannelPostRequest;
-import org.wavvon.sdk.generated.model.GetAdminSettingsBanlist200Response;
+import org.wavvon.sdk.generated.model.DirectorySignature;
+import org.wavvon.sdk.generated.model.FactorProof;
+import org.wavvon.sdk.generated.model.FederatedBan;
 import org.wavvon.sdk.generated.model.GetFederationBanlist200Response;
-import org.wavvon.sdk.generated.model.GetFederationListing200Response;
+import org.wavvon.sdk.generated.model.GetFederationDeviceSeen200ResponseInner;
 import org.wavvon.sdk.generated.model.GetModerationHistory200Response;
-import org.wavvon.sdk.generated.model.ListAdminBanlistEntries200ResponseInner;
-import org.wavvon.sdk.generated.model.ListAdminBanlistOverrides200ResponseInner;
-import org.wavvon.sdk.generated.model.ListAdminBanlistSources200ResponseInner;
-import org.wavvon.sdk.generated.model.ListBanlistFlags200ResponseInner;
+import org.wavvon.sdk.generated.model.HubListing;
 import org.wavvon.sdk.generated.model.PostDetail;
 import org.wavvon.sdk.generated.model.PushFederationAllianceRolesRequest;
+import org.wavvon.sdk.generated.model.RecoveryCancel;
+import org.wavvon.sdk.generated.model.RecoveryCancelAnswer;
+import org.wavvon.sdk.generated.model.RecoveryRequest;
+import org.wavvon.sdk.generated.model.RecoveryRequestView;
 import org.wavvon.sdk.generated.model.ReplyView;
 import org.wavvon.sdk.generated.model.SignAdminDirectoryListingRequest;
 import org.wavvon.sdk.generated.model.UpdateAdminBanlistSourcesRequest;
@@ -110,14 +117,102 @@ public class FederationApi {
   }
 
   /**
+   * A home hub copies an authenticator secret to this hub
+   * Hub-to-hub. The receiver checks both its own address and the sender&#39;s are in the held designation, that the sender&#39;s key is the one that authenticated the call, and refuses a different secret for a factor it holds.
+   * @param pubkey  (required)
+   * @param body  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void copyRecoveryTotp(String pubkey, Object body) throws ApiException {
+    copyRecoveryTotpWithHttpInfo(pubkey, body);
+  }
+
+  /**
+   * A home hub copies an authenticator secret to this hub
+   * Hub-to-hub. The receiver checks both its own address and the sender&#39;s are in the held designation, that the sender&#39;s key is the one that authenticated the call, and refuses a different secret for a factor it holds.
+   * @param pubkey  (required)
+   * @param body  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> copyRecoveryTotpWithHttpInfo(String pubkey, Object body) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = copyRecoveryTotpRequestBuilder(pubkey, body);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("copyRecoveryTotp", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder copyRecoveryTotpRequestBuilder(String pubkey, Object body) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling copyRecoveryTotp");
+    }
+    // verify the required parameter 'body' is set
+    if (body == null) {
+      throw new ApiException(400, "Missing the required parameter 'body' when calling copyRecoveryTotp");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/recovery-totp/{pubkey}"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(body);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Add a local whitelist/blacklist override (admin)
    * 
    * @param createAdminBanlistOverrideRequest  (required)
-   * @return CreateAdminBanlistOverride201Response
+   * @return BanlistOverride
    * @throws ApiException if fails to make API call
    */
-  public CreateAdminBanlistOverride201Response createAdminBanlistOverride(CreateAdminBanlistOverrideRequest createAdminBanlistOverrideRequest) throws ApiException {
-    ApiResponse<CreateAdminBanlistOverride201Response> localVarResponse = createAdminBanlistOverrideWithHttpInfo(createAdminBanlistOverrideRequest);
+  public BanlistOverride createAdminBanlistOverride(CreateAdminBanlistOverrideRequest createAdminBanlistOverrideRequest) throws ApiException {
+    ApiResponse<BanlistOverride> localVarResponse = createAdminBanlistOverrideWithHttpInfo(createAdminBanlistOverrideRequest);
     return localVarResponse.getData();
   }
 
@@ -125,10 +220,10 @@ public class FederationApi {
    * Add a local whitelist/blacklist override (admin)
    * 
    * @param createAdminBanlistOverrideRequest  (required)
-   * @return ApiResponse&lt;CreateAdminBanlistOverride201Response&gt;
+   * @return ApiResponse&lt;BanlistOverride&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<CreateAdminBanlistOverride201Response> createAdminBanlistOverrideWithHttpInfo(CreateAdminBanlistOverrideRequest createAdminBanlistOverrideRequest) throws ApiException {
+  public ApiResponse<BanlistOverride> createAdminBanlistOverrideWithHttpInfo(CreateAdminBanlistOverrideRequest createAdminBanlistOverrideRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createAdminBanlistOverrideRequestBuilder(createAdminBanlistOverrideRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -142,7 +237,7 @@ public class FederationApi {
           throw getApiException("createAdminBanlistOverride", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<CreateAdminBanlistOverride201Response>(
+          return new ApiResponse<BanlistOverride>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -152,10 +247,10 @@ public class FederationApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<CreateAdminBanlistOverride201Response>(
+        return new ApiResponse<BanlistOverride>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CreateAdminBanlistOverride201Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<BanlistOverride>() {})
         );
       } finally {
       }
@@ -202,11 +297,11 @@ public class FederationApi {
    * Add a ban list source and trigger an immediate sync (admin)
    * 
    * @param createAdminBanlistSourceRequest  (required)
-   * @return CreateAdminBanlistSource201Response
+   * @return BanlistSource
    * @throws ApiException if fails to make API call
    */
-  public CreateAdminBanlistSource201Response createAdminBanlistSource(CreateAdminBanlistSourceRequest createAdminBanlistSourceRequest) throws ApiException {
-    ApiResponse<CreateAdminBanlistSource201Response> localVarResponse = createAdminBanlistSourceWithHttpInfo(createAdminBanlistSourceRequest);
+  public BanlistSource createAdminBanlistSource(CreateAdminBanlistSourceRequest createAdminBanlistSourceRequest) throws ApiException {
+    ApiResponse<BanlistSource> localVarResponse = createAdminBanlistSourceWithHttpInfo(createAdminBanlistSourceRequest);
     return localVarResponse.getData();
   }
 
@@ -214,10 +309,10 @@ public class FederationApi {
    * Add a ban list source and trigger an immediate sync (admin)
    * 
    * @param createAdminBanlistSourceRequest  (required)
-   * @return ApiResponse&lt;CreateAdminBanlistSource201Response&gt;
+   * @return ApiResponse&lt;BanlistSource&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<CreateAdminBanlistSource201Response> createAdminBanlistSourceWithHttpInfo(CreateAdminBanlistSourceRequest createAdminBanlistSourceRequest) throws ApiException {
+  public ApiResponse<BanlistSource> createAdminBanlistSourceWithHttpInfo(CreateAdminBanlistSourceRequest createAdminBanlistSourceRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createAdminBanlistSourceRequestBuilder(createAdminBanlistSourceRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -231,7 +326,7 @@ public class FederationApi {
           throw getApiException("createAdminBanlistSource", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<CreateAdminBanlistSource201Response>(
+          return new ApiResponse<BanlistSource>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -241,10 +336,10 @@ public class FederationApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<CreateAdminBanlistSource201Response>(
+        return new ApiResponse<BanlistSource>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CreateAdminBanlistSource201Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<BanlistSource>() {})
         );
       } finally {
       }
@@ -1649,23 +1744,503 @@ public class FederationApi {
   }
 
   /**
-   * Get ban list publishing settings and configured sources (admin)
-   * 
-   * @return GetAdminSettingsBanlist200Response
+   * The running hub asks this hub&#39;s member to approve
+   * Hub-to-hub. The member&#39;s sessions receive &#x60;recovery_approval_requested&#x60;; the app fetches the request from the running hub before showing anything.
+   * @param body  (required)
+   * @return Object
    * @throws ApiException if fails to make API call
    */
-  public GetAdminSettingsBanlist200Response getAdminSettingsBanlist() throws ApiException {
-    ApiResponse<GetAdminSettingsBanlist200Response> localVarResponse = getAdminSettingsBanlistWithHttpInfo();
+  public Object federatedRecoveryApprovalRequest(Object body) throws ApiException {
+    ApiResponse<Object> localVarResponse = federatedRecoveryApprovalRequestWithHttpInfo(body);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The running hub asks this hub&#39;s member to approve
+   * Hub-to-hub. The member&#39;s sessions receive &#x60;recovery_approval_requested&#x60;; the app fetches the request from the running hub before showing anything.
+   * @param body  (required)
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> federatedRecoveryApprovalRequestWithHttpInfo(Object body) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = federatedRecoveryApprovalRequestRequestBuilder(body);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("federatedRecoveryApprovalRequest", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Object>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Object>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Object>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder federatedRecoveryApprovalRequestRequestBuilder(Object body) throws ApiException {
+    // verify the required parameter 'body' is set
+    if (body == null) {
+      throw new ApiException(400, "Missing the required parameter 'body' when calling federatedRecoveryApprovalRequest");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/recovery-approval-request";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(body);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * A home hub forwards a control chain to this hub
+   * Hub-to-hub; same body and answer as &#x60;POST /identity/{pubkey}/control&#x60;.
+   * @param pubkey  (required)
+   * @param controlRecord  (required)
+   * @return ControlAnswer
+   * @throws ApiException if fails to make API call
+   */
+  public ControlAnswer forwardIdentityControl(String pubkey, List<ControlRecord> controlRecord) throws ApiException {
+    ApiResponse<ControlAnswer> localVarResponse = forwardIdentityControlWithHttpInfo(pubkey, controlRecord);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * A home hub forwards a control chain to this hub
+   * Hub-to-hub; same body and answer as &#x60;POST /identity/{pubkey}/control&#x60;.
+   * @param pubkey  (required)
+   * @param controlRecord  (required)
+   * @return ApiResponse&lt;ControlAnswer&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ControlAnswer> forwardIdentityControlWithHttpInfo(String pubkey, List<ControlRecord> controlRecord) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = forwardIdentityControlRequestBuilder(pubkey, controlRecord);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("forwardIdentityControl", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<ControlAnswer>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<ControlAnswer>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ControlAnswer>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder forwardIdentityControlRequestBuilder(String pubkey, List<ControlRecord> controlRecord) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling forwardIdentityControl");
+    }
+    // verify the required parameter 'controlRecord' is set
+    if (controlRecord == null) {
+      throw new ApiException(400, "Missing the required parameter 'controlRecord' when calling forwardIdentityControl");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/identity-control/{pubkey}"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(controlRecord);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * A home hub forwards a cancel to this hub
+   * Hub-to-hub; same body, answer and refusal as the cancel route.
+   * @param pubkey  (required)
+   * @param recoveryCancel  (required)
+   * @return RecoveryCancelAnswer
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryCancelAnswer forwardRecoveryCancel(String pubkey, RecoveryCancel recoveryCancel) throws ApiException {
+    ApiResponse<RecoveryCancelAnswer> localVarResponse = forwardRecoveryCancelWithHttpInfo(pubkey, recoveryCancel);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * A home hub forwards a cancel to this hub
+   * Hub-to-hub; same body, answer and refusal as the cancel route.
+   * @param pubkey  (required)
+   * @param recoveryCancel  (required)
+   * @return ApiResponse&lt;RecoveryCancelAnswer&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryCancelAnswer> forwardRecoveryCancelWithHttpInfo(String pubkey, RecoveryCancel recoveryCancel) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = forwardRecoveryCancelRequestBuilder(pubkey, recoveryCancel);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("forwardRecoveryCancel", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryCancelAnswer>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryCancelAnswer>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryCancelAnswer>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder forwardRecoveryCancelRequestBuilder(String pubkey, RecoveryCancel recoveryCancel) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling forwardRecoveryCancel");
+    }
+    // verify the required parameter 'recoveryCancel' is set
+    if (recoveryCancel == null) {
+      throw new ApiException(400, "Missing the required parameter 'recoveryCancel' when calling forwardRecoveryCancel");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/recovery/{pubkey}/cancel"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(recoveryCancel);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * A home hub forwards a verified proof to this hub
+   * Hub-to-hub; same body and answer as the proof route. A hub that already holds the proof forwards nothing.
+   * @param pubkey  (required)
+   * @param requestId  (required)
+   * @param factorProof  (required)
+   * @return RecoveryRequestView
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryRequestView forwardRecoveryProof(String pubkey, String requestId, FactorProof factorProof) throws ApiException {
+    ApiResponse<RecoveryRequestView> localVarResponse = forwardRecoveryProofWithHttpInfo(pubkey, requestId, factorProof);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * A home hub forwards a verified proof to this hub
+   * Hub-to-hub; same body and answer as the proof route. A hub that already holds the proof forwards nothing.
+   * @param pubkey  (required)
+   * @param requestId  (required)
+   * @param factorProof  (required)
+   * @return ApiResponse&lt;RecoveryRequestView&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryRequestView> forwardRecoveryProofWithHttpInfo(String pubkey, String requestId, FactorProof factorProof) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = forwardRecoveryProofRequestBuilder(pubkey, requestId, factorProof);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("forwardRecoveryProof", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryRequestView>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryRequestView>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryRequestView>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder forwardRecoveryProofRequestBuilder(String pubkey, String requestId, FactorProof factorProof) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling forwardRecoveryProof");
+    }
+    // verify the required parameter 'requestId' is set
+    if (requestId == null) {
+      throw new ApiException(400, "Missing the required parameter 'requestId' when calling forwardRecoveryProof");
+    }
+    // verify the required parameter 'factorProof' is set
+    if (factorProof == null) {
+      throw new ApiException(400, "Missing the required parameter 'factorProof' when calling forwardRecoveryProof");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/recovery/{pubkey}/request/{request_id}/proof"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()))
+        .replace("{request_id}", ApiClient.urlEncode(requestId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(factorProof);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * The running hub announces a request to this hub
+   * Hub-to-hub. Same checks as opening one, except that &#x60;running_hub&#x60; must be another home hub of the policy and the clock-skew check does not apply. This hub sends &#x60;identity_recovery_requested&#x60; to every session of the identity and a push to every subscribed device.
+   * @param pubkey  (required)
+   * @param recoveryRequest  (required)
+   * @return RecoveryRequestView
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryRequestView forwardRecoveryRequest(String pubkey, RecoveryRequest recoveryRequest) throws ApiException {
+    ApiResponse<RecoveryRequestView> localVarResponse = forwardRecoveryRequestWithHttpInfo(pubkey, recoveryRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The running hub announces a request to this hub
+   * Hub-to-hub. Same checks as opening one, except that &#x60;running_hub&#x60; must be another home hub of the policy and the clock-skew check does not apply. This hub sends &#x60;identity_recovery_requested&#x60; to every session of the identity and a push to every subscribed device.
+   * @param pubkey  (required)
+   * @param recoveryRequest  (required)
+   * @return ApiResponse&lt;RecoveryRequestView&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryRequestView> forwardRecoveryRequestWithHttpInfo(String pubkey, RecoveryRequest recoveryRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = forwardRecoveryRequestRequestBuilder(pubkey, recoveryRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("forwardRecoveryRequest", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryRequestView>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryRequestView>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryRequestView>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder forwardRecoveryRequestRequestBuilder(String pubkey, RecoveryRequest recoveryRequest) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling forwardRecoveryRequest");
+    }
+    // verify the required parameter 'recoveryRequest' is set
+    if (recoveryRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'recoveryRequest' when calling forwardRecoveryRequest");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/recovery/{pubkey}/request"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(recoveryRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Get ban list publishing settings and configured sources (admin)
+   * 
+   * @return BanlistSettings
+   * @throws ApiException if fails to make API call
+   */
+  public BanlistSettings getAdminSettingsBanlist() throws ApiException {
+    ApiResponse<BanlistSettings> localVarResponse = getAdminSettingsBanlistWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * Get ban list publishing settings and configured sources (admin)
    * 
-   * @return ApiResponse&lt;GetAdminSettingsBanlist200Response&gt;
+   * @return ApiResponse&lt;BanlistSettings&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<GetAdminSettingsBanlist200Response> getAdminSettingsBanlistWithHttpInfo() throws ApiException {
+  public ApiResponse<BanlistSettings> getAdminSettingsBanlistWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getAdminSettingsBanlistRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1679,7 +2254,7 @@ public class FederationApi {
           throw getApiException("getAdminSettingsBanlist", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<GetAdminSettingsBanlist200Response>(
+          return new ApiResponse<BanlistSettings>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -1689,10 +2264,10 @@ public class FederationApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<GetAdminSettingsBanlist200Response>(
+        return new ApiResponse<BanlistSettings>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetAdminSettingsBanlist200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<BanlistSettings>() {})
         );
       } finally {
       }
@@ -1901,23 +2476,107 @@ public class FederationApi {
   }
 
   /**
-   * Hub discovery metadata (public)
-   * Always returns 200 with all fields, even when &#x60;listed&#x60; is false, so clients can probe any hub URL.
-   * @return GetFederationListing200Response
+   * Last-seen times of a master&#39;s devices (peer hubs only)
+   * What this hub holds, so the master&#39;s other home hubs keep the maximum and never detach a device that talks to a different one. Not served to clients.
+   * @param master  (required)
+   * @return List&lt;GetFederationDeviceSeen200ResponseInner&gt;
    * @throws ApiException if fails to make API call
    */
-  public GetFederationListing200Response getFederationListing() throws ApiException {
-    ApiResponse<GetFederationListing200Response> localVarResponse = getFederationListingWithHttpInfo();
+  public List<GetFederationDeviceSeen200ResponseInner> getFederationDeviceSeen(String master) throws ApiException {
+    ApiResponse<List<GetFederationDeviceSeen200ResponseInner>> localVarResponse = getFederationDeviceSeenWithHttpInfo(master);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Last-seen times of a master&#39;s devices (peer hubs only)
+   * What this hub holds, so the master&#39;s other home hubs keep the maximum and never detach a device that talks to a different one. Not served to clients.
+   * @param master  (required)
+   * @return ApiResponse&lt;List&lt;GetFederationDeviceSeen200ResponseInner&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<GetFederationDeviceSeen200ResponseInner>> getFederationDeviceSeenWithHttpInfo(String master) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getFederationDeviceSeenRequestBuilder(master);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getFederationDeviceSeen", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<GetFederationDeviceSeen200ResponseInner>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<GetFederationDeviceSeen200ResponseInner>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<GetFederationDeviceSeen200ResponseInner>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getFederationDeviceSeenRequestBuilder(String master) throws ApiException {
+    // verify the required parameter 'master' is set
+    if (master == null) {
+      throw new ApiException(400, "Missing the required parameter 'master' when calling getFederationDeviceSeen");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/device-seen/{master}"
+        .replace("{master}", ApiClient.urlEncode(master.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Hub discovery metadata (public)
+   * Always returns 200 with all fields, even when &#x60;listed&#x60; is false, so clients can probe any hub URL.
+   * @return HubListing
+   * @throws ApiException if fails to make API call
+   */
+  public HubListing getFederationListing() throws ApiException {
+    ApiResponse<HubListing> localVarResponse = getFederationListingWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * Hub discovery metadata (public)
    * Always returns 200 with all fields, even when &#x60;listed&#x60; is false, so clients can probe any hub URL.
-   * @return ApiResponse&lt;GetFederationListing200Response&gt;
+   * @return ApiResponse&lt;HubListing&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<GetFederationListing200Response> getFederationListingWithHttpInfo() throws ApiException {
+  public ApiResponse<HubListing> getFederationListingWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getFederationListingRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1931,7 +2590,7 @@ public class FederationApi {
           throw getApiException("getFederationListing", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<GetFederationListing200Response>(
+          return new ApiResponse<HubListing>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -1941,10 +2600,10 @@ public class FederationApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<GetFederationListing200Response>(
+        return new ApiResponse<HubListing>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetFederationListing200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HubListing>() {})
         );
       } finally {
       }
@@ -2067,11 +2726,11 @@ public class FederationApi {
    * @param source Filter by source hub pubkey (optional)
    * @param limit  (optional, default to 100)
    * @param cursor &#x60;&lt;source_hub_pubkey&gt;:&lt;target_master_pubkey&gt;&#x60; of the last entry of the previous page (optional)
-   * @return List&lt;ListAdminBanlistEntries200ResponseInner&gt;
+   * @return List&lt;FederatedBan&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListAdminBanlistEntries200ResponseInner> listAdminBanlistEntries(String source, Long limit, String cursor) throws ApiException {
-    ApiResponse<List<ListAdminBanlistEntries200ResponseInner>> localVarResponse = listAdminBanlistEntriesWithHttpInfo(source, limit, cursor);
+  public List<FederatedBan> listAdminBanlistEntries(String source, Long limit, String cursor) throws ApiException {
+    ApiResponse<List<FederatedBan>> localVarResponse = listAdminBanlistEntriesWithHttpInfo(source, limit, cursor);
     return localVarResponse.getData();
   }
 
@@ -2081,10 +2740,10 @@ public class FederationApi {
    * @param source Filter by source hub pubkey (optional)
    * @param limit  (optional, default to 100)
    * @param cursor &#x60;&lt;source_hub_pubkey&gt;:&lt;target_master_pubkey&gt;&#x60; of the last entry of the previous page (optional)
-   * @return ApiResponse&lt;List&lt;ListAdminBanlistEntries200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;FederatedBan&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListAdminBanlistEntries200ResponseInner>> listAdminBanlistEntriesWithHttpInfo(String source, Long limit, String cursor) throws ApiException {
+  public ApiResponse<List<FederatedBan>> listAdminBanlistEntriesWithHttpInfo(String source, Long limit, String cursor) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAdminBanlistEntriesRequestBuilder(source, limit, cursor);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -2098,7 +2757,7 @@ public class FederationApi {
           throw getApiException("listAdminBanlistEntries", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListAdminBanlistEntries200ResponseInner>>(
+          return new ApiResponse<List<FederatedBan>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -2108,10 +2767,10 @@ public class FederationApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListAdminBanlistEntries200ResponseInner>>(
+        return new ApiResponse<List<FederatedBan>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListAdminBanlistEntries200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<FederatedBan>>() {})
         );
       } finally {
       }
@@ -2166,21 +2825,21 @@ public class FederationApi {
   /**
    * List local ban list overrides (admin)
    * 
-   * @return List&lt;ListAdminBanlistOverrides200ResponseInner&gt;
+   * @return List&lt;BanlistOverride&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListAdminBanlistOverrides200ResponseInner> listAdminBanlistOverrides() throws ApiException {
-    ApiResponse<List<ListAdminBanlistOverrides200ResponseInner>> localVarResponse = listAdminBanlistOverridesWithHttpInfo();
+  public List<BanlistOverride> listAdminBanlistOverrides() throws ApiException {
+    ApiResponse<List<BanlistOverride>> localVarResponse = listAdminBanlistOverridesWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * List local ban list overrides (admin)
    * 
-   * @return ApiResponse&lt;List&lt;ListAdminBanlistOverrides200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;BanlistOverride&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListAdminBanlistOverrides200ResponseInner>> listAdminBanlistOverridesWithHttpInfo() throws ApiException {
+  public ApiResponse<List<BanlistOverride>> listAdminBanlistOverridesWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAdminBanlistOverridesRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -2194,7 +2853,7 @@ public class FederationApi {
           throw getApiException("listAdminBanlistOverrides", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListAdminBanlistOverrides200ResponseInner>>(
+          return new ApiResponse<List<BanlistOverride>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -2204,10 +2863,10 @@ public class FederationApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListAdminBanlistOverrides200ResponseInner>>(
+        return new ApiResponse<List<BanlistOverride>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListAdminBanlistOverrides200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<BanlistOverride>>() {})
         );
       } finally {
       }
@@ -2243,21 +2902,21 @@ public class FederationApi {
   /**
    * List federated ban list sources (admin)
    * 
-   * @return List&lt;ListAdminBanlistSources200ResponseInner&gt;
+   * @return List&lt;BanlistSource&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListAdminBanlistSources200ResponseInner> listAdminBanlistSources() throws ApiException {
-    ApiResponse<List<ListAdminBanlistSources200ResponseInner>> localVarResponse = listAdminBanlistSourcesWithHttpInfo();
+  public List<BanlistSource> listAdminBanlistSources() throws ApiException {
+    ApiResponse<List<BanlistSource>> localVarResponse = listAdminBanlistSourcesWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * List federated ban list sources (admin)
    * 
-   * @return ApiResponse&lt;List&lt;ListAdminBanlistSources200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;BanlistSource&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListAdminBanlistSources200ResponseInner>> listAdminBanlistSourcesWithHttpInfo() throws ApiException {
+  public ApiResponse<List<BanlistSource>> listAdminBanlistSourcesWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAdminBanlistSourcesRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -2271,7 +2930,7 @@ public class FederationApi {
           throw getApiException("listAdminBanlistSources", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListAdminBanlistSources200ResponseInner>>(
+          return new ApiResponse<List<BanlistSource>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -2281,10 +2940,10 @@ public class FederationApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListAdminBanlistSources200ResponseInner>>(
+        return new ApiResponse<List<BanlistSource>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListAdminBanlistSources200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<BanlistSource>>() {})
         );
       } finally {
       }
@@ -2323,11 +2982,11 @@ public class FederationApi {
    * @param status  (optional, default to pending)
    * @param limit  (optional, default to 50)
    * @param cursor The &#x60;id&#x60; of the last item of the previous page (optional)
-   * @return List&lt;ListBanlistFlags200ResponseInner&gt;
+   * @return List&lt;BanlistFlag&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListBanlistFlags200ResponseInner> listBanlistFlags(String status, Integer limit, String cursor) throws ApiException {
-    ApiResponse<List<ListBanlistFlags200ResponseInner>> localVarResponse = listBanlistFlagsWithHttpInfo(status, limit, cursor);
+  public List<BanlistFlag> listBanlistFlags(String status, Integer limit, String cursor) throws ApiException {
+    ApiResponse<List<BanlistFlag>> localVarResponse = listBanlistFlagsWithHttpInfo(status, limit, cursor);
     return localVarResponse.getData();
   }
 
@@ -2337,10 +2996,10 @@ public class FederationApi {
    * @param status  (optional, default to pending)
    * @param limit  (optional, default to 50)
    * @param cursor The &#x60;id&#x60; of the last item of the previous page (optional)
-   * @return ApiResponse&lt;List&lt;ListBanlistFlags200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;BanlistFlag&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListBanlistFlags200ResponseInner>> listBanlistFlagsWithHttpInfo(String status, Integer limit, String cursor) throws ApiException {
+  public ApiResponse<List<BanlistFlag>> listBanlistFlagsWithHttpInfo(String status, Integer limit, String cursor) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listBanlistFlagsRequestBuilder(status, limit, cursor);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -2354,7 +3013,7 @@ public class FederationApi {
           throw getApiException("listBanlistFlags", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListBanlistFlags200ResponseInner>>(
+          return new ApiResponse<List<BanlistFlag>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -2364,10 +3023,10 @@ public class FederationApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListBanlistFlags200ResponseInner>>(
+        return new ApiResponse<List<BanlistFlag>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListBanlistFlags200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<BanlistFlag>>() {})
         );
       } finally {
       }
@@ -2504,20 +3163,22 @@ public class FederationApi {
    * Sign a directory entry for the hub discovery service
    * Returns &#x60;canonical_payload&#x60; (sorted keys: bio, hub_url, invite_code when given, languages, nonce, tags, and &#x60;theme_preview_url&#x60; when the hub has a default theme with a preview), the hub key and its signature.
    * @param signAdminDirectoryListingRequest  (required)
+   * @return DirectorySignature
    * @throws ApiException if fails to make API call
    */
-  public void signAdminDirectoryListing(SignAdminDirectoryListingRequest signAdminDirectoryListingRequest) throws ApiException {
-    signAdminDirectoryListingWithHttpInfo(signAdminDirectoryListingRequest);
+  public DirectorySignature signAdminDirectoryListing(SignAdminDirectoryListingRequest signAdminDirectoryListingRequest) throws ApiException {
+    ApiResponse<DirectorySignature> localVarResponse = signAdminDirectoryListingWithHttpInfo(signAdminDirectoryListingRequest);
+    return localVarResponse.getData();
   }
 
   /**
    * Sign a directory entry for the hub discovery service
    * Returns &#x60;canonical_payload&#x60; (sorted keys: bio, hub_url, invite_code when given, languages, nonce, tags, and &#x60;theme_preview_url&#x60; when the hub has a default theme with a preview), the hub key and its signature.
    * @param signAdminDirectoryListingRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;DirectorySignature&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> signAdminDirectoryListingWithHttpInfo(SignAdminDirectoryListingRequest signAdminDirectoryListingRequest) throws ApiException {
+  public ApiResponse<DirectorySignature> signAdminDirectoryListingWithHttpInfo(SignAdminDirectoryListingRequest signAdminDirectoryListingRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = signAdminDirectoryListingRequestBuilder(signAdminDirectoryListingRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -2530,17 +3191,23 @@ public class FederationApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("signAdminDirectoryListing", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<DirectorySignature>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<DirectorySignature>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<DirectorySignature>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);

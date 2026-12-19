@@ -21,9 +21,9 @@ import org.wavvon.sdk.generated.Pair;
 import org.wavvon.sdk.generated.model.CreateChannelMessageReactionRequest;
 import org.wavvon.sdk.generated.model.CreateChannelMessageRequest;
 import java.io.File;
-import org.wavvon.sdk.generated.model.GetPreview200Response;
-import org.wavvon.sdk.generated.model.ListChannelPins200ResponseInner;
+import org.wavvon.sdk.generated.model.LinkPreview;
 import org.wavvon.sdk.generated.model.Message;
+import org.wavvon.sdk.generated.model.PinnedMessage;
 import org.wavvon.sdk.generated.model.UpdateChannelMessageRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -456,11 +456,11 @@ public class MessagesApi {
    * Fetch a link preview (title/description/image) for a URL
    * Server-side fetch with SSRF protection (private/loopback/link-local targets rejected, DNS result pinned for the fetch). Responses are cached per URL. Rate-limited to 10 requests per 60 seconds per user; excess returns 429.
    * @param url  (required)
-   * @return GetPreview200Response
+   * @return LinkPreview
    * @throws ApiException if fails to make API call
    */
-  public GetPreview200Response getPreview(String url) throws ApiException {
-    ApiResponse<GetPreview200Response> localVarResponse = getPreviewWithHttpInfo(url);
+  public LinkPreview getPreview(String url) throws ApiException {
+    ApiResponse<LinkPreview> localVarResponse = getPreviewWithHttpInfo(url);
     return localVarResponse.getData();
   }
 
@@ -468,10 +468,10 @@ public class MessagesApi {
    * Fetch a link preview (title/description/image) for a URL
    * Server-side fetch with SSRF protection (private/loopback/link-local targets rejected, DNS result pinned for the fetch). Responses are cached per URL. Rate-limited to 10 requests per 60 seconds per user; excess returns 429.
    * @param url  (required)
-   * @return ApiResponse&lt;GetPreview200Response&gt;
+   * @return ApiResponse&lt;LinkPreview&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<GetPreview200Response> getPreviewWithHttpInfo(String url) throws ApiException {
+  public ApiResponse<LinkPreview> getPreviewWithHttpInfo(String url) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getPreviewRequestBuilder(url);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -485,7 +485,7 @@ public class MessagesApi {
           throw getApiException("getPreview", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<GetPreview200Response>(
+          return new ApiResponse<LinkPreview>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -495,10 +495,10 @@ public class MessagesApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<GetPreview200Response>(
+        return new ApiResponse<LinkPreview>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetPreview200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<LinkPreview>() {})
         );
       } finally {
       }
@@ -753,11 +753,11 @@ public class MessagesApi {
    * @param channelId  (required)
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;message_id&#x60; of the previous page&#39;s last row. (optional)
-   * @return List&lt;ListChannelPins200ResponseInner&gt;
+   * @return List&lt;PinnedMessage&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListChannelPins200ResponseInner> listChannelPins(String channelId, Long limit, String cursor) throws ApiException {
-    ApiResponse<List<ListChannelPins200ResponseInner>> localVarResponse = listChannelPinsWithHttpInfo(channelId, limit, cursor);
+  public List<PinnedMessage> listChannelPins(String channelId, Long limit, String cursor) throws ApiException {
+    ApiResponse<List<PinnedMessage>> localVarResponse = listChannelPinsWithHttpInfo(channelId, limit, cursor);
     return localVarResponse.getData();
   }
 
@@ -767,10 +767,10 @@ public class MessagesApi {
    * @param channelId  (required)
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;message_id&#x60; of the previous page&#39;s last row. (optional)
-   * @return ApiResponse&lt;List&lt;ListChannelPins200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;PinnedMessage&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListChannelPins200ResponseInner>> listChannelPinsWithHttpInfo(String channelId, Long limit, String cursor) throws ApiException {
+  public ApiResponse<List<PinnedMessage>> listChannelPinsWithHttpInfo(String channelId, Long limit, String cursor) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listChannelPinsRequestBuilder(channelId, limit, cursor);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -784,7 +784,7 @@ public class MessagesApi {
           throw getApiException("listChannelPins", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListChannelPins200ResponseInner>>(
+          return new ApiResponse<List<PinnedMessage>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -794,10 +794,10 @@ public class MessagesApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListChannelPins200ResponseInner>>(
+        return new ApiResponse<List<PinnedMessage>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListChannelPins200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<PinnedMessage>>() {})
         );
       } finally {
       }

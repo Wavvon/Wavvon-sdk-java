@@ -35,7 +35,9 @@ import org.wavvon.sdk.generated.ApiClient;
  * CreateIdentityPairingOfferRequest
  */
 @JsonPropertyOrder({
-  CreateIdentityPairingOfferRequest.JSON_PROPERTY_MASTER_PUBKEY,
+  CreateIdentityPairingOfferRequest.JSON_PROPERTY_IDENTITY_ID,
+  CreateIdentityPairingOfferRequest.JSON_PROPERTY_CONTROL_SEQ,
+  CreateIdentityPairingOfferRequest.JSON_PROPERTY_HEAD_HASH,
   CreateIdentityPairingOfferRequest.JSON_PROPERTY_HOME_HUBS,
   CreateIdentityPairingOfferRequest.JSON_PROPERTY_PAIRING_TOKEN,
   CreateIdentityPairingOfferRequest.JSON_PROPERTY_ISSUED_AT,
@@ -44,9 +46,17 @@ import org.wavvon.sdk.generated.ApiClient;
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class CreateIdentityPairingOfferRequest {
-  public static final String JSON_PROPERTY_MASTER_PUBKEY = "master_pubkey";
+  public static final String JSON_PROPERTY_IDENTITY_ID = "identity_id";
   @jakarta.annotation.Nonnull
-  private String masterPubkey;
+  private String identityId;
+
+  public static final String JSON_PROPERTY_CONTROL_SEQ = "control_seq";
+  @jakarta.annotation.Nonnull
+  private Long controlSeq;
+
+  public static final String JSON_PROPERTY_HEAD_HASH = "head_hash";
+  @jakarta.annotation.Nonnull
+  private String headHash;
 
   public static final String JSON_PROPERTY_HOME_HUBS = "home_hubs";
   @jakarta.annotation.Nonnull
@@ -71,27 +81,75 @@ public class CreateIdentityPairingOfferRequest {
   public CreateIdentityPairingOfferRequest() { 
   }
 
-  public CreateIdentityPairingOfferRequest masterPubkey(@jakarta.annotation.Nonnull String masterPubkey) {
-    this.masterPubkey = masterPubkey;
+  public CreateIdentityPairingOfferRequest identityId(@jakarta.annotation.Nonnull String identityId) {
+    this.identityId = identityId;
     return this;
   }
 
   /**
-   * Get masterPubkey
-   * @return masterPubkey
+   * Get identityId
+   * @return identityId
    */
   @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_MASTER_PUBKEY)
+  @JsonProperty(JSON_PROPERTY_IDENTITY_ID)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public String getMasterPubkey() {
-    return masterPubkey;
+  public String getIdentityId() {
+    return identityId;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_MASTER_PUBKEY)
+  @JsonProperty(JSON_PROPERTY_IDENTITY_ID)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setMasterPubkey(@jakarta.annotation.Nonnull String masterPubkey) {
-    this.masterPubkey = masterPubkey;
+  public void setIdentityId(@jakarta.annotation.Nonnull String identityId) {
+    this.identityId = identityId;
+  }
+
+
+  public CreateIdentityPairingOfferRequest controlSeq(@jakarta.annotation.Nonnull Long controlSeq) {
+    this.controlSeq = controlSeq;
+    return this;
+  }
+
+  /**
+   * Must equal the stored chain&#39;s head sequence (409 otherwise).
+   * @return controlSeq
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_CONTROL_SEQ)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public Long getControlSeq() {
+    return controlSeq;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_CONTROL_SEQ)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setControlSeq(@jakarta.annotation.Nonnull Long controlSeq) {
+    this.controlSeq = controlSeq;
+  }
+
+
+  public CreateIdentityPairingOfferRequest headHash(@jakarta.annotation.Nonnull String headHash) {
+    this.headHash = headHash;
+    return this;
+  }
+
+  /**
+   * Must equal the stored chain&#39;s head hash (409 otherwise).
+   * @return headHash
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_HEAD_HASH)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public String getHeadHash() {
+    return headHash;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_HEAD_HASH)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setHeadHash(@jakarta.annotation.Nonnull String headHash) {
+    this.headHash = headHash;
   }
 
 
@@ -235,7 +293,9 @@ public class CreateIdentityPairingOfferRequest {
       return false;
     }
     CreateIdentityPairingOfferRequest createIdentityPairingOfferRequest = (CreateIdentityPairingOfferRequest) o;
-    return Objects.equals(this.masterPubkey, createIdentityPairingOfferRequest.masterPubkey) &&
+    return Objects.equals(this.identityId, createIdentityPairingOfferRequest.identityId) &&
+        Objects.equals(this.controlSeq, createIdentityPairingOfferRequest.controlSeq) &&
+        Objects.equals(this.headHash, createIdentityPairingOfferRequest.headHash) &&
         Objects.equals(this.homeHubs, createIdentityPairingOfferRequest.homeHubs) &&
         Objects.equals(this.pairingToken, createIdentityPairingOfferRequest.pairingToken) &&
         Objects.equals(this.issuedAt, createIdentityPairingOfferRequest.issuedAt) &&
@@ -245,14 +305,16 @@ public class CreateIdentityPairingOfferRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(masterPubkey, homeHubs, pairingToken, issuedAt, expiresAt, signature);
+    return Objects.hash(identityId, controlSeq, headHash, homeHubs, pairingToken, issuedAt, expiresAt, signature);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class CreateIdentityPairingOfferRequest {\n");
-    sb.append("    masterPubkey: ").append(toIndentedString(masterPubkey)).append("\n");
+    sb.append("    identityId: ").append(toIndentedString(identityId)).append("\n");
+    sb.append("    controlSeq: ").append(toIndentedString(controlSeq)).append("\n");
+    sb.append("    headHash: ").append(toIndentedString(headHash)).append("\n");
     sb.append("    homeHubs: ").append(toIndentedString(homeHubs)).append("\n");
     sb.append("    pairingToken: ").append(toIndentedString(pairingToken)).append("\n");
     sb.append("    issuedAt: ").append(toIndentedString(issuedAt)).append("\n");
@@ -305,9 +367,19 @@ public class CreateIdentityPairingOfferRequest {
 
     StringJoiner joiner = new StringJoiner("&");
 
-    // add `master_pubkey` to the URL query string
-    if (getMasterPubkey() != null) {
-      joiner.add(String.format("%smaster_pubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMasterPubkey()))));
+    // add `identity_id` to the URL query string
+    if (getIdentityId() != null) {
+      joiner.add(String.format("%sidentity_id%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIdentityId()))));
+    }
+
+    // add `control_seq` to the URL query string
+    if (getControlSeq() != null) {
+      joiner.add(String.format("%scontrol_seq%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getControlSeq()))));
+    }
+
+    // add `head_hash` to the URL query string
+    if (getHeadHash() != null) {
+      joiner.add(String.format("%shead_hash%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getHeadHash()))));
     }
 
     // add `home_hubs` to the URL query string

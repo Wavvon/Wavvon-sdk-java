@@ -19,11 +19,9 @@ import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.CreateAllianceVoiceGrantRequest;
-import org.wavvon.sdk.generated.model.CreateSoundboardSound201Response;
 import java.io.File;
-import org.wavvon.sdk.generated.model.GetSoundboardSettings200Response;
-import org.wavvon.sdk.generated.model.ListSoundboardSounds200ResponseInner;
-import org.wavvon.sdk.generated.model.UpdateSoundboardSettings200Response;
+import org.wavvon.sdk.generated.model.SoundboardClip;
+import org.wavvon.sdk.generated.model.SoundboardSettings;
 import org.wavvon.sdk.generated.model.UpdateSoundboardSettingsRequest;
 import org.wavvon.sdk.generated.model.UpdateSoundboardSoundRequest;
 
@@ -101,11 +99,11 @@ public class SoundboardApi {
    * @param name  (required)
    * @param audio  (required)
    * @param emoji  (optional)
-   * @return CreateSoundboardSound201Response
+   * @return SoundboardClip
    * @throws ApiException if fails to make API call
    */
-  public CreateSoundboardSound201Response createSoundboardSound(String name, File audio, String emoji) throws ApiException {
-    ApiResponse<CreateSoundboardSound201Response> localVarResponse = createSoundboardSoundWithHttpInfo(name, audio, emoji);
+  public SoundboardClip createSoundboardSound(String name, File audio, String emoji) throws ApiException {
+    ApiResponse<SoundboardClip> localVarResponse = createSoundboardSoundWithHttpInfo(name, audio, emoji);
     return localVarResponse.getData();
   }
 
@@ -115,10 +113,10 @@ public class SoundboardApi {
    * @param name  (required)
    * @param audio  (required)
    * @param emoji  (optional)
-   * @return ApiResponse&lt;CreateSoundboardSound201Response&gt;
+   * @return ApiResponse&lt;SoundboardClip&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<CreateSoundboardSound201Response> createSoundboardSoundWithHttpInfo(String name, File audio, String emoji) throws ApiException {
+  public ApiResponse<SoundboardClip> createSoundboardSoundWithHttpInfo(String name, File audio, String emoji) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createSoundboardSoundRequestBuilder(name, audio, emoji);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -132,7 +130,7 @@ public class SoundboardApi {
           throw getApiException("createSoundboardSound", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<CreateSoundboardSound201Response>(
+          return new ApiResponse<SoundboardClip>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -142,10 +140,10 @@ public class SoundboardApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<CreateSoundboardSound201Response>(
+        return new ApiResponse<SoundboardClip>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CreateSoundboardSound201Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<SoundboardClip>() {})
         );
       } finally {
       }
@@ -300,21 +298,21 @@ public class SoundboardApi {
   /**
    * The limits an uploaded clip is held to
    * Any authenticated member may read. A client that trims a clip to fit reads the maximum here. Advertised by the &#x60;soundboard.cliplimit&#x60; capability.
-   * @return GetSoundboardSettings200Response
+   * @return SoundboardSettings
    * @throws ApiException if fails to make API call
    */
-  public GetSoundboardSettings200Response getSoundboardSettings() throws ApiException {
-    ApiResponse<GetSoundboardSettings200Response> localVarResponse = getSoundboardSettingsWithHttpInfo();
+  public SoundboardSettings getSoundboardSettings() throws ApiException {
+    ApiResponse<SoundboardSettings> localVarResponse = getSoundboardSettingsWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * The limits an uploaded clip is held to
    * Any authenticated member may read. A client that trims a clip to fit reads the maximum here. Advertised by the &#x60;soundboard.cliplimit&#x60; capability.
-   * @return ApiResponse&lt;GetSoundboardSettings200Response&gt;
+   * @return ApiResponse&lt;SoundboardSettings&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<GetSoundboardSettings200Response> getSoundboardSettingsWithHttpInfo() throws ApiException {
+  public ApiResponse<SoundboardSettings> getSoundboardSettingsWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getSoundboardSettingsRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -328,7 +326,7 @@ public class SoundboardApi {
           throw getApiException("getSoundboardSettings", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<GetSoundboardSettings200Response>(
+          return new ApiResponse<SoundboardSettings>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -338,10 +336,10 @@ public class SoundboardApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<GetSoundboardSettings200Response>(
+        return new ApiResponse<SoundboardSettings>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetSoundboardSettings200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<SoundboardSettings>() {})
         );
       } finally {
       }
@@ -455,11 +453,11 @@ public class SoundboardApi {
    * Any authenticated member may list; playing one is gated separately by use_soundboard. There is no cap on the number of clips, so clients page to exhaustion.
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;id&#x60; of the previous page&#39;s last clip. (optional)
-   * @return List&lt;ListSoundboardSounds200ResponseInner&gt;
+   * @return List&lt;SoundboardClip&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListSoundboardSounds200ResponseInner> listSoundboardSounds(Long limit, String cursor) throws ApiException {
-    ApiResponse<List<ListSoundboardSounds200ResponseInner>> localVarResponse = listSoundboardSoundsWithHttpInfo(limit, cursor);
+  public List<SoundboardClip> listSoundboardSounds(Long limit, String cursor) throws ApiException {
+    ApiResponse<List<SoundboardClip>> localVarResponse = listSoundboardSoundsWithHttpInfo(limit, cursor);
     return localVarResponse.getData();
   }
 
@@ -468,10 +466,10 @@ public class SoundboardApi {
    * Any authenticated member may list; playing one is gated separately by use_soundboard. There is no cap on the number of clips, so clients page to exhaustion.
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;id&#x60; of the previous page&#39;s last clip. (optional)
-   * @return ApiResponse&lt;List&lt;ListSoundboardSounds200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;SoundboardClip&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListSoundboardSounds200ResponseInner>> listSoundboardSoundsWithHttpInfo(Long limit, String cursor) throws ApiException {
+  public ApiResponse<List<SoundboardClip>> listSoundboardSoundsWithHttpInfo(Long limit, String cursor) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listSoundboardSoundsRequestBuilder(limit, cursor);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -485,7 +483,7 @@ public class SoundboardApi {
           throw getApiException("listSoundboardSounds", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListSoundboardSounds200ResponseInner>>(
+          return new ApiResponse<List<SoundboardClip>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -495,10 +493,10 @@ public class SoundboardApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListSoundboardSounds200ResponseInner>>(
+        return new ApiResponse<List<SoundboardClip>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListSoundboardSounds200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<SoundboardClip>>() {})
         );
       } finally {
       }
@@ -640,11 +638,11 @@ public class SoundboardApi {
    * Set the maximum clip duration (manage_soundboard)
    * Lowering it leaves clips already in the library alone; it applies to later uploads.
    * @param updateSoundboardSettingsRequest  (required)
-   * @return UpdateSoundboardSettings200Response
+   * @return SoundboardSettings
    * @throws ApiException if fails to make API call
    */
-  public UpdateSoundboardSettings200Response updateSoundboardSettings(UpdateSoundboardSettingsRequest updateSoundboardSettingsRequest) throws ApiException {
-    ApiResponse<UpdateSoundboardSettings200Response> localVarResponse = updateSoundboardSettingsWithHttpInfo(updateSoundboardSettingsRequest);
+  public SoundboardSettings updateSoundboardSettings(UpdateSoundboardSettingsRequest updateSoundboardSettingsRequest) throws ApiException {
+    ApiResponse<SoundboardSettings> localVarResponse = updateSoundboardSettingsWithHttpInfo(updateSoundboardSettingsRequest);
     return localVarResponse.getData();
   }
 
@@ -652,10 +650,10 @@ public class SoundboardApi {
    * Set the maximum clip duration (manage_soundboard)
    * Lowering it leaves clips already in the library alone; it applies to later uploads.
    * @param updateSoundboardSettingsRequest  (required)
-   * @return ApiResponse&lt;UpdateSoundboardSettings200Response&gt;
+   * @return ApiResponse&lt;SoundboardSettings&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<UpdateSoundboardSettings200Response> updateSoundboardSettingsWithHttpInfo(UpdateSoundboardSettingsRequest updateSoundboardSettingsRequest) throws ApiException {
+  public ApiResponse<SoundboardSettings> updateSoundboardSettingsWithHttpInfo(UpdateSoundboardSettingsRequest updateSoundboardSettingsRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = updateSoundboardSettingsRequestBuilder(updateSoundboardSettingsRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -669,7 +667,7 @@ public class SoundboardApi {
           throw getApiException("updateSoundboardSettings", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<UpdateSoundboardSettings200Response>(
+          return new ApiResponse<SoundboardSettings>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -679,10 +677,10 @@ public class SoundboardApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<UpdateSoundboardSettings200Response>(
+        return new ApiResponse<SoundboardSettings>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<UpdateSoundboardSettings200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<SoundboardSettings>() {})
         );
       } finally {
       }
@@ -730,11 +728,11 @@ public class SoundboardApi {
    * Edits in place, so the id and audio stay. &#x60;emoji&#x60; null or empty clears the icon, as an upload without one. Publishes the hub event &#x60;soundboard.clip_updated&#x60;. Advertised by the &#x60;content.edit&#x60; capability.
    * @param id  (required)
    * @param updateSoundboardSoundRequest  (required)
-   * @return CreateSoundboardSound201Response
+   * @return SoundboardClip
    * @throws ApiException if fails to make API call
    */
-  public CreateSoundboardSound201Response updateSoundboardSound(String id, UpdateSoundboardSoundRequest updateSoundboardSoundRequest) throws ApiException {
-    ApiResponse<CreateSoundboardSound201Response> localVarResponse = updateSoundboardSoundWithHttpInfo(id, updateSoundboardSoundRequest);
+  public SoundboardClip updateSoundboardSound(String id, UpdateSoundboardSoundRequest updateSoundboardSoundRequest) throws ApiException {
+    ApiResponse<SoundboardClip> localVarResponse = updateSoundboardSoundWithHttpInfo(id, updateSoundboardSoundRequest);
     return localVarResponse.getData();
   }
 
@@ -743,10 +741,10 @@ public class SoundboardApi {
    * Edits in place, so the id and audio stay. &#x60;emoji&#x60; null or empty clears the icon, as an upload without one. Publishes the hub event &#x60;soundboard.clip_updated&#x60;. Advertised by the &#x60;content.edit&#x60; capability.
    * @param id  (required)
    * @param updateSoundboardSoundRequest  (required)
-   * @return ApiResponse&lt;CreateSoundboardSound201Response&gt;
+   * @return ApiResponse&lt;SoundboardClip&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<CreateSoundboardSound201Response> updateSoundboardSoundWithHttpInfo(String id, UpdateSoundboardSoundRequest updateSoundboardSoundRequest) throws ApiException {
+  public ApiResponse<SoundboardClip> updateSoundboardSoundWithHttpInfo(String id, UpdateSoundboardSoundRequest updateSoundboardSoundRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = updateSoundboardSoundRequestBuilder(id, updateSoundboardSoundRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -760,7 +758,7 @@ public class SoundboardApi {
           throw getApiException("updateSoundboardSound", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<CreateSoundboardSound201Response>(
+          return new ApiResponse<SoundboardClip>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -770,10 +768,10 @@ public class SoundboardApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<CreateSoundboardSound201Response>(
+        return new ApiResponse<SoundboardClip>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CreateSoundboardSound201Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<SoundboardClip>() {})
         );
       } finally {
       }

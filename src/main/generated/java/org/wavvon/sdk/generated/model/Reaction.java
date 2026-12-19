@@ -40,21 +40,21 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class Reaction {
   public static final String JSON_PROPERTY_EMOJI = "emoji";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String emoji;
 
   public static final String JSON_PROPERTY_COUNT = "count";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long count;
 
   public static final String JSON_PROPERTY_ME = "me";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Boolean me;
 
   public Reaction() { 
   }
 
-  public Reaction emoji(@jakarta.annotation.Nullable String emoji) {
+  public Reaction emoji(@jakarta.annotation.Nonnull String emoji) {
     this.emoji = emoji;
     return this;
   }
@@ -63,22 +63,22 @@ public class Reaction {
    * Get emoji
    * @return emoji
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_EMOJI)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getEmoji() {
     return emoji;
   }
 
 
   @JsonProperty(JSON_PROPERTY_EMOJI)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEmoji(@jakarta.annotation.Nullable String emoji) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setEmoji(@jakarta.annotation.Nonnull String emoji) {
     this.emoji = emoji;
   }
 
 
-  public Reaction count(@jakarta.annotation.Nullable Long count) {
+  public Reaction count(@jakarta.annotation.Nonnull Long count) {
     this.count = count;
     return this;
   }
@@ -87,22 +87,22 @@ public class Reaction {
    * Get count
    * @return count
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_COUNT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getCount() {
     return count;
   }
 
 
   @JsonProperty(JSON_PROPERTY_COUNT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCount(@jakarta.annotation.Nullable Long count) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCount(@jakarta.annotation.Nonnull Long count) {
     this.count = count;
   }
 
 
-  public Reaction me(@jakarta.annotation.Nullable Boolean me) {
+  public Reaction me(@jakarta.annotation.Nonnull Boolean me) {
     this.me = me;
     return this;
   }
@@ -111,17 +111,17 @@ public class Reaction {
    * Get me
    * @return me
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Boolean getMe() {
     return me;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMe(@jakarta.annotation.Nullable Boolean me) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setMe(@jakarta.annotation.Nonnull Boolean me) {
     this.me = me;
   }
 

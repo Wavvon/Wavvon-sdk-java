@@ -18,15 +18,15 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
-import org.wavvon.sdk.generated.model.CreateAdminOutgoingWebhook201Response;
 import org.wavvon.sdk.generated.model.CreateAdminOutgoingWebhookRequest;
-import org.wavvon.sdk.generated.model.ListAdminOutgoingWebhookDeliveries200ResponseInner;
-import org.wavvon.sdk.generated.model.ListAdminOutgoingWebhookSubscriptions200ResponseInner;
-import org.wavvon.sdk.generated.model.ListAdminOutgoingWebhooks200ResponseInner;
+import org.wavvon.sdk.generated.model.CreatedOutgoingWebhook;
+import org.wavvon.sdk.generated.model.OutgoingWebhook;
 import org.wavvon.sdk.generated.model.RotateAdminOutgoingWebhookSecret200Response;
 import org.wavvon.sdk.generated.model.SetAdminOutgoingWebhookSubscriptionsRequest;
 import org.wavvon.sdk.generated.model.SetMeAppSubscriptions200Response;
 import org.wavvon.sdk.generated.model.UpdateAdminOutgoingWebhookRequest;
+import org.wavvon.sdk.generated.model.WebhookDelivery;
+import org.wavvon.sdk.generated.model.WebhookSubscriptionDto;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -94,11 +94,11 @@ public class OutgoingWebhooksApi {
    * Create an outgoing webhook (admin)
    * &#x60;url&#x60; must be https and must not resolve to a private/loopback address. The returned &#x60;secret&#x60; is shown once and used to derive the persisted HMAC signing key.
    * @param createAdminOutgoingWebhookRequest  (required)
-   * @return CreateAdminOutgoingWebhook201Response
+   * @return CreatedOutgoingWebhook
    * @throws ApiException if fails to make API call
    */
-  public CreateAdminOutgoingWebhook201Response createAdminOutgoingWebhook(CreateAdminOutgoingWebhookRequest createAdminOutgoingWebhookRequest) throws ApiException {
-    ApiResponse<CreateAdminOutgoingWebhook201Response> localVarResponse = createAdminOutgoingWebhookWithHttpInfo(createAdminOutgoingWebhookRequest);
+  public CreatedOutgoingWebhook createAdminOutgoingWebhook(CreateAdminOutgoingWebhookRequest createAdminOutgoingWebhookRequest) throws ApiException {
+    ApiResponse<CreatedOutgoingWebhook> localVarResponse = createAdminOutgoingWebhookWithHttpInfo(createAdminOutgoingWebhookRequest);
     return localVarResponse.getData();
   }
 
@@ -106,10 +106,10 @@ public class OutgoingWebhooksApi {
    * Create an outgoing webhook (admin)
    * &#x60;url&#x60; must be https and must not resolve to a private/loopback address. The returned &#x60;secret&#x60; is shown once and used to derive the persisted HMAC signing key.
    * @param createAdminOutgoingWebhookRequest  (required)
-   * @return ApiResponse&lt;CreateAdminOutgoingWebhook201Response&gt;
+   * @return ApiResponse&lt;CreatedOutgoingWebhook&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<CreateAdminOutgoingWebhook201Response> createAdminOutgoingWebhookWithHttpInfo(CreateAdminOutgoingWebhookRequest createAdminOutgoingWebhookRequest) throws ApiException {
+  public ApiResponse<CreatedOutgoingWebhook> createAdminOutgoingWebhookWithHttpInfo(CreateAdminOutgoingWebhookRequest createAdminOutgoingWebhookRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createAdminOutgoingWebhookRequestBuilder(createAdminOutgoingWebhookRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -123,7 +123,7 @@ public class OutgoingWebhooksApi {
           throw getApiException("createAdminOutgoingWebhook", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<CreateAdminOutgoingWebhook201Response>(
+          return new ApiResponse<CreatedOutgoingWebhook>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -133,10 +133,10 @@ public class OutgoingWebhooksApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<CreateAdminOutgoingWebhook201Response>(
+        return new ApiResponse<CreatedOutgoingWebhook>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CreateAdminOutgoingWebhook201Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CreatedOutgoingWebhook>() {})
         );
       } finally {
       }
@@ -339,11 +339,11 @@ public class OutgoingWebhooksApi {
    * @param cursor The id of the last delivery of the previous page (optional)
    * @param eventType  (optional)
    * @param success  (optional)
-   * @return List&lt;ListAdminOutgoingWebhookDeliveries200ResponseInner&gt;
+   * @return List&lt;WebhookDelivery&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListAdminOutgoingWebhookDeliveries200ResponseInner> listAdminOutgoingWebhookDeliveries(String id, Long limit, String cursor, String eventType, Boolean success) throws ApiException {
-    ApiResponse<List<ListAdminOutgoingWebhookDeliveries200ResponseInner>> localVarResponse = listAdminOutgoingWebhookDeliveriesWithHttpInfo(id, limit, cursor, eventType, success);
+  public List<WebhookDelivery> listAdminOutgoingWebhookDeliveries(String id, Long limit, String cursor, String eventType, Boolean success) throws ApiException {
+    ApiResponse<List<WebhookDelivery>> localVarResponse = listAdminOutgoingWebhookDeliveriesWithHttpInfo(id, limit, cursor, eventType, success);
     return localVarResponse.getData();
   }
 
@@ -355,10 +355,10 @@ public class OutgoingWebhooksApi {
    * @param cursor The id of the last delivery of the previous page (optional)
    * @param eventType  (optional)
    * @param success  (optional)
-   * @return ApiResponse&lt;List&lt;ListAdminOutgoingWebhookDeliveries200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;WebhookDelivery&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListAdminOutgoingWebhookDeliveries200ResponseInner>> listAdminOutgoingWebhookDeliveriesWithHttpInfo(String id, Long limit, String cursor, String eventType, Boolean success) throws ApiException {
+  public ApiResponse<List<WebhookDelivery>> listAdminOutgoingWebhookDeliveriesWithHttpInfo(String id, Long limit, String cursor, String eventType, Boolean success) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAdminOutgoingWebhookDeliveriesRequestBuilder(id, limit, cursor, eventType, success);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -372,7 +372,7 @@ public class OutgoingWebhooksApi {
           throw getApiException("listAdminOutgoingWebhookDeliveries", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListAdminOutgoingWebhookDeliveries200ResponseInner>>(
+          return new ApiResponse<List<WebhookDelivery>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -382,10 +382,10 @@ public class OutgoingWebhooksApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListAdminOutgoingWebhookDeliveries200ResponseInner>>(
+        return new ApiResponse<List<WebhookDelivery>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListAdminOutgoingWebhookDeliveries200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<WebhookDelivery>>() {})
         );
       } finally {
       }
@@ -448,11 +448,11 @@ public class OutgoingWebhooksApi {
    * List an outgoing webhook&#39;s event subscriptions (admin)
    * 
    * @param id  (required)
-   * @return List&lt;ListAdminOutgoingWebhookSubscriptions200ResponseInner&gt;
+   * @return List&lt;WebhookSubscriptionDto&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListAdminOutgoingWebhookSubscriptions200ResponseInner> listAdminOutgoingWebhookSubscriptions(String id) throws ApiException {
-    ApiResponse<List<ListAdminOutgoingWebhookSubscriptions200ResponseInner>> localVarResponse = listAdminOutgoingWebhookSubscriptionsWithHttpInfo(id);
+  public List<WebhookSubscriptionDto> listAdminOutgoingWebhookSubscriptions(String id) throws ApiException {
+    ApiResponse<List<WebhookSubscriptionDto>> localVarResponse = listAdminOutgoingWebhookSubscriptionsWithHttpInfo(id);
     return localVarResponse.getData();
   }
 
@@ -460,10 +460,10 @@ public class OutgoingWebhooksApi {
    * List an outgoing webhook&#39;s event subscriptions (admin)
    * 
    * @param id  (required)
-   * @return ApiResponse&lt;List&lt;ListAdminOutgoingWebhookSubscriptions200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;WebhookSubscriptionDto&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListAdminOutgoingWebhookSubscriptions200ResponseInner>> listAdminOutgoingWebhookSubscriptionsWithHttpInfo(String id) throws ApiException {
+  public ApiResponse<List<WebhookSubscriptionDto>> listAdminOutgoingWebhookSubscriptionsWithHttpInfo(String id) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAdminOutgoingWebhookSubscriptionsRequestBuilder(id);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -477,7 +477,7 @@ public class OutgoingWebhooksApi {
           throw getApiException("listAdminOutgoingWebhookSubscriptions", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListAdminOutgoingWebhookSubscriptions200ResponseInner>>(
+          return new ApiResponse<List<WebhookSubscriptionDto>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -487,10 +487,10 @@ public class OutgoingWebhooksApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListAdminOutgoingWebhookSubscriptions200ResponseInner>>(
+        return new ApiResponse<List<WebhookSubscriptionDto>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListAdminOutgoingWebhookSubscriptions200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<WebhookSubscriptionDto>>() {})
         );
       } finally {
       }
@@ -531,21 +531,21 @@ public class OutgoingWebhooksApi {
   /**
    * List outgoing webhooks (admin)
    * 
-   * @return List&lt;ListAdminOutgoingWebhooks200ResponseInner&gt;
+   * @return List&lt;OutgoingWebhook&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListAdminOutgoingWebhooks200ResponseInner> listAdminOutgoingWebhooks() throws ApiException {
-    ApiResponse<List<ListAdminOutgoingWebhooks200ResponseInner>> localVarResponse = listAdminOutgoingWebhooksWithHttpInfo();
+  public List<OutgoingWebhook> listAdminOutgoingWebhooks() throws ApiException {
+    ApiResponse<List<OutgoingWebhook>> localVarResponse = listAdminOutgoingWebhooksWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * List outgoing webhooks (admin)
    * 
-   * @return ApiResponse&lt;List&lt;ListAdminOutgoingWebhooks200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;OutgoingWebhook&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListAdminOutgoingWebhooks200ResponseInner>> listAdminOutgoingWebhooksWithHttpInfo() throws ApiException {
+  public ApiResponse<List<OutgoingWebhook>> listAdminOutgoingWebhooksWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAdminOutgoingWebhooksRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -559,7 +559,7 @@ public class OutgoingWebhooksApi {
           throw getApiException("listAdminOutgoingWebhooks", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListAdminOutgoingWebhooks200ResponseInner>>(
+          return new ApiResponse<List<OutgoingWebhook>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -569,10 +569,10 @@ public class OutgoingWebhooksApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListAdminOutgoingWebhooks200ResponseInner>>(
+        return new ApiResponse<List<OutgoingWebhook>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListAdminOutgoingWebhooks200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<OutgoingWebhook>>() {})
         );
       } finally {
       }
@@ -691,7 +691,7 @@ public class OutgoingWebhooksApi {
 
   /**
    * Replace an outgoing webhook&#39;s event subscriptions (admin)
-   * &#x60;message.*&#x60; events (other than &#x60;message.mention_bot&#x60;) require an explicit &#x60;channels&#x60; list.
+   * &#x60;message.*&#x60; events (other than &#x60;message.mention&#x60;) require an explicit &#x60;channels&#x60; list. An event type the hub does not publish is a 400.
    * @param id  (required)
    * @param setAdminOutgoingWebhookSubscriptionsRequest  (required)
    * @return SetMeAppSubscriptions200Response
@@ -704,7 +704,7 @@ public class OutgoingWebhooksApi {
 
   /**
    * Replace an outgoing webhook&#39;s event subscriptions (admin)
-   * &#x60;message.*&#x60; events (other than &#x60;message.mention_bot&#x60;) require an explicit &#x60;channels&#x60; list.
+   * &#x60;message.*&#x60; events (other than &#x60;message.mention&#x60;) require an explicit &#x60;channels&#x60; list. An event type the hub does not publish is a 400.
    * @param id  (required)
    * @param setAdminOutgoingWebhookSubscriptionsRequest  (required)
    * @return ApiResponse&lt;SetMeAppSubscriptions200Response&gt;

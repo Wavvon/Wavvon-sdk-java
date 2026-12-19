@@ -19,7 +19,7 @@ import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.CreateAdminEmojiRequest;
-import org.wavvon.sdk.generated.model.ListEmojis200ResponseInner;
+import org.wavvon.sdk.generated.model.Emoji;
 import org.wavvon.sdk.generated.model.RenameAdminEmojiRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -320,21 +320,21 @@ public class EmojisApi {
   /**
    * List custom emojis
    * 
-   * @return List&lt;ListEmojis200ResponseInner&gt;
+   * @return List&lt;Emoji&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListEmojis200ResponseInner> listEmojis() throws ApiException {
-    ApiResponse<List<ListEmojis200ResponseInner>> localVarResponse = listEmojisWithHttpInfo();
+  public List<Emoji> listEmojis() throws ApiException {
+    ApiResponse<List<Emoji>> localVarResponse = listEmojisWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * List custom emojis
    * 
-   * @return ApiResponse&lt;List&lt;ListEmojis200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;Emoji&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListEmojis200ResponseInner>> listEmojisWithHttpInfo() throws ApiException {
+  public ApiResponse<List<Emoji>> listEmojisWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listEmojisRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -348,7 +348,7 @@ public class EmojisApi {
           throw getApiException("listEmojis", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListEmojis200ResponseInner>>(
+          return new ApiResponse<List<Emoji>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -358,10 +358,10 @@ public class EmojisApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListEmojis200ResponseInner>>(
+        return new ApiResponse<List<Emoji>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListEmojis200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Emoji>>() {})
         );
       } finally {
       }

@@ -43,7 +43,7 @@ public final class WavvonClient {
   private final HttpClient raw;
   private final SessionHttpClient http;
   private final ApiClient api;
-  private final DhPinStore dhPins;
+  private final Devices devices;
   private final Object loginLock = new Object();
   private final List<Consumer<SessionState>> stateHandlers = new CopyOnWriteArrayList<>();
   private volatile Session session;
@@ -59,7 +59,9 @@ public final class WavvonClient {
     this.raw = b.httpClient != null ? b.httpClient : HttpClient.newHttpClient();
     this.http = new SessionHttpClient(raw, this, retry);
     this.api = new ApiClient(http.asBuilder(), ApiClient.createDefaultObjectMapper(), hubUrl);
-    this.dhPins = b.dhPins != null ? b.dhPins : DhPinStore.inMemory();
+    this.devices =
+        new Devices(
+            this, b.stateStore != null ? b.stateStore : StateStore.inMemory(), b.deviceLabel);
   }
 
   /**
@@ -78,13 +80,17 @@ public final class WavvonClient {
     private List<JsonNode> certifications;
     private RetryOptions retry = RetryOptions.DEFAULTS;
     private HttpClient httpClient;
-    private DhPinStore dhPins;
+    private StateStore stateStore;
+    private String deviceLabel = "";
 
     private Builder(String hubUrl) {
       this.hubUrl = Objects.requireNonNull(hubUrl, "hubUrl");
     }
 
     /**
+     * Signs in with a bare key: REST, webhooks and the socket, not voice. See {@link
+     * Identity#fromSeed(String)}.
+     *
      * @param seedHex a 32-byte Ed25519 seed as hex. Never sent anywhere.
      * @return this
      */
@@ -94,6 +100,8 @@ public final class WavvonClient {
     }
 
     /**
+     * Signs in with a bare key: REST, webhooks and the socket, not voice.
+     *
      * @param seed a 32-byte Ed25519 seed. Never sent anywhere.
      * @return this
      */
@@ -103,7 +111,11 @@ public final class WavvonClient {
     }
 
     /**
-     * @param identity an identity built elsewhere
+     * What the program signs in with: a {@link ProgramIdentity} (signs in as its identity id;
+     * needed for voice) or a bare key from {@link Identity#fromSeed(String)} (REST, webhooks and
+     * the socket only).
+     *
+     * @param identity the identity
      * @return this
      */
     public Builder identity(Identity identity) {
@@ -148,12 +160,23 @@ public final class WavvonClient {
     }
 
     /**
-     * @param pins where pinned peer DH keys live (voice); default in memory, for the life of the
-     *     client
+     * @param store where {@link WavvonClient#devices()} keeps this install's device key and the
+     *     chains and device keys pinned for peers; default in memory, for the life of the client (a
+     *     new device key at every start)
      * @return this
      */
-    public Builder dhPins(DhPinStore pins) {
-      this.dhPins = pins;
+    public Builder stateStore(StateStore store) {
+      this.stateStore = store;
+      return this;
+    }
+
+    /**
+     * @param label the name of this install's device record; empty (the default) takes the program
+     *     identity's device label
+     * @return this
+     */
+    public Builder deviceLabel(String label) {
+      this.deviceLabel = label == null ? "" : label;
       return this;
     }
 
@@ -177,6 +200,14 @@ public final class WavvonClient {
    */
   public Identity identity() {
     return identity;
+  }
+
+  /**
+   * @return this install's device layer: home hubs, the device key, the peers' chains and device
+   *     pins
+   */
+  public Devices devices() {
+    return devices;
   }
 
   /**
@@ -452,25 +483,33 @@ public final class WavvonClient {
   }
 
   /**
-   * Publishes the DH key, joins the channel's voice room on a socket of its own and opens the audio
-   * session. One room per client: the hub allows one per identity. Needs the hub capabilities
-   * {@code channels.voice} and {@code voice.webrtc}.
+   * Joins the channel's voice room on a socket of its own with this device's key record and control
+   * chain, and opens the audio session. One room per client: the hub allows one per identity. Voice
+   * keys are wrapped to device keys, so this needs a {@link ProgramIdentity} whose home hub is
+   * named ({@link Devices#publishHomeHubs(List)}); the device key is published here if it was not
+   * yet ({@link Devices#ensurePublished()}). Needs the hub capabilities {@code channels.voice},
+   * {@code voice.webrtc} and {@code voice.devicekeys}.
    *
    * @param channelId the voice channel
    * @return the joined room
+   * @throws NoIdentityControlException the client signs in with a bare key
+   * @throws NoHomeHubException the identity has no home hub yet
    * @throws UnsupportedByHubException the hub lacks one of them
    * @throws VoiceException the hub refused the join, or the audio session did not open
    * @throws IllegalStateException {@code dev.onvoid.webrtc:webrtc-java} is not on the classpath
    */
   public Voice joinVoice(String channelId) {
+    if (!(identity instanceof ProgramIdentity)) throw new NoIdentityControlException();
     requireWebrtc();
     requireCapability("channels.voice");
     // Voice transport v3: a hub without it speaks only WebTransport.
     requireCapability("voice.webrtc");
-    // Without a published key nobody wraps a voice key to this program and it cannot unwrap
-    // theirs: it would be deaf and mute.
-    publishDhKey();
-    Voice voice = new Voice(this, dhPins, channelId);
+    // Keys are wrapped to the device that joined.
+    requireCapability("voice.devicekeys");
+    // Without a record nobody wraps a voice key to this program and it cannot unwrap theirs: it
+    // would be deaf and mute.
+    DeviceKeyRecord record = devices.ensurePublished();
+    Voice voice = new Voice(this, record, channelId);
     try {
       voice.start();
     } catch (RuntimeException e) {
@@ -493,36 +532,39 @@ public final class WavvonClient {
   }
 
   /**
-   * Publishes this program's DH key on this hub, unless the hub already holds it. Without it nobody
-   * can wrap a voice key to the program.
+   * One unauthenticated request to any hub (a home hub of this program, or this one), with the same
+   * retry rules; {@code quick} gives up after two attempts.
    *
-   * @return whether it was written
+   * @return the body of a 2xx answer, null when empty
+   * @throws HubException any other status
    */
-  public boolean publishDhKey() {
-    return DhKeys.publish(this);
-  }
-
-  /**
-   * A peer's verified, pinned X25519 key. The first key seen is pinned; a different validly signed
-   * one throws {@link DhKeyChangedException} and is not used.
-   *
-   * @param publicKey the peer
-   * @return the 32-byte X25519 key
-   * @throws RecipientHasNoKeyException the peer published none
-   * @throws DhKeyUnsignedException the hub served a record the peer did not sign
-   */
-  public byte[] peerDhKey(String publicKey) {
-    return DhKeys.peer(this, dhPins, publicKey);
-  }
-
-  /**
-   * Pins the DH key the hub now serves for a peer, after a {@link DhKeyChangedException} the
-   * program chose to accept.
-   *
-   * @param publicKey the peer
-   */
-  public void acceptDhKey(String publicKey) {
-    DhKeys.accept(this, dhPins, publicKey);
+  String hubCall(String hub, String method, String path, Object body, boolean quick) {
+    URI url = URI.create(hub.replaceAll("/+$", "") + path);
+    RetryOptions opts = quick ? retry.withMaxAttempts(Math.min(retry.maxAttempts(), 2)) : retry;
+    HttpResponse<String> res =
+        uninterrupted(
+            () ->
+                Retry.send(
+                    timeout -> {
+                      HttpRequest.Builder req =
+                          HttpRequest.newBuilder(url)
+                              .timeout(timeout)
+                              .header("Accept", "application/json");
+                      if (body == null) {
+                        req.method(method, HttpRequest.BodyPublishers.noBody());
+                      } else {
+                        req.header("Content-Type", "application/json")
+                            .method(
+                                method, HttpRequest.BodyPublishers.ofByteArray(Json.bytes(body)));
+                      }
+                      return raw.send(req.build(), HttpResponse.BodyHandlers.ofString());
+                    },
+                    opts,
+                    Thread::sleep,
+                    () -> java.util.concurrent.ThreadLocalRandom.current().nextDouble(),
+                    Retry.repeatsAfterLoss(method)));
+    if (res.statusCode() / 100 != 2) throw new HubException(res.statusCode(), res.body());
+    return res.body() == null || res.body().isEmpty() ? null : res.body();
   }
 
   /**

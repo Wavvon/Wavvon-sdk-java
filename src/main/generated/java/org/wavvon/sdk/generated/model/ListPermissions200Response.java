@@ -27,7 +27,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import org.wavvon.sdk.generated.model.ListPermissions200ResponsePermissionsInner;
+import org.wavvon.sdk.generated.model.PermissionCatalogueEntry;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -41,18 +41,18 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class ListPermissions200Response {
   public static final String JSON_PROPERTY_PERMISSIONS = "permissions";
-  @jakarta.annotation.Nullable
-  private List<ListPermissions200ResponsePermissionsInner> permissions = new ArrayList<>();
+  @jakarta.annotation.Nonnull
+  private List<PermissionCatalogueEntry> permissions = new ArrayList<>();
 
   public ListPermissions200Response() { 
   }
 
-  public ListPermissions200Response permissions(@jakarta.annotation.Nullable List<ListPermissions200ResponsePermissionsInner> permissions) {
+  public ListPermissions200Response permissions(@jakarta.annotation.Nonnull List<PermissionCatalogueEntry> permissions) {
     this.permissions = permissions;
     return this;
   }
 
-  public ListPermissions200Response addPermissionsItem(ListPermissions200ResponsePermissionsInner permissionsItem) {
+  public ListPermissions200Response addPermissionsItem(PermissionCatalogueEntry permissionsItem) {
     if (this.permissions == null) {
       this.permissions = new ArrayList<>();
     }
@@ -64,17 +64,17 @@ public class ListPermissions200Response {
    * Get permissions
    * @return permissions
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_PERMISSIONS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public List<ListPermissions200ResponsePermissionsInner> getPermissions() {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public List<PermissionCatalogueEntry> getPermissions() {
     return permissions;
   }
 
 
   @JsonProperty(JSON_PROPERTY_PERMISSIONS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setPermissions(@jakarta.annotation.Nullable List<ListPermissions200ResponsePermissionsInner> permissions) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setPermissions(@jakarta.annotation.Nonnull List<PermissionCatalogueEntry> permissions) {
     this.permissions = permissions;
   }
 

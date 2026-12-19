@@ -212,7 +212,7 @@ public class HubEvent {
   }
 
   /**
-   * Get hubUrl
+   * The hub&#39;s own public URL (its public address, else the &#x60;hub_url&#x60; setting), without a trailing slash. Empty when the hub knows neither; never a made-up host.
    * @return hubUrl
    */
   @jakarta.annotation.Nonnull

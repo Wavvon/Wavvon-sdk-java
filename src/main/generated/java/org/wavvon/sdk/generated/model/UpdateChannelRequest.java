@@ -179,7 +179,7 @@ public class UpdateChannelRequest {
   }
 
   /**
-   * Get description
+   * Absent keeps it; null or an empty string clears it.
    * @return description
    */
   @jakarta.annotation.Nullable
@@ -300,6 +300,8 @@ public class UpdateChannelRequest {
 
   /**
    * Get minTalkPower
+   * minimum: 0
+   * maximum: 1000000
    * @return minTalkPower
    */
   @jakarta.annotation.Nullable

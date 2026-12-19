@@ -19,6 +19,7 @@ import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.ChallengePrompt;
+import org.wavvon.sdk.generated.model.ChallengeResult;
 import org.wavvon.sdk.generated.model.VerifyChallengeRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -185,20 +186,22 @@ public class ChallengeApi {
    * Submit challenge answer and receive a one-time token
    * On success returns a &#x60;challenge_token&#x60; to include in &#x60;POST /auth/verify&#x60;. 
    * @param verifyChallengeRequest  (required)
+   * @return ChallengeResult
    * @throws ApiException if fails to make API call
    */
-  public void verifyChallenge(VerifyChallengeRequest verifyChallengeRequest) throws ApiException {
-    verifyChallengeWithHttpInfo(verifyChallengeRequest);
+  public ChallengeResult verifyChallenge(VerifyChallengeRequest verifyChallengeRequest) throws ApiException {
+    ApiResponse<ChallengeResult> localVarResponse = verifyChallengeWithHttpInfo(verifyChallengeRequest);
+    return localVarResponse.getData();
   }
 
   /**
    * Submit challenge answer and receive a one-time token
    * On success returns a &#x60;challenge_token&#x60; to include in &#x60;POST /auth/verify&#x60;. 
    * @param verifyChallengeRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;ChallengeResult&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> verifyChallengeWithHttpInfo(VerifyChallengeRequest verifyChallengeRequest) throws ApiException {
+  public ApiResponse<ChallengeResult> verifyChallengeWithHttpInfo(VerifyChallengeRequest verifyChallengeRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = verifyChallengeRequestBuilder(verifyChallengeRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -211,17 +214,23 @@ public class ChallengeApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("verifyChallenge", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<ChallengeResult>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<ChallengeResult>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ChallengeResult>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);

@@ -18,7 +18,9 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
+import org.wavvon.sdk.generated.model.LobbyPowResult;
 import org.wavvon.sdk.generated.model.LobbyStatus;
+import org.wavvon.sdk.generated.model.LobbyWelcome;
 import org.wavvon.sdk.generated.model.SubmitLobbyPowRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -163,19 +165,21 @@ public class LobbyApi {
   /**
    * Get the hub&#39;s welcome message (Markdown)
    * 
+   * @return LobbyWelcome
    * @throws ApiException if fails to make API call
    */
-  public void getLobbyWelcome() throws ApiException {
-    getLobbyWelcomeWithHttpInfo();
+  public LobbyWelcome getLobbyWelcome() throws ApiException {
+    ApiResponse<LobbyWelcome> localVarResponse = getLobbyWelcomeWithHttpInfo();
+    return localVarResponse.getData();
   }
 
   /**
    * Get the hub&#39;s welcome message (Markdown)
    * 
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;LobbyWelcome&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getLobbyWelcomeWithHttpInfo() throws ApiException {
+  public ApiResponse<LobbyWelcome> getLobbyWelcomeWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getLobbyWelcomeRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -188,17 +192,23 @@ public class LobbyApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("getLobbyWelcome", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<LobbyWelcome>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<LobbyWelcome>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<LobbyWelcome>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -233,20 +243,22 @@ public class LobbyApi {
    * Submit a PoW nonce to increase security level
    * Compute &#x60;SHA256(utf8(public_key_hex) || little_endian_u64(nonce))&#x60; and find a nonce whose hash has ≥ N leading zero bits, then submit here. On promotion, the session scope changes to \&quot;member\&quot;. 
    * @param submitLobbyPowRequest  (required)
+   * @return LobbyPowResult
    * @throws ApiException if fails to make API call
    */
-  public void submitLobbyPow(SubmitLobbyPowRequest submitLobbyPowRequest) throws ApiException {
-    submitLobbyPowWithHttpInfo(submitLobbyPowRequest);
+  public LobbyPowResult submitLobbyPow(SubmitLobbyPowRequest submitLobbyPowRequest) throws ApiException {
+    ApiResponse<LobbyPowResult> localVarResponse = submitLobbyPowWithHttpInfo(submitLobbyPowRequest);
+    return localVarResponse.getData();
   }
 
   /**
    * Submit a PoW nonce to increase security level
    * Compute &#x60;SHA256(utf8(public_key_hex) || little_endian_u64(nonce))&#x60; and find a nonce whose hash has ≥ N leading zero bits, then submit here. On promotion, the session scope changes to \&quot;member\&quot;. 
    * @param submitLobbyPowRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;LobbyPowResult&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> submitLobbyPowWithHttpInfo(SubmitLobbyPowRequest submitLobbyPowRequest) throws ApiException {
+  public ApiResponse<LobbyPowResult> submitLobbyPowWithHttpInfo(SubmitLobbyPowRequest submitLobbyPowRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = submitLobbyPowRequestBuilder(submitLobbyPowRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -259,17 +271,23 @@ public class LobbyApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("submitLobbyPow", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<LobbyPowResult>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<LobbyPowResult>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<LobbyPowResult>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);

@@ -18,23 +18,26 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
+import org.wavvon.sdk.generated.model.AuditLogEntry;
+import org.wavvon.sdk.generated.model.Ban;
+import org.wavvon.sdk.generated.model.ChannelBan;
+import org.wavvon.sdk.generated.model.ChannelVoiceMute;
 import org.wavvon.sdk.generated.model.CreateChannelBanRequest;
 import org.wavvon.sdk.generated.model.CreateChannelVoiceMuteRequest;
-import org.wavvon.sdk.generated.model.CreateModerationBan201Response;
 import org.wavvon.sdk.generated.model.CreateModerationBanRequest;
 import org.wavvon.sdk.generated.model.CreateModerationMuteRequest;
 import org.wavvon.sdk.generated.model.KickUserRequest;
-import org.wavvon.sdk.generated.model.ListAdminAuditLog200ResponseInner;
-import org.wavvon.sdk.generated.model.ListAdminReports200ResponseInner;
-import org.wavvon.sdk.generated.model.ListChannelBans200ResponseInner;
-import org.wavvon.sdk.generated.model.ListChannelVoiceMutes200ResponseInner;
 import org.wavvon.sdk.generated.model.ListVoicePins200Response;
-import org.wavvon.sdk.generated.model.RaiseChannelHand201Response;
+import org.wavvon.sdk.generated.model.Mute;
+import org.wavvon.sdk.generated.model.RaisedHand;
 import org.wavvon.sdk.generated.model.ReindexAdminSearch202Response;
 import org.wavvon.sdk.generated.model.RejectHubPendingRequest;
+import org.wavvon.sdk.generated.model.Report;
 import org.wavvon.sdk.generated.model.ReviewAdminReportRequest;
 import org.wavvon.sdk.generated.model.SetChannelTalkPowerRequest;
+import org.wavvon.sdk.generated.model.TalkPower;
 import org.wavvon.sdk.generated.model.TimeoutUserRequest;
+import org.wavvon.sdk.generated.model.VoiceMute;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -103,10 +106,12 @@ public class ModerationApi {
    * The only channel-ban write path. A duplicate family under /moderation/channels/{id}/bans was folded in on 2026-08-08; this route used to hardcode &#x60;reason&#x60; to null on insert, silently erasing a reason written through the other one. 
    * @param channelId  (required)
    * @param createChannelBanRequest  (required)
+   * @return ChannelBan
    * @throws ApiException if fails to make API call
    */
-  public void createChannelBan(String channelId, CreateChannelBanRequest createChannelBanRequest) throws ApiException {
-    createChannelBanWithHttpInfo(channelId, createChannelBanRequest);
+  public ChannelBan createChannelBan(String channelId, CreateChannelBanRequest createChannelBanRequest) throws ApiException {
+    ApiResponse<ChannelBan> localVarResponse = createChannelBanWithHttpInfo(channelId, createChannelBanRequest);
+    return localVarResponse.getData();
   }
 
   /**
@@ -114,10 +119,10 @@ public class ModerationApi {
    * The only channel-ban write path. A duplicate family under /moderation/channels/{id}/bans was folded in on 2026-08-08; this route used to hardcode &#x60;reason&#x60; to null on insert, silently erasing a reason written through the other one. 
    * @param channelId  (required)
    * @param createChannelBanRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;ChannelBan&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> createChannelBanWithHttpInfo(String channelId, CreateChannelBanRequest createChannelBanRequest) throws ApiException {
+  public ApiResponse<ChannelBan> createChannelBanWithHttpInfo(String channelId, CreateChannelBanRequest createChannelBanRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createChannelBanRequestBuilder(channelId, createChannelBanRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -130,17 +135,23 @@ public class ModerationApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("createChannelBan", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<ChannelBan>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<ChannelBan>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ChannelBan>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -191,10 +202,12 @@ public class ModerationApi {
    * 
    * @param channelId  (required)
    * @param createChannelVoiceMuteRequest  (required)
+   * @return ChannelVoiceMute
    * @throws ApiException if fails to make API call
    */
-  public void createChannelVoiceMute(String channelId, CreateChannelVoiceMuteRequest createChannelVoiceMuteRequest) throws ApiException {
-    createChannelVoiceMuteWithHttpInfo(channelId, createChannelVoiceMuteRequest);
+  public ChannelVoiceMute createChannelVoiceMute(String channelId, CreateChannelVoiceMuteRequest createChannelVoiceMuteRequest) throws ApiException {
+    ApiResponse<ChannelVoiceMute> localVarResponse = createChannelVoiceMuteWithHttpInfo(channelId, createChannelVoiceMuteRequest);
+    return localVarResponse.getData();
   }
 
   /**
@@ -202,10 +215,10 @@ public class ModerationApi {
    * 
    * @param channelId  (required)
    * @param createChannelVoiceMuteRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;ChannelVoiceMute&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> createChannelVoiceMuteWithHttpInfo(String channelId, CreateChannelVoiceMuteRequest createChannelVoiceMuteRequest) throws ApiException {
+  public ApiResponse<ChannelVoiceMute> createChannelVoiceMuteWithHttpInfo(String channelId, CreateChannelVoiceMuteRequest createChannelVoiceMuteRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createChannelVoiceMuteRequestBuilder(channelId, createChannelVoiceMuteRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -218,17 +231,23 @@ public class ModerationApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("createChannelVoiceMute", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<ChannelVoiceMute>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<ChannelVoiceMute>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ChannelVoiceMute>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -278,11 +297,11 @@ public class ModerationApi {
    * Ban a user (moderation.ban.temporary or .permanent)
    * Which permission this needs is decided by the request, not the route. &#x60;duration_seconds&#x60; present needs &#x60;moderation.ban.temporary&#x60;; absent needs &#x60;moderation.ban.permanent&#x60;. They are split by irreversibility — an hour is a cooling-off period, forever ends a membership — so a moderator trusted with the first is not thereby trusted with the second.  Both still require out-ranking the target.
    * @param createModerationBanRequest  (required)
-   * @return CreateModerationBan201Response
+   * @return Ban
    * @throws ApiException if fails to make API call
    */
-  public CreateModerationBan201Response createModerationBan(CreateModerationBanRequest createModerationBanRequest) throws ApiException {
-    ApiResponse<CreateModerationBan201Response> localVarResponse = createModerationBanWithHttpInfo(createModerationBanRequest);
+  public Ban createModerationBan(CreateModerationBanRequest createModerationBanRequest) throws ApiException {
+    ApiResponse<Ban> localVarResponse = createModerationBanWithHttpInfo(createModerationBanRequest);
     return localVarResponse.getData();
   }
 
@@ -290,10 +309,10 @@ public class ModerationApi {
    * Ban a user (moderation.ban.temporary or .permanent)
    * Which permission this needs is decided by the request, not the route. &#x60;duration_seconds&#x60; present needs &#x60;moderation.ban.temporary&#x60;; absent needs &#x60;moderation.ban.permanent&#x60;. They are split by irreversibility — an hour is a cooling-off period, forever ends a membership — so a moderator trusted with the first is not thereby trusted with the second.  Both still require out-ranking the target.
    * @param createModerationBanRequest  (required)
-   * @return ApiResponse&lt;CreateModerationBan201Response&gt;
+   * @return ApiResponse&lt;Ban&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<CreateModerationBan201Response> createModerationBanWithHttpInfo(CreateModerationBanRequest createModerationBanRequest) throws ApiException {
+  public ApiResponse<Ban> createModerationBanWithHttpInfo(CreateModerationBanRequest createModerationBanRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createModerationBanRequestBuilder(createModerationBanRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -307,7 +326,7 @@ public class ModerationApi {
           throw getApiException("createModerationBan", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<CreateModerationBan201Response>(
+          return new ApiResponse<Ban>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -317,10 +336,10 @@ public class ModerationApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<CreateModerationBan201Response>(
+        return new ApiResponse<Ban>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CreateModerationBan201Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Ban>() {})
         );
       } finally {
       }
@@ -365,22 +384,24 @@ public class ModerationApi {
 
   /**
    * Mute a user (manage_users)
-   * 
+   * The caller&#39;s permission is checked before the target is looked up; keys are compared in lowercase hex.
    * @param createModerationMuteRequest  (required)
+   * @return Mute
    * @throws ApiException if fails to make API call
    */
-  public void createModerationMute(CreateModerationMuteRequest createModerationMuteRequest) throws ApiException {
-    createModerationMuteWithHttpInfo(createModerationMuteRequest);
+  public Mute createModerationMute(CreateModerationMuteRequest createModerationMuteRequest) throws ApiException {
+    ApiResponse<Mute> localVarResponse = createModerationMuteWithHttpInfo(createModerationMuteRequest);
+    return localVarResponse.getData();
   }
 
   /**
    * Mute a user (manage_users)
-   * 
+   * The caller&#39;s permission is checked before the target is looked up; keys are compared in lowercase hex.
    * @param createModerationMuteRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;Mute&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> createModerationMuteWithHttpInfo(CreateModerationMuteRequest createModerationMuteRequest) throws ApiException {
+  public ApiResponse<Mute> createModerationMuteWithHttpInfo(CreateModerationMuteRequest createModerationMuteRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createModerationMuteRequestBuilder(createModerationMuteRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -393,17 +414,23 @@ public class ModerationApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("createModerationMute", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Mute>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Mute>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Mute>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -448,20 +475,22 @@ public class ModerationApi {
    * Voice-mute a user (manage_users)
    * 
    * @param createModerationMuteRequest  (required)
+   * @return VoiceMute
    * @throws ApiException if fails to make API call
    */
-  public void createModerationVoiceMute(CreateModerationMuteRequest createModerationMuteRequest) throws ApiException {
-    createModerationVoiceMuteWithHttpInfo(createModerationMuteRequest);
+  public VoiceMute createModerationVoiceMute(CreateModerationMuteRequest createModerationMuteRequest) throws ApiException {
+    ApiResponse<VoiceMute> localVarResponse = createModerationVoiceMuteWithHttpInfo(createModerationMuteRequest);
+    return localVarResponse.getData();
   }
 
   /**
    * Voice-mute a user (manage_users)
    * 
    * @param createModerationMuteRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;VoiceMute&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> createModerationVoiceMuteWithHttpInfo(CreateModerationMuteRequest createModerationMuteRequest) throws ApiException {
+  public ApiResponse<VoiceMute> createModerationVoiceMuteWithHttpInfo(CreateModerationMuteRequest createModerationMuteRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createModerationVoiceMuteRequestBuilder(createModerationMuteRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -474,17 +503,23 @@ public class ModerationApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("createModerationVoiceMute", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<VoiceMute>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<VoiceMute>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<VoiceMute>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -923,20 +958,22 @@ public class ModerationApi {
    * Get talk-power setting for channel
    * 
    * @param channelId  (required)
+   * @return TalkPower
    * @throws ApiException if fails to make API call
    */
-  public void getChannelTalkPower(String channelId) throws ApiException {
-    getChannelTalkPowerWithHttpInfo(channelId);
+  public TalkPower getChannelTalkPower(String channelId) throws ApiException {
+    ApiResponse<TalkPower> localVarResponse = getChannelTalkPowerWithHttpInfo(channelId);
+    return localVarResponse.getData();
   }
 
   /**
    * Get talk-power setting for channel
    * 
    * @param channelId  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;TalkPower&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getChannelTalkPowerWithHttpInfo(String channelId) throws ApiException {
+  public ApiResponse<TalkPower> getChannelTalkPowerWithHttpInfo(String channelId) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getChannelTalkPowerRequestBuilder(channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -949,17 +986,23 @@ public class ModerationApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("getChannelTalkPower", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<TalkPower>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<TalkPower>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<TalkPower>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1169,11 +1212,11 @@ public class ModerationApi {
    * @param until Unix timestamp upper bound (optional)
    * @param cursor &#x60;seq&#x60; of the oldest entry already shown (optional)
    * @param limit  (optional, default to 50)
-   * @return List&lt;ListAdminAuditLog200ResponseInner&gt;
+   * @return List&lt;AuditLogEntry&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListAdminAuditLog200ResponseInner> listAdminAuditLog(String eventType, String actor, Boolean staffOnly, Long since, Long until, Long cursor, Long limit) throws ApiException {
-    ApiResponse<List<ListAdminAuditLog200ResponseInner>> localVarResponse = listAdminAuditLogWithHttpInfo(eventType, actor, staffOnly, since, until, cursor, limit);
+  public List<AuditLogEntry> listAdminAuditLog(String eventType, String actor, Boolean staffOnly, Long since, Long until, Long cursor, Long limit) throws ApiException {
+    ApiResponse<List<AuditLogEntry>> localVarResponse = listAdminAuditLogWithHttpInfo(eventType, actor, staffOnly, since, until, cursor, limit);
     return localVarResponse.getData();
   }
 
@@ -1187,10 +1230,10 @@ public class ModerationApi {
    * @param until Unix timestamp upper bound (optional)
    * @param cursor &#x60;seq&#x60; of the oldest entry already shown (optional)
    * @param limit  (optional, default to 50)
-   * @return ApiResponse&lt;List&lt;ListAdminAuditLog200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;AuditLogEntry&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListAdminAuditLog200ResponseInner>> listAdminAuditLogWithHttpInfo(String eventType, String actor, Boolean staffOnly, Long since, Long until, Long cursor, Long limit) throws ApiException {
+  public ApiResponse<List<AuditLogEntry>> listAdminAuditLogWithHttpInfo(String eventType, String actor, Boolean staffOnly, Long since, Long until, Long cursor, Long limit) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAdminAuditLogRequestBuilder(eventType, actor, staffOnly, since, until, cursor, limit);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1204,7 +1247,7 @@ public class ModerationApi {
           throw getApiException("listAdminAuditLog", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListAdminAuditLog200ResponseInner>>(
+          return new ApiResponse<List<AuditLogEntry>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -1214,10 +1257,10 @@ public class ModerationApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListAdminAuditLog200ResponseInner>>(
+        return new ApiResponse<List<AuditLogEntry>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListAdminAuditLog200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<AuditLogEntry>>() {})
         );
       } finally {
       }
@@ -1283,11 +1326,11 @@ public class ModerationApi {
    * @param status  (optional, default to pending)
    * @param limit Page size, clamped to 1..200. (optional, default to 50)
    * @param cursor Keyset cursor — the &#x60;id&#x60; of the previous page&#39;s last row. (optional)
-   * @return List&lt;ListAdminReports200ResponseInner&gt;
+   * @return List&lt;Report&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListAdminReports200ResponseInner> listAdminReports(String status, Long limit, String cursor) throws ApiException {
-    ApiResponse<List<ListAdminReports200ResponseInner>> localVarResponse = listAdminReportsWithHttpInfo(status, limit, cursor);
+  public List<Report> listAdminReports(String status, Long limit, String cursor) throws ApiException {
+    ApiResponse<List<Report>> localVarResponse = listAdminReportsWithHttpInfo(status, limit, cursor);
     return localVarResponse.getData();
   }
 
@@ -1297,10 +1340,10 @@ public class ModerationApi {
    * @param status  (optional, default to pending)
    * @param limit Page size, clamped to 1..200. (optional, default to 50)
    * @param cursor Keyset cursor — the &#x60;id&#x60; of the previous page&#39;s last row. (optional)
-   * @return ApiResponse&lt;List&lt;ListAdminReports200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;Report&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListAdminReports200ResponseInner>> listAdminReportsWithHttpInfo(String status, Long limit, String cursor) throws ApiException {
+  public ApiResponse<List<Report>> listAdminReportsWithHttpInfo(String status, Long limit, String cursor) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAdminReportsRequestBuilder(status, limit, cursor);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1314,7 +1357,7 @@ public class ModerationApi {
           throw getApiException("listAdminReports", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListAdminReports200ResponseInner>>(
+          return new ApiResponse<List<Report>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -1324,10 +1367,10 @@ public class ModerationApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListAdminReports200ResponseInner>>(
+        return new ApiResponse<List<Report>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListAdminReports200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Report>>() {})
         );
       } finally {
       }
@@ -1383,11 +1426,11 @@ public class ModerationApi {
    * List channel bans (ban_members)
    * 
    * @param channelId  (required)
-   * @return List&lt;ListChannelBans200ResponseInner&gt;
+   * @return List&lt;ChannelBan&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListChannelBans200ResponseInner> listChannelBans(String channelId) throws ApiException {
-    ApiResponse<List<ListChannelBans200ResponseInner>> localVarResponse = listChannelBansWithHttpInfo(channelId);
+  public List<ChannelBan> listChannelBans(String channelId) throws ApiException {
+    ApiResponse<List<ChannelBan>> localVarResponse = listChannelBansWithHttpInfo(channelId);
     return localVarResponse.getData();
   }
 
@@ -1395,10 +1438,10 @@ public class ModerationApi {
    * List channel bans (ban_members)
    * 
    * @param channelId  (required)
-   * @return ApiResponse&lt;List&lt;ListChannelBans200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;ChannelBan&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListChannelBans200ResponseInner>> listChannelBansWithHttpInfo(String channelId) throws ApiException {
+  public ApiResponse<List<ChannelBan>> listChannelBansWithHttpInfo(String channelId) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listChannelBansRequestBuilder(channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1412,7 +1455,7 @@ public class ModerationApi {
           throw getApiException("listChannelBans", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListChannelBans200ResponseInner>>(
+          return new ApiResponse<List<ChannelBan>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -1422,10 +1465,10 @@ public class ModerationApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListChannelBans200ResponseInner>>(
+        return new ApiResponse<List<ChannelBan>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListChannelBans200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ChannelBan>>() {})
         );
       } finally {
       }
@@ -1467,20 +1510,22 @@ public class ModerationApi {
    * List raised hands in a channel (oldest first)
    * 
    * @param channelId  (required)
+   * @return List&lt;RaisedHand&gt;
    * @throws ApiException if fails to make API call
    */
-  public void listChannelRaiseHands(String channelId) throws ApiException {
-    listChannelRaiseHandsWithHttpInfo(channelId);
+  public List<RaisedHand> listChannelRaiseHands(String channelId) throws ApiException {
+    ApiResponse<List<RaisedHand>> localVarResponse = listChannelRaiseHandsWithHttpInfo(channelId);
+    return localVarResponse.getData();
   }
 
   /**
    * List raised hands in a channel (oldest first)
    * 
    * @param channelId  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;List&lt;RaisedHand&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> listChannelRaiseHandsWithHttpInfo(String channelId) throws ApiException {
+  public ApiResponse<List<RaisedHand>> listChannelRaiseHandsWithHttpInfo(String channelId) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listChannelRaiseHandsRequestBuilder(channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1493,17 +1538,23 @@ public class ModerationApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("listChannelRaiseHands", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<RaisedHand>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<RaisedHand>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<RaisedHand>>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1543,11 +1594,11 @@ public class ModerationApi {
    * List per-channel voice mutes (mute_members)
    * 
    * @param channelId  (required)
-   * @return List&lt;ListChannelVoiceMutes200ResponseInner&gt;
+   * @return List&lt;ChannelVoiceMute&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListChannelVoiceMutes200ResponseInner> listChannelVoiceMutes(String channelId) throws ApiException {
-    ApiResponse<List<ListChannelVoiceMutes200ResponseInner>> localVarResponse = listChannelVoiceMutesWithHttpInfo(channelId);
+  public List<ChannelVoiceMute> listChannelVoiceMutes(String channelId) throws ApiException {
+    ApiResponse<List<ChannelVoiceMute>> localVarResponse = listChannelVoiceMutesWithHttpInfo(channelId);
     return localVarResponse.getData();
   }
 
@@ -1555,10 +1606,10 @@ public class ModerationApi {
    * List per-channel voice mutes (mute_members)
    * 
    * @param channelId  (required)
-   * @return ApiResponse&lt;List&lt;ListChannelVoiceMutes200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;ChannelVoiceMute&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListChannelVoiceMutes200ResponseInner>> listChannelVoiceMutesWithHttpInfo(String channelId) throws ApiException {
+  public ApiResponse<List<ChannelVoiceMute>> listChannelVoiceMutesWithHttpInfo(String channelId) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listChannelVoiceMutesRequestBuilder(channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1572,7 +1623,7 @@ public class ModerationApi {
           throw getApiException("listChannelVoiceMutes", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListChannelVoiceMutes200ResponseInner>>(
+          return new ApiResponse<List<ChannelVoiceMute>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -1582,10 +1633,10 @@ public class ModerationApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListChannelVoiceMutes200ResponseInner>>(
+        return new ApiResponse<List<ChannelVoiceMute>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListChannelVoiceMutes200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ChannelVoiceMute>>() {})
         );
       } finally {
       }
@@ -1628,10 +1679,12 @@ public class ModerationApi {
    * Newest first, paged only on hubs advertising &#x60;list.cursor.lists&#x60;.  Expired bans are still listed: the row is the record of what was decided, and &#x60;expires_at&#x60; in the past is how a client tells a lapsed ban from a live one. Admission stops being refused the moment it passes, with no sweep in between.
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;target_public_key&#x60; of the previous page&#39;s last row. (optional)
+   * @return List&lt;Ban&gt;
    * @throws ApiException if fails to make API call
    */
-  public void listModerationBans(Long limit, String cursor) throws ApiException {
-    listModerationBansWithHttpInfo(limit, cursor);
+  public List<Ban> listModerationBans(Long limit, String cursor) throws ApiException {
+    ApiResponse<List<Ban>> localVarResponse = listModerationBansWithHttpInfo(limit, cursor);
+    return localVarResponse.getData();
   }
 
   /**
@@ -1639,10 +1692,10 @@ public class ModerationApi {
    * Newest first, paged only on hubs advertising &#x60;list.cursor.lists&#x60;.  Expired bans are still listed: the row is the record of what was decided, and &#x60;expires_at&#x60; in the past is how a client tells a lapsed ban from a live one. Admission stops being refused the moment it passes, with no sweep in between.
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;target_public_key&#x60; of the previous page&#39;s last row. (optional)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;List&lt;Ban&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> listModerationBansWithHttpInfo(Long limit, String cursor) throws ApiException {
+  public ApiResponse<List<Ban>> listModerationBansWithHttpInfo(Long limit, String cursor) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listModerationBansRequestBuilder(limit, cursor);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1655,17 +1708,23 @@ public class ModerationApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("listModerationBans", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<Ban>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<Ban>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Ban>>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1718,10 +1777,12 @@ public class ModerationApi {
    * Newest first. Paged only on hubs advertising &#x60;list.cursor.lists&#x60;.
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;target_public_key&#x60; of the previous page&#39;s last row. (optional)
+   * @return List&lt;Mute&gt;
    * @throws ApiException if fails to make API call
    */
-  public void listModerationMutes(Long limit, String cursor) throws ApiException {
-    listModerationMutesWithHttpInfo(limit, cursor);
+  public List<Mute> listModerationMutes(Long limit, String cursor) throws ApiException {
+    ApiResponse<List<Mute>> localVarResponse = listModerationMutesWithHttpInfo(limit, cursor);
+    return localVarResponse.getData();
   }
 
   /**
@@ -1729,10 +1790,10 @@ public class ModerationApi {
    * Newest first. Paged only on hubs advertising &#x60;list.cursor.lists&#x60;.
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;target_public_key&#x60; of the previous page&#39;s last row. (optional)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;List&lt;Mute&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> listModerationMutesWithHttpInfo(Long limit, String cursor) throws ApiException {
+  public ApiResponse<List<Mute>> listModerationMutesWithHttpInfo(Long limit, String cursor) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listModerationMutesRequestBuilder(limit, cursor);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1745,17 +1806,23 @@ public class ModerationApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("listModerationMutes", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<Mute>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<Mute>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Mute>>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1806,19 +1873,21 @@ public class ModerationApi {
   /**
    * List voice mutes
    * 
+   * @return List&lt;VoiceMute&gt;
    * @throws ApiException if fails to make API call
    */
-  public void listModerationVoiceMutes() throws ApiException {
-    listModerationVoiceMutesWithHttpInfo();
+  public List<VoiceMute> listModerationVoiceMutes() throws ApiException {
+    ApiResponse<List<VoiceMute>> localVarResponse = listModerationVoiceMutesWithHttpInfo();
+    return localVarResponse.getData();
   }
 
   /**
    * List voice mutes
    * 
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;List&lt;VoiceMute&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> listModerationVoiceMutesWithHttpInfo() throws ApiException {
+  public ApiResponse<List<VoiceMute>> listModerationVoiceMutesWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listModerationVoiceMutesRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1831,17 +1900,23 @@ public class ModerationApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("listModerationVoiceMutes", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<VoiceMute>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<VoiceMute>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<VoiceMute>>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -2126,11 +2201,11 @@ public class ModerationApi {
    * Raise hand to request talk permission
    * 
    * @param channelId  (required)
-   * @return RaiseChannelHand201Response
+   * @return RaisedHand
    * @throws ApiException if fails to make API call
    */
-  public RaiseChannelHand201Response raiseChannelHand(String channelId) throws ApiException {
-    ApiResponse<RaiseChannelHand201Response> localVarResponse = raiseChannelHandWithHttpInfo(channelId);
+  public RaisedHand raiseChannelHand(String channelId) throws ApiException {
+    ApiResponse<RaisedHand> localVarResponse = raiseChannelHandWithHttpInfo(channelId);
     return localVarResponse.getData();
   }
 
@@ -2138,10 +2213,10 @@ public class ModerationApi {
    * Raise hand to request talk permission
    * 
    * @param channelId  (required)
-   * @return ApiResponse&lt;RaiseChannelHand201Response&gt;
+   * @return ApiResponse&lt;RaisedHand&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<RaiseChannelHand201Response> raiseChannelHandWithHttpInfo(String channelId) throws ApiException {
+  public ApiResponse<RaisedHand> raiseChannelHandWithHttpInfo(String channelId) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = raiseChannelHandRequestBuilder(channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -2155,7 +2230,7 @@ public class ModerationApi {
           throw getApiException("raiseChannelHand", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<RaiseChannelHand201Response>(
+          return new ApiResponse<RaisedHand>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -2165,10 +2240,10 @@ public class ModerationApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<RaiseChannelHand201Response>(
+        return new ApiResponse<RaisedHand>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RaiseChannelHand201Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RaisedHand>() {})
         );
       } finally {
       }
@@ -2551,20 +2626,22 @@ public class ModerationApi {
    * Timeout a user (manage_users)
    * 
    * @param timeoutUserRequest  (required)
+   * @return Mute
    * @throws ApiException if fails to make API call
    */
-  public void timeoutUser(TimeoutUserRequest timeoutUserRequest) throws ApiException {
-    timeoutUserWithHttpInfo(timeoutUserRequest);
+  public Mute timeoutUser(TimeoutUserRequest timeoutUserRequest) throws ApiException {
+    ApiResponse<Mute> localVarResponse = timeoutUserWithHttpInfo(timeoutUserRequest);
+    return localVarResponse.getData();
   }
 
   /**
    * Timeout a user (manage_users)
    * 
    * @param timeoutUserRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;Mute&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> timeoutUserWithHttpInfo(TimeoutUserRequest timeoutUserRequest) throws ApiException {
+  public ApiResponse<Mute> timeoutUserWithHttpInfo(TimeoutUserRequest timeoutUserRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = timeoutUserRequestBuilder(timeoutUserRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -2577,17 +2654,23 @@ public class ModerationApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("timeoutUser", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Mute>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Mute>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Mute>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);

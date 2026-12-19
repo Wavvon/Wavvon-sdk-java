@@ -20,14 +20,37 @@ import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.ClaimIdentityPairingRequest;
 import org.wavvon.sdk.generated.model.CompleteIdentityPairingRequest;
+import org.wavvon.sdk.generated.model.ConfirmRecoveryTotpRequest;
+import org.wavvon.sdk.generated.model.ControlAnswer;
+import org.wavvon.sdk.generated.model.ControlRecord;
+import org.wavvon.sdk.generated.model.ControllerCandidate;
 import org.wavvon.sdk.generated.model.CreateIdentityDesignationRequest;
 import org.wavvon.sdk.generated.model.CreateIdentityPairingOfferRequest;
 import org.wavvon.sdk.generated.model.CreateIdentityRevocationRequest;
+import org.wavvon.sdk.generated.model.DeviceIdlePolicy;
+import org.wavvon.sdk.generated.model.DeviceKeyRetirement;
+import org.wavvon.sdk.generated.model.DeviceKeys;
+import org.wavvon.sdk.generated.model.FactorProof;
+import java.io.File;
+import org.wavvon.sdk.generated.model.HomeHubList;
 import org.wavvon.sdk.generated.model.ListIdentityDmBlocks200Response;
-import org.wavvon.sdk.generated.model.SetIdentityDhKeyRequest;
-import org.wavvon.sdk.generated.model.SetIdentityDmBlocksRequest;
+import org.wavvon.sdk.generated.model.PairingStatus;
+import org.wavvon.sdk.generated.model.RecoveryCancel;
+import org.wavvon.sdk.generated.model.RecoveryCancelAnswer;
+import org.wavvon.sdk.generated.model.RecoveryFriendsBody;
+import org.wavvon.sdk.generated.model.RecoveryGuardians;
+import org.wavvon.sdk.generated.model.RecoveryLookupHit;
+import org.wavvon.sdk.generated.model.RecoveryPolicy;
+import org.wavvon.sdk.generated.model.RecoveryRequest;
+import org.wavvon.sdk.generated.model.RecoveryRequestView;
+import org.wavvon.sdk.generated.model.RecoveryTotpEnrolment;
+import org.wavvon.sdk.generated.model.RecoveryTotpStatus;
+import org.wavvon.sdk.generated.model.RevocationEntry;
+import org.wavvon.sdk.generated.model.SetIdentityDeviceKeyRequest;
 import org.wavvon.sdk.generated.model.SetIdentityPrefsRequest;
+import org.wavvon.sdk.generated.model.SignedPrefsBlob;
 import org.wavvon.sdk.generated.model.SubkeyCert;
+import org.wavvon.sdk.generated.model.SubmitRecoveryTotpCodeRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -89,6 +112,102 @@ public class IdentityApi {
       body = "[no body]";
     }
     return operationId + " call failed with: " + statusCode + " - " + body;
+  }
+
+  /**
+   * The master stops a recovery request
+   * Signed by the head&#39;s controller key: only the master cancels. Any home hub takes it and forwards it to the others, the running hub included. A cancel for a request this hub has not heard of yet is kept, so the request is born cancelled. **409** when the request is locked (every guardian proven): \&quot;This recovery used all your guardians and cannot be cancelled.\&quot;
+   * @param pubkey  (required)
+   * @param recoveryCancel  (required)
+   * @return RecoveryCancelAnswer
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryCancelAnswer cancelRecovery(String pubkey, RecoveryCancel recoveryCancel) throws ApiException {
+    ApiResponse<RecoveryCancelAnswer> localVarResponse = cancelRecoveryWithHttpInfo(pubkey, recoveryCancel);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The master stops a recovery request
+   * Signed by the head&#39;s controller key: only the master cancels. Any home hub takes it and forwards it to the others, the running hub included. A cancel for a request this hub has not heard of yet is kept, so the request is born cancelled. **409** when the request is locked (every guardian proven): \&quot;This recovery used all your guardians and cannot be cancelled.\&quot;
+   * @param pubkey  (required)
+   * @param recoveryCancel  (required)
+   * @return ApiResponse&lt;RecoveryCancelAnswer&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryCancelAnswer> cancelRecoveryWithHttpInfo(String pubkey, RecoveryCancel recoveryCancel) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = cancelRecoveryRequestBuilder(pubkey, recoveryCancel);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("cancelRecovery", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryCancelAnswer>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryCancelAnswer>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryCancelAnswer>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder cancelRecoveryRequestBuilder(String pubkey, RecoveryCancel recoveryCancel) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling cancelRecovery");
+    }
+    // verify the required parameter 'recoveryCancel' is set
+    if (recoveryCancel == null) {
+      throw new ApiException(400, "Missing the required parameter 'recoveryCancel' when calling cancelRecovery");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/cancel"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(recoveryCancel);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
   }
 
   /**
@@ -254,8 +373,295 @@ public class IdentityApi {
   }
 
   /**
-   * Publish a master-signed home-hub list
-   * Unauthenticated on purpose: a client publishes the same designation to every hub in the list it just signed, and holds a session with at most one of them. The signature is what makes it safe — you can only write your own designation, one row per master, and only forward (&#x60;sequence&#x60; must exceed the stored one).  **403** when this hub has never met the identity behind &#x60;master&#x60;: no member carries it, and no device cert for it names a subkey that is a member here. Such a row could never be read — the lookup starts from a member — so it was only ever a way for a stranger to leave rows behind.
+   * Confirm an enrolment with its first code
+   * Master device only. A good code activates the factor and copies the secret to every other home hub of the signed list.
+   * @param pubkey  (required)
+   * @param factorId  (required)
+   * @param confirmRecoveryTotpRequest  (required)
+   * @return RecoveryTotpStatus
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryTotpStatus confirmRecoveryTotp(String pubkey, String factorId, ConfirmRecoveryTotpRequest confirmRecoveryTotpRequest) throws ApiException {
+    ApiResponse<RecoveryTotpStatus> localVarResponse = confirmRecoveryTotpWithHttpInfo(pubkey, factorId, confirmRecoveryTotpRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Confirm an enrolment with its first code
+   * Master device only. A good code activates the factor and copies the secret to every other home hub of the signed list.
+   * @param pubkey  (required)
+   * @param factorId  (required)
+   * @param confirmRecoveryTotpRequest  (required)
+   * @return ApiResponse&lt;RecoveryTotpStatus&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryTotpStatus> confirmRecoveryTotpWithHttpInfo(String pubkey, String factorId, ConfirmRecoveryTotpRequest confirmRecoveryTotpRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = confirmRecoveryTotpRequestBuilder(pubkey, factorId, confirmRecoveryTotpRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("confirmRecoveryTotp", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryTotpStatus>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryTotpStatus>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryTotpStatus>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder confirmRecoveryTotpRequestBuilder(String pubkey, String factorId, ConfirmRecoveryTotpRequest confirmRecoveryTotpRequest) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling confirmRecoveryTotp");
+    }
+    // verify the required parameter 'factorId' is set
+    if (factorId == null) {
+      throw new ApiException(400, "Missing the required parameter 'factorId' when calling confirmRecoveryTotp");
+    }
+    // verify the required parameter 'confirmRecoveryTotpRequest' is set
+    if (confirmRecoveryTotpRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'confirmRecoveryTotpRequest' when calling confirmRecoveryTotp");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/totp/{factor_id}/confirm"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()))
+        .replace("{factor_id}", ApiClient.urlEncode(factorId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(confirmRecoveryTotpRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * A linked device offers a new controller key
+   * **409** when the candidate was made against another chain head, **403** when its device is not live under the chain, **429** at the cap.
+   * @param pubkey  (required)
+   * @param controllerCandidate  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void createControllerCandidate(String pubkey, ControllerCandidate controllerCandidate) throws ApiException {
+    createControllerCandidateWithHttpInfo(pubkey, controllerCandidate);
+  }
+
+  /**
+   * A linked device offers a new controller key
+   * **409** when the candidate was made against another chain head, **403** when its device is not live under the chain, **429** at the cap.
+   * @param pubkey  (required)
+   * @param controllerCandidate  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> createControllerCandidateWithHttpInfo(String pubkey, ControllerCandidate controllerCandidate) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createControllerCandidateRequestBuilder(pubkey, controllerCandidate);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createControllerCandidate", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createControllerCandidateRequestBuilder(String pubkey, ControllerCandidate controllerCandidate) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling createControllerCandidate");
+    }
+    // verify the required parameter 'controllerCandidate' is set
+    if (controllerCandidate == null) {
+      throw new ApiException(400, "Missing the required parameter 'controllerCandidate' when calling createControllerCandidate");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/controller-candidates"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(controllerCandidate);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Publish a control chain, or the records after what this hub holds
+   * Unauthenticated, like every personal-axis write: the signatures are the proof. A run that starts at sequence 0 is a whole chain; otherwise it extends the stored chain. A fork is settled by the fork rule (a recovery beats a transfer, the lower record hash beats the other recovery); two transfers are a &#x60;conflict&#x60;. **403** when this hub has never met the identity. **400** when a record does not verify. The hub forwards an advance to the other home hubs in the stored designation and tells the identity&#39;s sockets with the &#x60;identity_control_changed&#x60; WebSocket event.
+   * @param pubkey  (required)
+   * @param controlRecord  (required)
+   * @return ControlAnswer
+   * @throws ApiException if fails to make API call
+   */
+  public ControlAnswer createIdentityControl(String pubkey, List<ControlRecord> controlRecord) throws ApiException {
+    ApiResponse<ControlAnswer> localVarResponse = createIdentityControlWithHttpInfo(pubkey, controlRecord);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Publish a control chain, or the records after what this hub holds
+   * Unauthenticated, like every personal-axis write: the signatures are the proof. A run that starts at sequence 0 is a whole chain; otherwise it extends the stored chain. A fork is settled by the fork rule (a recovery beats a transfer, the lower record hash beats the other recovery); two transfers are a &#x60;conflict&#x60;. **403** when this hub has never met the identity. **400** when a record does not verify. The hub forwards an advance to the other home hubs in the stored designation and tells the identity&#39;s sockets with the &#x60;identity_control_changed&#x60; WebSocket event.
+   * @param pubkey  (required)
+   * @param controlRecord  (required)
+   * @return ApiResponse&lt;ControlAnswer&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ControlAnswer> createIdentityControlWithHttpInfo(String pubkey, List<ControlRecord> controlRecord) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createIdentityControlRequestBuilder(pubkey, controlRecord);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createIdentityControl", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<ControlAnswer>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<ControlAnswer>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ControlAnswer>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createIdentityControlRequestBuilder(String pubkey, List<ControlRecord> controlRecord) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling createIdentityControl");
+    }
+    // verify the required parameter 'controlRecord' is set
+    if (controlRecord == null) {
+      throw new ApiException(400, "Missing the required parameter 'controlRecord' when calling createIdentityControl");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/control"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(controlRecord);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Publish a controller-signed home-hub list
+   * Unauthenticated on purpose: a client publishes the same designation to every hub in the list it just signed, and holds a session with at most one of them. The signature is what makes it safe — you can only write your own designation, one row per identity, and only forward (&#x60;sequence&#x60; must exceed the stored one). It is verified against the control chain this hub holds (**409** when it holds none). A hub never lists itself: every entry is the user&#39;s own choice.  **403** when this hub has never met the identity: no member carries it. Such a row could never be read — the lookup starts from a member — so it was only ever a way for a stranger to leave rows behind.
    * @param pubkey  (required)
    * @param createIdentityDesignationRequest  (required)
    * @throws ApiException if fails to make API call
@@ -265,8 +671,8 @@ public class IdentityApi {
   }
 
   /**
-   * Publish a master-signed home-hub list
-   * Unauthenticated on purpose: a client publishes the same designation to every hub in the list it just signed, and holds a session with at most one of them. The signature is what makes it safe — you can only write your own designation, one row per master, and only forward (&#x60;sequence&#x60; must exceed the stored one).  **403** when this hub has never met the identity behind &#x60;master&#x60;: no member carries it, and no device cert for it names a subkey that is a member here. Such a row could never be read — the lookup starts from a member — so it was only ever a way for a stranger to leave rows behind.
+   * Publish a controller-signed home-hub list
+   * Unauthenticated on purpose: a client publishes the same designation to every hub in the list it just signed, and holds a session with at most one of them. The signature is what makes it safe — you can only write your own designation, one row per identity, and only forward (&#x60;sequence&#x60; must exceed the stored one). It is verified against the control chain this hub holds (**409** when it holds none). A hub never lists itself: every entry is the user&#39;s own choice.  **403** when this hub has never met the identity: no member carries it. Such a row could never be read — the lookup starts from a member — so it was only ever a way for a stranger to leave rows behind.
    * @param pubkey  (required)
    * @param createIdentityDesignationRequest  (required)
    * @return ApiResponse&lt;Void&gt;
@@ -343,7 +749,7 @@ public class IdentityApi {
 
   /**
    * Register a new device subkey
-   * 
+   * The session must be the identity itself. The cert is verified against the control chain (**403** when it is not live); **409** when the subkey already belongs to another identity.
    * @param pubkey  (required)
    * @param subkeyCert  (required)
    * @throws ApiException if fails to make API call
@@ -354,7 +760,7 @@ public class IdentityApi {
 
   /**
    * Register a new device subkey
-   * 
+   * The session must be the identity itself. The cert is verified against the control chain (**403** when it is not live); **409** when the subkey already belongs to another identity.
    * @param pubkey  (required)
    * @param subkeyCert  (required)
    * @return ApiResponse&lt;Void&gt;
@@ -599,23 +1005,373 @@ public class IdentityApi {
   }
 
   /**
-   * Get the home-hub list a master key has published here
-   * 
-   * @param pubkey  (required)
+   * Download the history bundle, once
+   * Deleted as it is read.
+   * @param token  (required)
+   * @return File
    * @throws ApiException if fails to make API call
    */
-  public void getIdentityDesignation(String pubkey) throws ApiException {
-    getIdentityDesignationWithHttpInfo(pubkey);
+  public File downloadIdentityPairingHistory(String token) throws ApiException {
+    ApiResponse<File> localVarResponse = downloadIdentityPairingHistoryWithHttpInfo(token);
+    return localVarResponse.getData();
   }
 
   /**
-   * Get the home-hub list a master key has published here
-   * 
-   * @param pubkey  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * Download the history bundle, once
+   * Deleted as it is read.
+   * @param token  (required)
+   * @return ApiResponse&lt;File&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getIdentityDesignationWithHttpInfo(String pubkey) throws ApiException {
+  public ApiResponse<File> downloadIdentityPairingHistoryWithHttpInfo(String token) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = downloadIdentityPairingHistoryRequestBuilder(token);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("downloadIdentityPairingHistory", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<File>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<File>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<File>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder downloadIdentityPairingHistoryRequestBuilder(String token) throws ApiException {
+    // verify the required parameter 'token' is set
+    if (token == null) {
+      throw new ApiException(400, "Missing the required parameter 'token' when calling downloadIdentityPairingHistory");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/pairing/history/{token}"
+        .replace("{token}", ApiClient.urlEncode(token.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/octet-stream");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Start an authenticator-app guardian
+   * Master device only. Creates the secret here and keeps it pending. The secret is returned once, with &#x60;shared_with_every_home_hub: true&#x60; and the &#x60;home_hubs&#x60; it will be copied to after the first good code: every home hub holds the secret, which the client must say.
+   * @param pubkey  (required)
+   * @return RecoveryTotpEnrolment
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryTotpEnrolment enrolRecoveryTotp(String pubkey) throws ApiException {
+    ApiResponse<RecoveryTotpEnrolment> localVarResponse = enrolRecoveryTotpWithHttpInfo(pubkey);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Start an authenticator-app guardian
+   * Master device only. Creates the secret here and keeps it pending. The secret is returned once, with &#x60;shared_with_every_home_hub: true&#x60; and the &#x60;home_hubs&#x60; it will be copied to after the first good code: every home hub holds the secret, which the client must say.
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;RecoveryTotpEnrolment&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryTotpEnrolment> enrolRecoveryTotpWithHttpInfo(String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = enrolRecoveryTotpRequestBuilder(pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("enrolRecoveryTotp", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryTotpEnrolment>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryTotpEnrolment>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryTotpEnrolment>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder enrolRecoveryTotpRequestBuilder(String pubkey) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling enrolRecoveryTotp");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/totp"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Report a created passkey
+   * The page reports the credential, the create clientDataJSON and an assertion over the same challenge, which proves the key is held. One use. **400** when the ceremony was not run for this registration.
+   * @param token  (required)
+   * @param body  (required)
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object finishRecoveryPasskeyRegistration(String token, Object body) throws ApiException {
+    ApiResponse<Object> localVarResponse = finishRecoveryPasskeyRegistrationWithHttpInfo(token, body);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Report a created passkey
+   * The page reports the credential, the create clientDataJSON and an assertion over the same challenge, which proves the key is held. One use. **400** when the ceremony was not run for this registration.
+   * @param token  (required)
+   * @param body  (required)
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> finishRecoveryPasskeyRegistrationWithHttpInfo(String token, Object body) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = finishRecoveryPasskeyRegistrationRequestBuilder(token, body);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("finishRecoveryPasskeyRegistration", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Object>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Object>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Object>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder finishRecoveryPasskeyRegistrationRequestBuilder(String token, Object body) throws ApiException {
+    // verify the required parameter 'token' is set
+    if (token == null) {
+      throw new ApiException(400, "Missing the required parameter 'token' when calling finishRecoveryPasskeyRegistration");
+    }
+    // verify the required parameter 'body' is set
+    if (body == null) {
+      throw new ApiException(400, "Missing the required parameter 'body' when calling finishRecoveryPasskeyRegistration");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/recovery/passkey/registrations/{token}"
+        .replace("{token}", ApiClient.urlEncode(token.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(body);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * The control chain this hub holds for an identity
+   * Genesis first. Public: it holds no secret, and a peer needs it to verify anything the identity signed. Capability &#x60;identity.control&#x60;.
+   * @param pubkey  (required)
+   * @return List&lt;ControlRecord&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<ControlRecord> getIdentityControl(String pubkey) throws ApiException {
+    ApiResponse<List<ControlRecord>> localVarResponse = getIdentityControlWithHttpInfo(pubkey);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The control chain this hub holds for an identity
+   * Genesis first. Public: it holds no secret, and a peer needs it to verify anything the identity signed. Capability &#x60;identity.control&#x60;.
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;List&lt;ControlRecord&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<ControlRecord>> getIdentityControlWithHttpInfo(String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getIdentityControlRequestBuilder(pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getIdentityControl", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<ControlRecord>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<ControlRecord>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ControlRecord>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getIdentityControlRequestBuilder(String pubkey) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling getIdentityControl");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/control"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Get the home-hub list an identity has published here
+   * 
+   * @param pubkey  (required)
+   * @return HomeHubList
+   * @throws ApiException if fails to make API call
+   */
+  public HomeHubList getIdentityDesignation(String pubkey) throws ApiException {
+    ApiResponse<HomeHubList> localVarResponse = getIdentityDesignationWithHttpInfo(pubkey);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Get the home-hub list an identity has published here
+   * 
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;HomeHubList&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<HomeHubList> getIdentityDesignationWithHttpInfo(String pubkey) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getIdentityDesignationRequestBuilder(pubkey);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -628,17 +1384,23 @@ public class IdentityApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("getIdentityDesignation", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<HomeHubList>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<HomeHubList>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HomeHubList>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -675,24 +1437,28 @@ public class IdentityApi {
   }
 
   /**
-   * Get DH public key for E2E encryption key exchange
-   * 
+   * List a master&#39;s device DM keys
+   * &#x60;pubkey&#x60; is an identity id, which is also the roster pubkey of any user who presented a device cert; a raw key with no chain has no devices. Local when this hub is a home hub of the identity. Otherwise &#x60;hub&#x60; names a hub this one already knows; the hub reads the identity&#39;s designation and control chain from it and the union of its home hubs&#39; lists (cached for ten minutes). &#x60;control&#x60; carries the chain, so a client verifies every record and cert itself. &#x60;last_seen_at&#x60; is given only to the owner&#39;s own session.
    * @param pubkey  (required)
+   * @param hub  (optional)
+   * @return DeviceKeys
    * @throws ApiException if fails to make API call
    */
-  public void getIdentityDhKey(String pubkey) throws ApiException {
-    getIdentityDhKeyWithHttpInfo(pubkey);
+  public DeviceKeys getIdentityDeviceKeys(String pubkey, String hub) throws ApiException {
+    ApiResponse<DeviceKeys> localVarResponse = getIdentityDeviceKeysWithHttpInfo(pubkey, hub);
+    return localVarResponse.getData();
   }
 
   /**
-   * Get DH public key for E2E encryption key exchange
-   * 
+   * List a master&#39;s device DM keys
+   * &#x60;pubkey&#x60; is an identity id, which is also the roster pubkey of any user who presented a device cert; a raw key with no chain has no devices. Local when this hub is a home hub of the identity. Otherwise &#x60;hub&#x60; names a hub this one already knows; the hub reads the identity&#39;s designation and control chain from it and the union of its home hubs&#39; lists (cached for ten minutes). &#x60;control&#x60; carries the chain, so a client verifies every record and cert itself. &#x60;last_seen_at&#x60; is given only to the owner&#39;s own session.
    * @param pubkey  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @param hub  (optional)
+   * @return ApiResponse&lt;DeviceKeys&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getIdentityDhKeyWithHttpInfo(String pubkey) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getIdentityDhKeyRequestBuilder(pubkey);
+  public ApiResponse<DeviceKeys> getIdentityDeviceKeysWithHttpInfo(String pubkey, String hub) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getIdentityDeviceKeysRequestBuilder(pubkey, hub);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -702,19 +1468,25 @@ public class IdentityApi {
       }
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("getIdentityDhKey", localVarResponse);
+          throw getApiException("getIdentityDeviceKeys", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<DeviceKeys>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<DeviceKeys>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<DeviceKeys>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -725,18 +1497,33 @@ public class IdentityApi {
     }
   }
 
-  private HttpRequest.Builder getIdentityDhKeyRequestBuilder(String pubkey) throws ApiException {
+  private HttpRequest.Builder getIdentityDeviceKeysRequestBuilder(String pubkey, String hub) throws ApiException {
     // verify the required parameter 'pubkey' is set
     if (pubkey == null) {
-      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling getIdentityDhKey");
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling getIdentityDeviceKeys");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/identity/{pubkey}/dh-key"
+    String localVarPath = "/identity/{pubkey}/device-keys"
         .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
 
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "hub";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("hub", hub));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
 
     localVarRequestBuilder.header("Accept", "application/json");
 
@@ -754,20 +1541,22 @@ public class IdentityApi {
    * Poll pairing status
    * 
    * @param token  (required)
+   * @return PairingStatus
    * @throws ApiException if fails to make API call
    */
-  public void getIdentityPairingStatus(String token) throws ApiException {
-    getIdentityPairingStatusWithHttpInfo(token);
+  public PairingStatus getIdentityPairingStatus(String token) throws ApiException {
+    ApiResponse<PairingStatus> localVarResponse = getIdentityPairingStatusWithHttpInfo(token);
+    return localVarResponse.getData();
   }
 
   /**
    * Poll pairing status
    * 
    * @param token  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;PairingStatus&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getIdentityPairingStatusWithHttpInfo(String token) throws ApiException {
+  public ApiResponse<PairingStatus> getIdentityPairingStatusWithHttpInfo(String token) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getIdentityPairingStatusRequestBuilder(token);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -780,17 +1569,23 @@ public class IdentityApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("getIdentityPairingStatus", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<PairingStatus>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<PairingStatus>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<PairingStatus>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -830,20 +1625,22 @@ public class IdentityApi {
    * Get cross-device preferences blob
    * 
    * @param pubkey  (required)
+   * @return SignedPrefsBlob
    * @throws ApiException if fails to make API call
    */
-  public void getIdentityPrefs(String pubkey) throws ApiException {
-    getIdentityPrefsWithHttpInfo(pubkey);
+  public SignedPrefsBlob getIdentityPrefs(String pubkey) throws ApiException {
+    ApiResponse<SignedPrefsBlob> localVarResponse = getIdentityPrefsWithHttpInfo(pubkey);
+    return localVarResponse.getData();
   }
 
   /**
    * Get cross-device preferences blob
    * 
    * @param pubkey  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;SignedPrefsBlob&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getIdentityPrefsWithHttpInfo(String pubkey) throws ApiException {
+  public ApiResponse<SignedPrefsBlob> getIdentityPrefsWithHttpInfo(String pubkey) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getIdentityPrefsRequestBuilder(pubkey);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -856,17 +1653,23 @@ public class IdentityApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("getIdentityPrefs", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<SignedPrefsBlob>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<SignedPrefsBlob>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<SignedPrefsBlob>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -903,23 +1706,781 @@ public class IdentityApi {
   }
 
   /**
-   * List devices linked to a master key
-   * 
+   * The private friend table
+   * Own sessions only.
    * @param pubkey  (required)
+   * @return List&lt;Object&gt;
    * @throws ApiException if fails to make API call
    */
-  public void listIdentityDevices(String pubkey) throws ApiException {
-    listIdentityDevicesWithHttpInfo(pubkey);
+  public List<Object> getRecoveryFriends(String pubkey) throws ApiException {
+    ApiResponse<List<Object>> localVarResponse = getRecoveryFriendsWithHttpInfo(pubkey);
+    return localVarResponse.getData();
   }
 
   /**
-   * List devices linked to a master key
-   * 
+   * The private friend table
+   * Own sessions only.
    * @param pubkey  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;List&lt;Object&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> listIdentityDevicesWithHttpInfo(String pubkey) throws ApiException {
+  public ApiResponse<List<Object>> getRecoveryFriendsWithHttpInfo(String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getRecoveryFriendsRequestBuilder(pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getRecoveryFriends", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<Object>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<Object>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Object>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getRecoveryFriendsRequestBuilder(String pubkey) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling getRecoveryFriends");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/friends"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * What this hub holds for the identity&#39;s guardians
+   * For the identity&#39;s own sessions. The policy, every authenticator factor held here with &#x60;shared_with_every_home_hub&#x60; and the hubs that hold the secret (the client turns this into its warning), the passkey credentials registered at this hub, and the private friend table.
+   * @param pubkey  (required)
+   * @return RecoveryGuardians
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryGuardians getRecoveryGuardians(String pubkey) throws ApiException {
+    ApiResponse<RecoveryGuardians> localVarResponse = getRecoveryGuardiansWithHttpInfo(pubkey);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * What this hub holds for the identity&#39;s guardians
+   * For the identity&#39;s own sessions. The policy, every authenticator factor held here with &#x60;shared_with_every_home_hub&#x60; and the hubs that hold the secret (the client turns this into its warning), the passkey credentials registered at this hub, and the private friend table.
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;RecoveryGuardians&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryGuardians> getRecoveryGuardiansWithHttpInfo(String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getRecoveryGuardiansRequestBuilder(pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getRecoveryGuardians", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryGuardians>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryGuardians>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryGuardians>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getRecoveryGuardiansRequestBuilder(String pubkey) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling getRecoveryGuardians");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/guardians"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * What the browser needs to prove a passkey for a request
+   * The credentials the policy registers at this hub and the request&#39;s challenge (base64url).
+   * @param pubkey  (required)
+   * @param requestId  (required)
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object getRecoveryPasskeyOptions(String pubkey, String requestId) throws ApiException {
+    ApiResponse<Object> localVarResponse = getRecoveryPasskeyOptionsWithHttpInfo(pubkey, requestId);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * What the browser needs to prove a passkey for a request
+   * The credentials the policy registers at this hub and the request&#39;s challenge (base64url).
+   * @param pubkey  (required)
+   * @param requestId  (required)
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> getRecoveryPasskeyOptionsWithHttpInfo(String pubkey, String requestId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getRecoveryPasskeyOptionsRequestBuilder(pubkey, requestId);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getRecoveryPasskeyOptions", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Object>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Object>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Object>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getRecoveryPasskeyOptionsRequestBuilder(String pubkey, String requestId) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling getRecoveryPasskeyOptions");
+    }
+    // verify the required parameter 'requestId' is set
+    if (requestId == null) {
+      throw new ApiException(400, "Missing the required parameter 'requestId' when calling getRecoveryPasskeyOptions");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/requests/{request_id}/passkey-options"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()))
+        .replace("{request_id}", ApiClient.urlEncode(requestId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * The passkey ceremony page
+   * Served with a strict content security policy; runs &#x60;/recovery/passkey.js&#x60;.
+   * @return String
+   * @throws ApiException if fails to make API call
+   */
+  public String getRecoveryPasskeyPage() throws ApiException {
+    ApiResponse<String> localVarResponse = getRecoveryPasskeyPageWithHttpInfo();
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The passkey ceremony page
+   * Served with a strict content security policy; runs &#x60;/recovery/passkey.js&#x60;.
+   * @return ApiResponse&lt;String&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<String> getRecoveryPasskeyPageWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getRecoveryPasskeyPageRequestBuilder();
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getRecoveryPasskeyPage", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<String>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<String>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<String>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getRecoveryPasskeyPageRequestBuilder() throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/recovery/passkey";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "text/html");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Options for navigator.credentials.create
+   * The token is the credential.
+   * @param token  (required)
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object getRecoveryPasskeyRegistration(String token) throws ApiException {
+    ApiResponse<Object> localVarResponse = getRecoveryPasskeyRegistrationWithHttpInfo(token);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Options for navigator.credentials.create
+   * The token is the credential.
+   * @param token  (required)
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> getRecoveryPasskeyRegistrationWithHttpInfo(String token) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getRecoveryPasskeyRegistrationRequestBuilder(token);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getRecoveryPasskeyRegistration", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Object>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Object>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Object>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getRecoveryPasskeyRegistrationRequestBuilder(String token) throws ApiException {
+    // verify the required parameter 'token' is set
+    if (token == null) {
+      throw new ApiException(400, "Missing the required parameter 'token' when calling getRecoveryPasskeyRegistration");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/recovery/passkey/registrations/{token}"
+        .replace("{token}", ApiClient.urlEncode(token.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Script of the passkey page
+   * The script the passkey page runs.
+   * @return String
+   * @throws ApiException if fails to make API call
+   */
+  public String getRecoveryPasskeyScript() throws ApiException {
+    ApiResponse<String> localVarResponse = getRecoveryPasskeyScriptWithHttpInfo();
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Script of the passkey page
+   * The script the passkey page runs.
+   * @return ApiResponse&lt;String&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<String> getRecoveryPasskeyScriptWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getRecoveryPasskeyScriptRequestBuilder();
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getRecoveryPasskeyScript", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<String>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<String>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<String>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getRecoveryPasskeyScriptRequestBuilder() throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/recovery/passkey.js";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "text/javascript");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * The recovery policy this hub holds
+   * Public, because a peer needs it to check a recovery; friends appear only as commitments. Capability &#x60;recovery.guardians&#x60;.
+   * @param pubkey  (required)
+   * @return RecoveryPolicy
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryPolicy getRecoveryPolicy(String pubkey) throws ApiException {
+    ApiResponse<RecoveryPolicy> localVarResponse = getRecoveryPolicyWithHttpInfo(pubkey);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The recovery policy this hub holds
+   * Public, because a peer needs it to check a recovery; friends appear only as commitments. Capability &#x60;recovery.guardians&#x60;.
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;RecoveryPolicy&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryPolicy> getRecoveryPolicyWithHttpInfo(String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getRecoveryPolicyRequestBuilder(pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getRecoveryPolicy", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryPolicy>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryPolicy>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryPolicy>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getRecoveryPolicyRequestBuilder(String pubkey) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling getRecoveryPolicy");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery-policy"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * One recovery request, with its progress
+   * Public. &#x60;proofs&#x60; is present only once the running hub has vouched: a friend&#39;s approval names the friend, so it is not served before the request has succeeded.
+   * @param pubkey  (required)
+   * @param requestId  (required)
+   * @return RecoveryRequestView
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryRequestView getRecoveryRequest(String pubkey, String requestId) throws ApiException {
+    ApiResponse<RecoveryRequestView> localVarResponse = getRecoveryRequestWithHttpInfo(pubkey, requestId);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * One recovery request, with its progress
+   * Public. &#x60;proofs&#x60; is present only once the running hub has vouched: a friend&#39;s approval names the friend, so it is not served before the request has succeeded.
+   * @param pubkey  (required)
+   * @param requestId  (required)
+   * @return ApiResponse&lt;RecoveryRequestView&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryRequestView> getRecoveryRequestWithHttpInfo(String pubkey, String requestId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getRecoveryRequestRequestBuilder(pubkey, requestId);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getRecoveryRequest", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryRequestView>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryRequestView>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryRequestView>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getRecoveryRequestRequestBuilder(String pubkey, String requestId) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling getRecoveryRequest");
+    }
+    // verify the required parameter 'requestId' is set
+    if (requestId == null) {
+      throw new ApiException(400, "Missing the required parameter 'requestId' when calling getRecoveryRequest");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/requests/{request_id}"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()))
+        .replace("{request_id}", ApiClient.urlEncode(requestId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Candidate controller keys waiting for the master
+   * Short-lived (ten minutes), at most eight per identity.
+   * @param pubkey  (required)
+   * @return List&lt;ControllerCandidate&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<ControllerCandidate> listControllerCandidates(String pubkey) throws ApiException {
+    ApiResponse<List<ControllerCandidate>> localVarResponse = listControllerCandidatesWithHttpInfo(pubkey);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Candidate controller keys waiting for the master
+   * Short-lived (ten minutes), at most eight per identity.
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;List&lt;ControllerCandidate&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<ControllerCandidate>> listControllerCandidatesWithHttpInfo(String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listControllerCandidatesRequestBuilder(pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listControllerCandidates", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<ControllerCandidate>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<ControllerCandidate>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ControllerCandidate>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listControllerCandidatesRequestBuilder(String pubkey) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling listControllerCandidates");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/controller-candidates"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * List devices linked to an identity
+   * 
+   * @param pubkey  (required)
+   * @return List&lt;SubkeyCert&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<SubkeyCert> listIdentityDevices(String pubkey) throws ApiException {
+    ApiResponse<List<SubkeyCert>> localVarResponse = listIdentityDevicesWithHttpInfo(pubkey);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * List devices linked to an identity
+   * 
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;List&lt;SubkeyCert&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<SubkeyCert>> listIdentityDevicesWithHttpInfo(String pubkey) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listIdentityDevicesRequestBuilder(pubkey);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -932,17 +2493,23 @@ public class IdentityApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("listIdentityDevices", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<SubkeyCert>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<SubkeyCert>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<SubkeyCert>>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1059,20 +2626,22 @@ public class IdentityApi {
    * List revoked device keys
    * 
    * @param pubkey  (required)
+   * @return List&lt;RevocationEntry&gt;
    * @throws ApiException if fails to make API call
    */
-  public void listIdentityRevocations(String pubkey) throws ApiException {
-    listIdentityRevocationsWithHttpInfo(pubkey);
+  public List<RevocationEntry> listIdentityRevocations(String pubkey) throws ApiException {
+    ApiResponse<List<RevocationEntry>> localVarResponse = listIdentityRevocationsWithHttpInfo(pubkey);
+    return localVarResponse.getData();
   }
 
   /**
    * List revoked device keys
    * 
    * @param pubkey  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;List&lt;RevocationEntry&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> listIdentityRevocationsWithHttpInfo(String pubkey) throws ApiException {
+  public ApiResponse<List<RevocationEntry>> listIdentityRevocationsWithHttpInfo(String pubkey) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listIdentityRevocationsRequestBuilder(pubkey);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1085,17 +2654,23 @@ public class IdentityApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("listIdentityRevocations", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<RevocationEntry>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<RevocationEntry>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<RevocationEntry>>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1132,26 +2707,26 @@ public class IdentityApi {
   }
 
   /**
-   * Publish own DH public key
-   * 
+   * Passkey credentials registered at this hub
+   * Master device only.
    * @param pubkey  (required)
-   * @param setIdentityDhKeyRequest  (required)
+   * @return List&lt;Object&gt;
    * @throws ApiException if fails to make API call
    */
-  public void setIdentityDhKey(String pubkey, SetIdentityDhKeyRequest setIdentityDhKeyRequest) throws ApiException {
-    setIdentityDhKeyWithHttpInfo(pubkey, setIdentityDhKeyRequest);
+  public List<Object> listRecoveryPasskeys(String pubkey) throws ApiException {
+    ApiResponse<List<Object>> localVarResponse = listRecoveryPasskeysWithHttpInfo(pubkey);
+    return localVarResponse.getData();
   }
 
   /**
-   * Publish own DH public key
-   * 
+   * Passkey credentials registered at this hub
+   * Master device only.
    * @param pubkey  (required)
-   * @param setIdentityDhKeyRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;List&lt;Object&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> setIdentityDhKeyWithHttpInfo(String pubkey, SetIdentityDhKeyRequest setIdentityDhKeyRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = setIdentityDhKeyRequestBuilder(pubkey, setIdentityDhKeyRequest);
+  public ApiResponse<List<Object>> listRecoveryPasskeysWithHttpInfo(String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listRecoveryPasskeysRequestBuilder(pubkey);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1161,7 +2736,273 @@ public class IdentityApi {
       }
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("setIdentityDhKey", localVarResponse);
+          throw getApiException("listRecoveryPasskeys", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<Object>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<Object>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Object>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listRecoveryPasskeysRequestBuilder(String pubkey) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling listRecoveryPasskeys");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/passkeys"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * The recovery requests still open at this hub
+   * At most three. Public. Capability &#x60;recovery.guardians&#x60;.
+   * @param pubkey  (required)
+   * @return List&lt;RecoveryRequestView&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<RecoveryRequestView> listRecoveryRequests(String pubkey) throws ApiException {
+    ApiResponse<List<RecoveryRequestView>> localVarResponse = listRecoveryRequestsWithHttpInfo(pubkey);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The recovery requests still open at this hub
+   * At most three. Public. Capability &#x60;recovery.guardians&#x60;.
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;List&lt;RecoveryRequestView&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<RecoveryRequestView>> listRecoveryRequestsWithHttpInfo(String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listRecoveryRequestsRequestBuilder(pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listRecoveryRequests", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<RecoveryRequestView>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<RecoveryRequestView>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<RecoveryRequestView>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listRecoveryRequestsRequestBuilder(String pubkey) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling listRecoveryRequests");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/requests"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Find identities by the public key of their recovery phrase
+   * For a device that holds only the words (identity-recovery-flow.md §1, step 1). The policy is public already. Capability &#x60;recovery.guardians&#x60;.
+   * @param phrasePubkey 64 hex characters, the Ed25519 half of the phrase key. (required)
+   * @return List&lt;RecoveryLookupHit&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<RecoveryLookupHit> lookupRecoveryPolicy(String phrasePubkey) throws ApiException {
+    ApiResponse<List<RecoveryLookupHit>> localVarResponse = lookupRecoveryPolicyWithHttpInfo(phrasePubkey);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Find identities by the public key of their recovery phrase
+   * For a device that holds only the words (identity-recovery-flow.md §1, step 1). The policy is public already. Capability &#x60;recovery.guardians&#x60;.
+   * @param phrasePubkey 64 hex characters, the Ed25519 half of the phrase key. (required)
+   * @return ApiResponse&lt;List&lt;RecoveryLookupHit&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<RecoveryLookupHit>> lookupRecoveryPolicyWithHttpInfo(String phrasePubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = lookupRecoveryPolicyRequestBuilder(phrasePubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("lookupRecoveryPolicy", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<RecoveryLookupHit>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<RecoveryLookupHit>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<RecoveryLookupHit>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder lookupRecoveryPolicyRequestBuilder(String phrasePubkey) throws ApiException {
+    // verify the required parameter 'phrasePubkey' is set
+    if (phrasePubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'phrasePubkey' when calling lookupRecoveryPolicy");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/recovery-lookup";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "phrase_pubkey";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("phrase_pubkey", phrasePubkey));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Report that a device is in use
+   * The session must be the one the record&#39;s signer opened. 409 &#x60;device_detached&#x60; once detached.
+   * @param pubkey  (required)
+   * @param deviceId  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void markIdentityDeviceSeen(String pubkey, String deviceId) throws ApiException {
+    markIdentityDeviceSeenWithHttpInfo(pubkey, deviceId);
+  }
+
+  /**
+   * Report that a device is in use
+   * The session must be the one the record&#39;s signer opened. 409 &#x60;device_detached&#x60; once detached.
+   * @param pubkey  (required)
+   * @param deviceId  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> markIdentityDeviceSeenWithHttpInfo(String pubkey, String deviceId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = markIdentityDeviceSeenRequestBuilder(pubkey, deviceId);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("markIdentityDeviceSeen", localVarResponse);
         }
         return new ApiResponse<>(
             localVarResponse.statusCode(),
@@ -1184,19 +3025,110 @@ public class IdentityApi {
     }
   }
 
-  private HttpRequest.Builder setIdentityDhKeyRequestBuilder(String pubkey, SetIdentityDhKeyRequest setIdentityDhKeyRequest) throws ApiException {
+  private HttpRequest.Builder markIdentityDeviceSeenRequestBuilder(String pubkey, String deviceId) throws ApiException {
     // verify the required parameter 'pubkey' is set
     if (pubkey == null) {
-      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling setIdentityDhKey");
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling markIdentityDeviceSeen");
     }
-    // verify the required parameter 'setIdentityDhKeyRequest' is set
-    if (setIdentityDhKeyRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'setIdentityDhKeyRequest' when calling setIdentityDhKey");
+    // verify the required parameter 'deviceId' is set
+    if (deviceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'deviceId' when calling markIdentityDeviceSeen");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/identity/{pubkey}/dh-key"
+    String localVarPath = "/identity/{pubkey}/device-keys/{device_id}/seen"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()))
+        .replace("{device_id}", ApiClient.urlEncode(deviceId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Open a recovery request; this hub becomes the running hub
+   * Called by the recovering device, which has no session: the request is signed by its new controller key. The hub announces the request to the other home hubs before it starts its clock. **404** without a policy, **409** when the request was made against another head, policy or home hub list, **400** for a bad signature, a clock more than ten minutes off, a controller key the identity already used, or &#x60;running_hub&#x60; not this hub, **429** at three open requests. A cancel that arrived first makes the request &#x60;cancelled&#x60; from the start.
+   * @param pubkey  (required)
+   * @param recoveryRequest  (required)
+   * @return RecoveryRequestView
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryRequestView openRecoveryRequest(String pubkey, RecoveryRequest recoveryRequest) throws ApiException {
+    ApiResponse<RecoveryRequestView> localVarResponse = openRecoveryRequestWithHttpInfo(pubkey, recoveryRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Open a recovery request; this hub becomes the running hub
+   * Called by the recovering device, which has no session: the request is signed by its new controller key. The hub announces the request to the other home hubs before it starts its clock. **404** without a policy, **409** when the request was made against another head, policy or home hub list, **400** for a bad signature, a clock more than ten minutes off, a controller key the identity already used, or &#x60;running_hub&#x60; not this hub, **429** at three open requests. A cancel that arrived first makes the request &#x60;cancelled&#x60; from the start.
+   * @param pubkey  (required)
+   * @param recoveryRequest  (required)
+   * @return ApiResponse&lt;RecoveryRequestView&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryRequestView> openRecoveryRequestWithHttpInfo(String pubkey, RecoveryRequest recoveryRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = openRecoveryRequestRequestBuilder(pubkey, recoveryRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("openRecoveryRequest", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryRequestView>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryRequestView>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryRequestView>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder openRecoveryRequestRequestBuilder(String pubkey, RecoveryRequest recoveryRequest) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling openRecoveryRequest");
+    }
+    // verify the required parameter 'recoveryRequest' is set
+    if (recoveryRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'recoveryRequest' when calling openRecoveryRequest");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/requests"
         .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
@@ -1205,7 +3137,552 @@ public class IdentityApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(setIdentityDhKeyRequest);
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(recoveryRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Replace the friend table
+   * Master device only. Every entry carries the friend&#39;s signed acceptance of the role, which the hub verifies; a friend who did not accept cannot be named. Write it to every home hub, then sign the policy that carries the commitments. **400** for a bad acceptance or salt.
+   * @param pubkey  (required)
+   * @param recoveryFriendsBody  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void putRecoveryFriends(String pubkey, RecoveryFriendsBody recoveryFriendsBody) throws ApiException {
+    putRecoveryFriendsWithHttpInfo(pubkey, recoveryFriendsBody);
+  }
+
+  /**
+   * Replace the friend table
+   * Master device only. Every entry carries the friend&#39;s signed acceptance of the role, which the hub verifies; a friend who did not accept cannot be named. Write it to every home hub, then sign the policy that carries the commitments. **400** for a bad acceptance or salt.
+   * @param pubkey  (required)
+   * @param recoveryFriendsBody  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> putRecoveryFriendsWithHttpInfo(String pubkey, RecoveryFriendsBody recoveryFriendsBody) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = putRecoveryFriendsRequestBuilder(pubkey, recoveryFriendsBody);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("putRecoveryFriends", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder putRecoveryFriendsRequestBuilder(String pubkey, RecoveryFriendsBody recoveryFriendsBody) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling putRecoveryFriends");
+    }
+    // verify the required parameter 'recoveryFriendsBody' is set
+    if (recoveryFriendsBody == null) {
+      throw new ApiException(400, "Missing the required parameter 'recoveryFriendsBody' when calling putRecoveryFriends");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/friends"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(recoveryFriendsBody);
+      localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Store a controller-signed recovery policy
+   * Unauthenticated like every personal-axis write: the signature is the proof. A higher &#x60;sequence&#x60; replaces the stored policy and voids every open request. **422** when the policy breaks the rules (fewer than 2 guardians, K outside 2..guardians, a wait under a day, or a single home hub able to reach K alone). **400** when the signature is not a live controller&#39;s. **409** when the home hubs are not the stored home hub list, the sequence does not exceed the stored one, or a locked request is running. **403** when this hub is not a home hub in the policy.
+   * @param pubkey  (required)
+   * @param recoveryPolicy  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void putRecoveryPolicy(String pubkey, RecoveryPolicy recoveryPolicy) throws ApiException {
+    putRecoveryPolicyWithHttpInfo(pubkey, recoveryPolicy);
+  }
+
+  /**
+   * Store a controller-signed recovery policy
+   * Unauthenticated like every personal-axis write: the signature is the proof. A higher &#x60;sequence&#x60; replaces the stored policy and voids every open request. **422** when the policy breaks the rules (fewer than 2 guardians, K outside 2..guardians, a wait under a day, or a single home hub able to reach K alone). **400** when the signature is not a live controller&#39;s. **409** when the home hubs are not the stored home hub list, the sequence does not exceed the stored one, or a locked request is running. **403** when this hub is not a home hub in the policy.
+   * @param pubkey  (required)
+   * @param recoveryPolicy  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> putRecoveryPolicyWithHttpInfo(String pubkey, RecoveryPolicy recoveryPolicy) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = putRecoveryPolicyRequestBuilder(pubkey, recoveryPolicy);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("putRecoveryPolicy", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder putRecoveryPolicyRequestBuilder(String pubkey, RecoveryPolicy recoveryPolicy) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling putRecoveryPolicy");
+    }
+    // verify the required parameter 'recoveryPolicy' is set
+    if (recoveryPolicy == null) {
+      throw new ApiException(400, "Missing the required parameter 'recoveryPolicy' when calling putRecoveryPolicy");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery-policy"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(recoveryPolicy);
+      localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Copy the secret again to home hubs that lack it
+   * Master device only: for a hub that was down, or a home hub added later.
+   * @param pubkey  (required)
+   * @param factorId  (required)
+   * @return RecoveryTotpStatus
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryTotpStatus replicateRecoveryTotp(String pubkey, String factorId) throws ApiException {
+    ApiResponse<RecoveryTotpStatus> localVarResponse = replicateRecoveryTotpWithHttpInfo(pubkey, factorId);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Copy the secret again to home hubs that lack it
+   * Master device only: for a hub that was down, or a home hub added later.
+   * @param pubkey  (required)
+   * @param factorId  (required)
+   * @return ApiResponse&lt;RecoveryTotpStatus&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryTotpStatus> replicateRecoveryTotpWithHttpInfo(String pubkey, String factorId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = replicateRecoveryTotpRequestBuilder(pubkey, factorId);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("replicateRecoveryTotp", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryTotpStatus>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryTotpStatus>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryTotpStatus>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder replicateRecoveryTotpRequestBuilder(String pubkey, String factorId) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling replicateRecoveryTotp");
+    }
+    // verify the required parameter 'factorId' is set
+    if (factorId == null) {
+      throw new ApiException(400, "Missing the required parameter 'factorId' when calling replicateRecoveryTotp");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/totp/{factor_id}/replicate"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()))
+        .replace("{factor_id}", ApiClient.urlEncode(factorId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Retire a device DM key
+   * 
+   * @param pubkey  (required)
+   * @param deviceId  (required)
+   * @param deviceKeyRetirement  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void retireIdentityDeviceKey(String pubkey, String deviceId, DeviceKeyRetirement deviceKeyRetirement) throws ApiException {
+    retireIdentityDeviceKeyWithHttpInfo(pubkey, deviceId, deviceKeyRetirement);
+  }
+
+  /**
+   * Retire a device DM key
+   * 
+   * @param pubkey  (required)
+   * @param deviceId  (required)
+   * @param deviceKeyRetirement  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> retireIdentityDeviceKeyWithHttpInfo(String pubkey, String deviceId, DeviceKeyRetirement deviceKeyRetirement) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = retireIdentityDeviceKeyRequestBuilder(pubkey, deviceId, deviceKeyRetirement);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("retireIdentityDeviceKey", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder retireIdentityDeviceKeyRequestBuilder(String pubkey, String deviceId, DeviceKeyRetirement deviceKeyRetirement) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling retireIdentityDeviceKey");
+    }
+    // verify the required parameter 'deviceId' is set
+    if (deviceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'deviceId' when calling retireIdentityDeviceKey");
+    }
+    // verify the required parameter 'deviceKeyRetirement' is set
+    if (deviceKeyRetirement == null) {
+      throw new ApiException(400, "Missing the required parameter 'deviceKeyRetirement' when calling retireIdentityDeviceKey");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/device-keys/{device_id}/retire"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()))
+        .replace("{device_id}", ApiClient.urlEncode(deviceId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(deviceKeyRetirement);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Set how long a device may go unused
+   * 
+   * @param pubkey  (required)
+   * @param deviceId  (required)
+   * @param deviceIdlePolicy  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void setIdentityDeviceIdlePolicy(String pubkey, String deviceId, DeviceIdlePolicy deviceIdlePolicy) throws ApiException {
+    setIdentityDeviceIdlePolicyWithHttpInfo(pubkey, deviceId, deviceIdlePolicy);
+  }
+
+  /**
+   * Set how long a device may go unused
+   * 
+   * @param pubkey  (required)
+   * @param deviceId  (required)
+   * @param deviceIdlePolicy  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> setIdentityDeviceIdlePolicyWithHttpInfo(String pubkey, String deviceId, DeviceIdlePolicy deviceIdlePolicy) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = setIdentityDeviceIdlePolicyRequestBuilder(pubkey, deviceId, deviceIdlePolicy);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("setIdentityDeviceIdlePolicy", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder setIdentityDeviceIdlePolicyRequestBuilder(String pubkey, String deviceId, DeviceIdlePolicy deviceIdlePolicy) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling setIdentityDeviceIdlePolicy");
+    }
+    // verify the required parameter 'deviceId' is set
+    if (deviceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'deviceId' when calling setIdentityDeviceIdlePolicy");
+    }
+    // verify the required parameter 'deviceIdlePolicy' is set
+    if (deviceIdlePolicy == null) {
+      throw new ApiException(400, "Missing the required parameter 'deviceIdlePolicy' when calling setIdentityDeviceIdlePolicy");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/device-keys/{device_id}/idle-policy"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()))
+        .replace("{device_id}", ApiClient.urlEncode(deviceId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(deviceIdlePolicy);
+      localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Publish a device DM key
+   * Unauthenticated, like the home-hub designation: the signature chain is the proof, and a client publishes to every home hub. 409 &#x60;device_retired&#x60;, &#x60;device_key_changed&#x60;, &#x60;device_signer_changed&#x60; or &#x60;device_detached&#x60; when the record contradicts what is stored.
+   * @param pubkey  (required)
+   * @param setIdentityDeviceKeyRequest  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void setIdentityDeviceKey(String pubkey, SetIdentityDeviceKeyRequest setIdentityDeviceKeyRequest) throws ApiException {
+    setIdentityDeviceKeyWithHttpInfo(pubkey, setIdentityDeviceKeyRequest);
+  }
+
+  /**
+   * Publish a device DM key
+   * Unauthenticated, like the home-hub designation: the signature chain is the proof, and a client publishes to every home hub. 409 &#x60;device_retired&#x60;, &#x60;device_key_changed&#x60;, &#x60;device_signer_changed&#x60; or &#x60;device_detached&#x60; when the record contradicts what is stored.
+   * @param pubkey  (required)
+   * @param setIdentityDeviceKeyRequest  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> setIdentityDeviceKeyWithHttpInfo(String pubkey, SetIdentityDeviceKeyRequest setIdentityDeviceKeyRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = setIdentityDeviceKeyRequestBuilder(pubkey, setIdentityDeviceKeyRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("setIdentityDeviceKey", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder setIdentityDeviceKeyRequestBuilder(String pubkey, SetIdentityDeviceKeyRequest setIdentityDeviceKeyRequest) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling setIdentityDeviceKey");
+    }
+    // verify the required parameter 'setIdentityDeviceKeyRequest' is set
+    if (setIdentityDeviceKeyRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'setIdentityDeviceKeyRequest' when calling setIdentityDeviceKey");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/device-keys"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(setIdentityDeviceKeyRequest);
       localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1222,22 +3699,22 @@ public class IdentityApi {
   /**
    * Replace the caller&#39;s DM-block set
    * 
-   * @param setIdentityDmBlocksRequest  (required)
+   * @param listIdentityDmBlocks200Response  (required)
    * @throws ApiException if fails to make API call
    */
-  public void setIdentityDmBlocks(SetIdentityDmBlocksRequest setIdentityDmBlocksRequest) throws ApiException {
-    setIdentityDmBlocksWithHttpInfo(setIdentityDmBlocksRequest);
+  public void setIdentityDmBlocks(ListIdentityDmBlocks200Response listIdentityDmBlocks200Response) throws ApiException {
+    setIdentityDmBlocksWithHttpInfo(listIdentityDmBlocks200Response);
   }
 
   /**
    * Replace the caller&#39;s DM-block set
    * 
-   * @param setIdentityDmBlocksRequest  (required)
+   * @param listIdentityDmBlocks200Response  (required)
    * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> setIdentityDmBlocksWithHttpInfo(SetIdentityDmBlocksRequest setIdentityDmBlocksRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = setIdentityDmBlocksRequestBuilder(setIdentityDmBlocksRequest);
+  public ApiResponse<Void> setIdentityDmBlocksWithHttpInfo(ListIdentityDmBlocks200Response listIdentityDmBlocks200Response) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = setIdentityDmBlocksRequestBuilder(listIdentityDmBlocks200Response);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1270,10 +3747,10 @@ public class IdentityApi {
     }
   }
 
-  private HttpRequest.Builder setIdentityDmBlocksRequestBuilder(SetIdentityDmBlocksRequest setIdentityDmBlocksRequest) throws ApiException {
-    // verify the required parameter 'setIdentityDmBlocksRequest' is set
-    if (setIdentityDmBlocksRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'setIdentityDmBlocksRequest' when calling setIdentityDmBlocks");
+  private HttpRequest.Builder setIdentityDmBlocksRequestBuilder(ListIdentityDmBlocks200Response listIdentityDmBlocks200Response) throws ApiException {
+    // verify the required parameter 'listIdentityDmBlocks200Response' is set
+    if (listIdentityDmBlocks200Response == null) {
+      throw new ApiException(400, "Missing the required parameter 'listIdentityDmBlocks200Response' when calling setIdentityDmBlocks");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1286,7 +3763,7 @@ public class IdentityApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(setIdentityDmBlocksRequest);
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(listIdentityDmBlocks200Response);
       localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1376,6 +3853,384 @@ public class IdentityApi {
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(setIdentityPrefsRequest);
       localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Begin a passkey registration
+   * Master device only. Returns a token and the page of this hub to open in a browser (&#x60;/recovery/passkey?registration&#x3D;&lt;token&gt;&#x60;), valid ten minutes. The relying party id is the host of the hub&#39;s public address.
+   * @param pubkey  (required)
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object startRecoveryPasskeyRegistration(String pubkey) throws ApiException {
+    ApiResponse<Object> localVarResponse = startRecoveryPasskeyRegistrationWithHttpInfo(pubkey);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Begin a passkey registration
+   * Master device only. Returns a token and the page of this hub to open in a browser (&#x60;/recovery/passkey?registration&#x3D;&lt;token&gt;&#x60;), valid ten minutes. The relying party id is the host of the hub&#39;s public address.
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> startRecoveryPasskeyRegistrationWithHttpInfo(String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = startRecoveryPasskeyRegistrationRequestBuilder(pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("startRecoveryPasskeyRegistration", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Object>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Object>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Object>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder startRecoveryPasskeyRegistrationRequestBuilder(String pubkey) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling startRecoveryPasskeyRegistration");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/passkeys/registrations"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Prove one guardian factor of an open request
+   * Verified against the policy: a phrase signature, a WebAuthn assertion, a friend&#39;s approval, or a hub attestation (TOTP, admin) signed by the right hub. The hub forwards a new proof to the other home hubs. When every factor of the policy is proven the request is locked: no cancel, transfer or new policy until it completes or expires. **409** when the request is not open (cancelled, void, completed, expired) or its head or policy changed; **400** when the proof does not verify.
+   * @param pubkey  (required)
+   * @param requestId  (required)
+   * @param factorProof  (required)
+   * @return RecoveryRequestView
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryRequestView submitRecoveryProof(String pubkey, String requestId, FactorProof factorProof) throws ApiException {
+    ApiResponse<RecoveryRequestView> localVarResponse = submitRecoveryProofWithHttpInfo(pubkey, requestId, factorProof);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Prove one guardian factor of an open request
+   * Verified against the policy: a phrase signature, a WebAuthn assertion, a friend&#39;s approval, or a hub attestation (TOTP, admin) signed by the right hub. The hub forwards a new proof to the other home hubs. When every factor of the policy is proven the request is locked: no cancel, transfer or new policy until it completes or expires. **409** when the request is not open (cancelled, void, completed, expired) or its head or policy changed; **400** when the proof does not verify.
+   * @param pubkey  (required)
+   * @param requestId  (required)
+   * @param factorProof  (required)
+   * @return ApiResponse&lt;RecoveryRequestView&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryRequestView> submitRecoveryProofWithHttpInfo(String pubkey, String requestId, FactorProof factorProof) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = submitRecoveryProofRequestBuilder(pubkey, requestId, factorProof);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("submitRecoveryProof", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryRequestView>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryRequestView>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryRequestView>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder submitRecoveryProofRequestBuilder(String pubkey, String requestId, FactorProof factorProof) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling submitRecoveryProof");
+    }
+    // verify the required parameter 'requestId' is set
+    if (requestId == null) {
+      throw new ApiException(400, "Missing the required parameter 'requestId' when calling submitRecoveryProof");
+    }
+    // verify the required parameter 'factorProof' is set
+    if (factorProof == null) {
+      throw new ApiException(400, "Missing the required parameter 'factorProof' when calling submitRecoveryProof");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/requests/{request_id}/proofs"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()))
+        .replace("{request_id}", ApiClient.urlEncode(requestId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(factorProof);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Prove an authenticator factor with a code
+   * Sent to the hub running the request. A good code becomes an attestation signed with the hub key, stored and forwarded like any proof. A time step that was used is refused; five wrong codes for one request and factor close it (**429**).
+   * @param pubkey  (required)
+   * @param requestId  (required)
+   * @param submitRecoveryTotpCodeRequest  (required)
+   * @return RecoveryRequestView
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryRequestView submitRecoveryTotpCode(String pubkey, String requestId, SubmitRecoveryTotpCodeRequest submitRecoveryTotpCodeRequest) throws ApiException {
+    ApiResponse<RecoveryRequestView> localVarResponse = submitRecoveryTotpCodeWithHttpInfo(pubkey, requestId, submitRecoveryTotpCodeRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Prove an authenticator factor with a code
+   * Sent to the hub running the request. A good code becomes an attestation signed with the hub key, stored and forwarded like any proof. A time step that was used is refused; five wrong codes for one request and factor close it (**429**).
+   * @param pubkey  (required)
+   * @param requestId  (required)
+   * @param submitRecoveryTotpCodeRequest  (required)
+   * @return ApiResponse&lt;RecoveryRequestView&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryRequestView> submitRecoveryTotpCodeWithHttpInfo(String pubkey, String requestId, SubmitRecoveryTotpCodeRequest submitRecoveryTotpCodeRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = submitRecoveryTotpCodeRequestBuilder(pubkey, requestId, submitRecoveryTotpCodeRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("submitRecoveryTotpCode", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryRequestView>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryRequestView>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryRequestView>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder submitRecoveryTotpCodeRequestBuilder(String pubkey, String requestId, SubmitRecoveryTotpCodeRequest submitRecoveryTotpCodeRequest) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling submitRecoveryTotpCode");
+    }
+    // verify the required parameter 'requestId' is set
+    if (requestId == null) {
+      throw new ApiException(400, "Missing the required parameter 'requestId' when calling submitRecoveryTotpCode");
+    }
+    // verify the required parameter 'submitRecoveryTotpCodeRequest' is set
+    if (submitRecoveryTotpCodeRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'submitRecoveryTotpCodeRequest' when calling submitRecoveryTotpCode");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/requests/{request_id}/totp"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()))
+        .replace("{request_id}", ApiClient.urlEncode(requestId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(submitRecoveryTotpCodeRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Upload the history bundle for a pairing
+   * The confirming device uploads opaque ciphertext (at most 100 MB) after the new device has claimed the offer. The hub keeps it until the offer&#39;s expiry plus one hour and never sees the key, which travels in &#x60;wrapped_history_key_hex&#x60;.
+   * @param token  (required)
+   * @param body  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void uploadIdentityPairingHistory(String token, File body) throws ApiException {
+    uploadIdentityPairingHistoryWithHttpInfo(token, body);
+  }
+
+  /**
+   * Upload the history bundle for a pairing
+   * The confirming device uploads opaque ciphertext (at most 100 MB) after the new device has claimed the offer. The hub keeps it until the offer&#39;s expiry plus one hour and never sees the key, which travels in &#x60;wrapped_history_key_hex&#x60;.
+   * @param token  (required)
+   * @param body  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> uploadIdentityPairingHistoryWithHttpInfo(String token, File body) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = uploadIdentityPairingHistoryRequestBuilder(token, body);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("uploadIdentityPairingHistory", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder uploadIdentityPairingHistoryRequestBuilder(String token, File body) throws ApiException {
+    // verify the required parameter 'token' is set
+    if (token == null) {
+      throw new ApiException(400, "Missing the required parameter 'token' when calling uploadIdentityPairingHistory");
+    }
+    // verify the required parameter 'body' is set
+    if (body == null) {
+      throw new ApiException(400, "Missing the required parameter 'body' when calling uploadIdentityPairingHistory");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/pairing/history/{token}"
+        .replace("{token}", ApiClient.urlEncode(token.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/octet-stream");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(body);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
     }

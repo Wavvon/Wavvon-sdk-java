@@ -18,6 +18,7 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
+import org.wavvon.sdk.generated.model.DecideAdminRecoveryRequest;
 import org.wavvon.sdk.generated.model.LockdownSettings;
 import org.wavvon.sdk.generated.model.LockdownView;
 import org.wavvon.sdk.generated.model.Widget;
@@ -175,6 +176,102 @@ public class AdminApi {
   }
 
   /**
+   * Approve or decline as an admin guardian
+   * Needs &#x60;identity.recovery.approve&#x60;. An approval is a hub-signed attestation kept here and forwarded to the other home hubs; a decline is only recorded.
+   * @param requestHash  (required)
+   * @param decideAdminRecoveryRequest  (required)
+   * @return Object
+   * @throws ApiException if fails to make API call
+   */
+  public Object decideAdminRecovery(String requestHash, DecideAdminRecoveryRequest decideAdminRecoveryRequest) throws ApiException {
+    ApiResponse<Object> localVarResponse = decideAdminRecoveryWithHttpInfo(requestHash, decideAdminRecoveryRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Approve or decline as an admin guardian
+   * Needs &#x60;identity.recovery.approve&#x60;. An approval is a hub-signed attestation kept here and forwarded to the other home hubs; a decline is only recorded.
+   * @param requestHash  (required)
+   * @param decideAdminRecoveryRequest  (required)
+   * @return ApiResponse&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Object> decideAdminRecoveryWithHttpInfo(String requestHash, DecideAdminRecoveryRequest decideAdminRecoveryRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = decideAdminRecoveryRequestBuilder(requestHash, decideAdminRecoveryRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("decideAdminRecovery", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Object>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Object>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Object>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder decideAdminRecoveryRequestBuilder(String requestHash, DecideAdminRecoveryRequest decideAdminRecoveryRequest) throws ApiException {
+    // verify the required parameter 'requestHash' is set
+    if (requestHash == null) {
+      throw new ApiException(400, "Missing the required parameter 'requestHash' when calling decideAdminRecovery");
+    }
+    // verify the required parameter 'decideAdminRecoveryRequest' is set
+    if (decideAdminRecoveryRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'decideAdminRecoveryRequest' when calling decideAdminRecovery");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/identity-recovery/{request_hash}/decision"
+        .replace("{request_hash}", ApiClient.urlEncode(requestHash.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(decideAdminRecoveryRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Delete a saved widget (hub.settings)
    * Its public page and data answer 404 from then on.
    * @param id  (required)
@@ -312,6 +409,83 @@ public class AdminApi {
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
     String localVarPath = "/admin/settings/lockdown";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Open requests this hub&#39;s admin is a guardian for
+   * Needs &#x60;identity.recovery.approve&#x60;.
+   * @return List&lt;Object&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<Object> listAdminRecoveryRequests() throws ApiException {
+    ApiResponse<List<Object>> localVarResponse = listAdminRecoveryRequestsWithHttpInfo();
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Open requests this hub&#39;s admin is a guardian for
+   * Needs &#x60;identity.recovery.approve&#x60;.
+   * @return ApiResponse&lt;List&lt;Object&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<Object>> listAdminRecoveryRequestsWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listAdminRecoveryRequestsRequestBuilder();
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listAdminRecoveryRequests", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<Object>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<Object>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Object>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listAdminRecoveryRequestsRequestBuilder() throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/identity-recovery";
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 

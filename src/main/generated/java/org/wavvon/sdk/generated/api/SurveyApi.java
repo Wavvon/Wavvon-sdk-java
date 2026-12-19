@@ -18,9 +18,13 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
-import org.wavvon.sdk.generated.model.GetApplicationStatus200Response;
+import org.wavvon.sdk.generated.model.ApplicationStatus;
 import org.wavvon.sdk.generated.model.SetAdminSurveyRequest;
 import org.wavvon.sdk.generated.model.SubmitSurveyRequest;
+import org.wavvon.sdk.generated.model.Survey;
+import org.wavvon.sdk.generated.model.SurveyAdmin;
+import org.wavvon.sdk.generated.model.SurveyResponse;
+import org.wavvon.sdk.generated.model.SurveySubmitResult;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -93,19 +97,21 @@ public class SurveyApi {
   /**
    * The join application&#39;s configuration (surveys.manage)
    * 
+   * @return SurveyAdmin
    * @throws ApiException if fails to make API call
    */
-  public void getAdminApplication() throws ApiException {
-    getAdminApplicationWithHttpInfo();
+  public SurveyAdmin getAdminApplication() throws ApiException {
+    ApiResponse<SurveyAdmin> localVarResponse = getAdminApplicationWithHttpInfo();
+    return localVarResponse.getData();
   }
 
   /**
    * The join application&#39;s configuration (surveys.manage)
    * 
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;SurveyAdmin&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getAdminApplicationWithHttpInfo() throws ApiException {
+  public ApiResponse<SurveyAdmin> getAdminApplicationWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getAdminApplicationRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -118,17 +124,23 @@ public class SurveyApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("getAdminApplication", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<SurveyAdmin>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<SurveyAdmin>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<SurveyAdmin>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -163,20 +175,22 @@ public class SurveyApi {
    * One joiner&#39;s application answers (hub.admission)
    * 
    * @param pubkey  (required)
+   * @return SurveyResponse
    * @throws ApiException if fails to make API call
    */
-  public void getAdminApplicationResponse(String pubkey) throws ApiException {
-    getAdminApplicationResponseWithHttpInfo(pubkey);
+  public SurveyResponse getAdminApplicationResponse(String pubkey) throws ApiException {
+    ApiResponse<SurveyResponse> localVarResponse = getAdminApplicationResponseWithHttpInfo(pubkey);
+    return localVarResponse.getData();
   }
 
   /**
    * One joiner&#39;s application answers (hub.admission)
    * 
    * @param pubkey  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;SurveyResponse&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getAdminApplicationResponseWithHttpInfo(String pubkey) throws ApiException {
+  public ApiResponse<SurveyResponse> getAdminApplicationResponseWithHttpInfo(String pubkey) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getAdminApplicationResponseRequestBuilder(pubkey);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -189,17 +203,23 @@ public class SurveyApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("getAdminApplicationResponse", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<SurveyResponse>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<SurveyResponse>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<SurveyResponse>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -238,19 +258,21 @@ public class SurveyApi {
   /**
    * Get full survey config including role mappings (manage_hub)
    * 
+   * @return SurveyAdmin
    * @throws ApiException if fails to make API call
    */
-  public void getAdminSurvey() throws ApiException {
-    getAdminSurveyWithHttpInfo();
+  public SurveyAdmin getAdminSurvey() throws ApiException {
+    ApiResponse<SurveyAdmin> localVarResponse = getAdminSurveyWithHttpInfo();
+    return localVarResponse.getData();
   }
 
   /**
    * Get full survey config including role mappings (manage_hub)
    * 
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;SurveyAdmin&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getAdminSurveyWithHttpInfo() throws ApiException {
+  public ApiResponse<SurveyAdmin> getAdminSurveyWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getAdminSurveyRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -263,17 +285,23 @@ public class SurveyApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("getAdminSurvey", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<SurveyAdmin>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<SurveyAdmin>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<SurveyAdmin>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -308,20 +336,22 @@ public class SurveyApi {
    * Get a specific user&#39;s survey response (manage_hub)
    * 
    * @param pubkey  (required)
+   * @return SurveyResponse
    * @throws ApiException if fails to make API call
    */
-  public void getAdminSurveyResponse(String pubkey) throws ApiException {
-    getAdminSurveyResponseWithHttpInfo(pubkey);
+  public SurveyResponse getAdminSurveyResponse(String pubkey) throws ApiException {
+    ApiResponse<SurveyResponse> localVarResponse = getAdminSurveyResponseWithHttpInfo(pubkey);
+    return localVarResponse.getData();
   }
 
   /**
    * Get a specific user&#39;s survey response (manage_hub)
    * 
    * @param pubkey  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;SurveyResponse&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getAdminSurveyResponseWithHttpInfo(String pubkey) throws ApiException {
+  public ApiResponse<SurveyResponse> getAdminSurveyResponseWithHttpInfo(String pubkey) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getAdminSurveyResponseRequestBuilder(pubkey);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -334,17 +364,23 @@ public class SurveyApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("getAdminSurveyResponse", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<SurveyResponse>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<SurveyResponse>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<SurveyResponse>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -383,19 +419,21 @@ public class SurveyApi {
   /**
    * The hub&#39;s join application, if it takes one
    * No authentication: a client shows the form from an invite link or a directory listing before the joiner has a seat. &#x60;null&#x60; when the hub takes no applications. Present on hubs advertising &#x60;admission.application&#x60; (join-forms.md).
+   * @return Survey
    * @throws ApiException if fails to make API call
    */
-  public void getApplication() throws ApiException {
-    getApplicationWithHttpInfo();
+  public Survey getApplication() throws ApiException {
+    ApiResponse<Survey> localVarResponse = getApplicationWithHttpInfo();
+    return localVarResponse.getData();
   }
 
   /**
    * The hub&#39;s join application, if it takes one
    * No authentication: a client shows the form from an invite link or a directory listing before the joiner has a seat. &#x60;null&#x60; when the hub takes no applications. Present on hubs advertising &#x60;admission.application&#x60; (join-forms.md).
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;Survey&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getApplicationWithHttpInfo() throws ApiException {
+  public ApiResponse<Survey> getApplicationWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getApplicationRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -408,17 +446,23 @@ public class SurveyApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("getApplication", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Survey>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Survey>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Survey>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -452,21 +496,21 @@ public class SurveyApi {
   /**
    * Where the caller&#39;s application stands
    * 
-   * @return GetApplicationStatus200Response
+   * @return ApplicationStatus
    * @throws ApiException if fails to make API call
    */
-  public GetApplicationStatus200Response getApplicationStatus() throws ApiException {
-    ApiResponse<GetApplicationStatus200Response> localVarResponse = getApplicationStatusWithHttpInfo();
+  public ApplicationStatus getApplicationStatus() throws ApiException {
+    ApiResponse<ApplicationStatus> localVarResponse = getApplicationStatusWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * Where the caller&#39;s application stands
    * 
-   * @return ApiResponse&lt;GetApplicationStatus200Response&gt;
+   * @return ApiResponse&lt;ApplicationStatus&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<GetApplicationStatus200Response> getApplicationStatusWithHttpInfo() throws ApiException {
+  public ApiResponse<ApplicationStatus> getApplicationStatusWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getApplicationStatusRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -480,7 +524,7 @@ public class SurveyApi {
           throw getApiException("getApplicationStatus", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<GetApplicationStatus200Response>(
+          return new ApiResponse<ApplicationStatus>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -490,10 +534,10 @@ public class SurveyApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<GetApplicationStatus200Response>(
+        return new ApiResponse<ApplicationStatus>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetApplicationStatus200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ApplicationStatus>() {})
         );
       } finally {
       }
@@ -529,19 +573,21 @@ public class SurveyApi {
   /**
    * Get the active onboarding survey
    * The active onboarding survey, or &#x60;null&#x60; when none is enabled. On hubs advertising &#x60;survey.answered&#x60; it carries &#x60;answered&#x60;: whether the caller has already answered it, so a client prompts only those who have not. 
+   * @return Survey
    * @throws ApiException if fails to make API call
    */
-  public void getSurveyCurrent() throws ApiException {
-    getSurveyCurrentWithHttpInfo();
+  public Survey getSurveyCurrent() throws ApiException {
+    ApiResponse<Survey> localVarResponse = getSurveyCurrentWithHttpInfo();
+    return localVarResponse.getData();
   }
 
   /**
    * Get the active onboarding survey
    * The active onboarding survey, or &#x60;null&#x60; when none is enabled. On hubs advertising &#x60;survey.answered&#x60; it carries &#x60;answered&#x60;: whether the caller has already answered it, so a client prompts only those who have not. 
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;Survey&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getSurveyCurrentWithHttpInfo() throws ApiException {
+  public ApiResponse<Survey> getSurveyCurrentWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getSurveyCurrentRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -554,17 +600,23 @@ public class SurveyApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("getSurveyCurrent", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Survey>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Survey>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Survey>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -601,10 +653,12 @@ public class SurveyApi {
    * @param status &#x60;pending&#x60; keeps members still waiting on approval, which since the survey stopped touching admission is nobody. (optional, default to all)
    * @param limit  (optional, default to 50)
    * @param cursor The &#x60;response_id&#x60; of the last response of the previous page (optional)
+   * @return List&lt;SurveyResponse&gt;
    * @throws ApiException if fails to make API call
    */
-  public void listAdminSurveyResponses(String status, Long limit, String cursor) throws ApiException {
-    listAdminSurveyResponsesWithHttpInfo(status, limit, cursor);
+  public List<SurveyResponse> listAdminSurveyResponses(String status, Long limit, String cursor) throws ApiException {
+    ApiResponse<List<SurveyResponse>> localVarResponse = listAdminSurveyResponsesWithHttpInfo(status, limit, cursor);
+    return localVarResponse.getData();
   }
 
   /**
@@ -613,10 +667,10 @@ public class SurveyApi {
    * @param status &#x60;pending&#x60; keeps members still waiting on approval, which since the survey stopped touching admission is nobody. (optional, default to all)
    * @param limit  (optional, default to 50)
    * @param cursor The &#x60;response_id&#x60; of the last response of the previous page (optional)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;List&lt;SurveyResponse&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> listAdminSurveyResponsesWithHttpInfo(String status, Long limit, String cursor) throws ApiException {
+  public ApiResponse<List<SurveyResponse>> listAdminSurveyResponsesWithHttpInfo(String status, Long limit, String cursor) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAdminSurveyResponsesRequestBuilder(status, limit, cursor);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -629,17 +683,23 @@ public class SurveyApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("listAdminSurveyResponses", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<SurveyResponse>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<SurveyResponse>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<SurveyResponse>>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -936,20 +996,22 @@ public class SurveyApi {
    * Submit survey answers
    * The survey runs after joining and decides nothing about admission: &#x60;approval_status&#x60; never changes and &#x60;next_state&#x60; is always &#x60;approved&#x60; (older hubs answered &#x60;pending&#x60; when free text was given). Chosen answers give their roles and show their channels; free text is stored for moderators and earns nothing.  Answering again (capability &#x60;channels.browse&#x60;) replaces the previous answers: their channels give way to the new ones (the member&#39;s own choices stay), and roles the previous answers granted and these do not are removed (never a role given by hand). 
    * @param submitSurveyRequest  (required)
+   * @return SurveySubmitResult
    * @throws ApiException if fails to make API call
    */
-  public void submitSurvey(SubmitSurveyRequest submitSurveyRequest) throws ApiException {
-    submitSurveyWithHttpInfo(submitSurveyRequest);
+  public SurveySubmitResult submitSurvey(SubmitSurveyRequest submitSurveyRequest) throws ApiException {
+    ApiResponse<SurveySubmitResult> localVarResponse = submitSurveyWithHttpInfo(submitSurveyRequest);
+    return localVarResponse.getData();
   }
 
   /**
    * Submit survey answers
    * The survey runs after joining and decides nothing about admission: &#x60;approval_status&#x60; never changes and &#x60;next_state&#x60; is always &#x60;approved&#x60; (older hubs answered &#x60;pending&#x60; when free text was given). Chosen answers give their roles and show their channels; free text is stored for moderators and earns nothing.  Answering again (capability &#x60;channels.browse&#x60;) replaces the previous answers: their channels give way to the new ones (the member&#39;s own choices stay), and roles the previous answers granted and these do not are removed (never a role given by hand). 
    * @param submitSurveyRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;SurveySubmitResult&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> submitSurveyWithHttpInfo(SubmitSurveyRequest submitSurveyRequest) throws ApiException {
+  public ApiResponse<SurveySubmitResult> submitSurveyWithHttpInfo(SubmitSurveyRequest submitSurveyRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = submitSurveyRequestBuilder(submitSurveyRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -962,17 +1024,23 @@ public class SurveyApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("submitSurvey", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<SurveySubmitResult>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<SurveySubmitResult>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<SurveySubmitResult>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);

@@ -51,7 +51,7 @@ public class UpdateChannelPostRequest {
 
   public static final String JSON_PROPERTY_TAG_IDS = "tag_ids";
   @jakarta.annotation.Nullable
-  private List<String> tagIds = new ArrayList<>();
+  private List<String> tagIds;
 
   public UpdateChannelPostRequest() { 
   }
@@ -118,7 +118,7 @@ public class UpdateChannelPostRequest {
   }
 
   /**
-   * Get tagIds
+   * An empty list clears every tag; absent or null keeps them.
    * @return tagIds
    */
   @jakarta.annotation.Nullable

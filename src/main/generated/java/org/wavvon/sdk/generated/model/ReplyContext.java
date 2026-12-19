@@ -41,11 +41,11 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class ReplyContext {
   public static final String JSON_PROPERTY_MESSAGE_ID = "message_id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String messageId;
 
   public static final String JSON_PROPERTY_SENDER = "sender";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String sender;
 
   public static final String JSON_PROPERTY_SENDER_NAME = "sender_name";
@@ -53,13 +53,13 @@ public class ReplyContext {
   private String senderName;
 
   public static final String JSON_PROPERTY_CONTENT_PREVIEW = "content_preview";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String contentPreview;
 
   public ReplyContext() { 
   }
 
-  public ReplyContext messageId(@jakarta.annotation.Nullable String messageId) {
+  public ReplyContext messageId(@jakarta.annotation.Nonnull String messageId) {
     this.messageId = messageId;
     return this;
   }
@@ -68,22 +68,22 @@ public class ReplyContext {
    * Get messageId
    * @return messageId
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_MESSAGE_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getMessageId() {
     return messageId;
   }
 
 
   @JsonProperty(JSON_PROPERTY_MESSAGE_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMessageId(@jakarta.annotation.Nullable String messageId) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setMessageId(@jakarta.annotation.Nonnull String messageId) {
     this.messageId = messageId;
   }
 
 
-  public ReplyContext sender(@jakarta.annotation.Nullable String sender) {
+  public ReplyContext sender(@jakarta.annotation.Nonnull String sender) {
     this.sender = sender;
     return this;
   }
@@ -92,17 +92,17 @@ public class ReplyContext {
    * Get sender
    * @return sender
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_SENDER)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getSender() {
     return sender;
   }
 
 
   @JsonProperty(JSON_PROPERTY_SENDER)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSender(@jakarta.annotation.Nullable String sender) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setSender(@jakarta.annotation.Nonnull String sender) {
     this.sender = sender;
   }
 
@@ -118,20 +118,20 @@ public class ReplyContext {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_SENDER_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getSenderName() {
     return senderName;
   }
 
 
   @JsonProperty(JSON_PROPERTY_SENDER_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setSenderName(@jakarta.annotation.Nullable String senderName) {
     this.senderName = senderName;
   }
 
 
-  public ReplyContext contentPreview(@jakarta.annotation.Nullable String contentPreview) {
+  public ReplyContext contentPreview(@jakarta.annotation.Nonnull String contentPreview) {
     this.contentPreview = contentPreview;
     return this;
   }
@@ -140,17 +140,17 @@ public class ReplyContext {
    * Get contentPreview
    * @return contentPreview
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CONTENT_PREVIEW)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getContentPreview() {
     return contentPreview;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CONTENT_PREVIEW)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setContentPreview(@jakarta.annotation.Nullable String contentPreview) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setContentPreview(@jakarta.annotation.Nonnull String contentPreview) {
     this.contentPreview = contentPreview;
   }
 

@@ -44,28 +44,29 @@ import org.wavvon.sdk.generated.ApiClient;
   Role.JSON_PROPERTY_CREATED_AT,
   Role.JSON_PROPERTY_COLOR,
   Role.JSON_PROPERTY_ICON,
-  Role.JSON_PROPERTY_CATEGORY_ID
+  Role.JSON_PROPERTY_CATEGORY_ID,
+  Role.JSON_PROPERTY_TALK_POWER
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class Role {
   public static final String JSON_PROPERTY_ID = "id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String id;
 
   public static final String JSON_PROPERTY_NAME = "name";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String name;
 
   public static final String JSON_PROPERTY_PERMISSIONS = "permissions";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private List<String> permissions = new ArrayList<>();
 
   public static final String JSON_PROPERTY_PRIORITY = "priority";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long priority;
 
   public static final String JSON_PROPERTY_DISPLAY_SEPARATELY = "display_separately";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Boolean displaySeparately;
 
   public static final String JSON_PROPERTY_MENTIONABLE = "mentionable";
@@ -73,7 +74,7 @@ public class Role {
   private Boolean mentionable;
 
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long createdAt;
 
   public static final String JSON_PROPERTY_COLOR = "color";
@@ -88,10 +89,14 @@ public class Role {
   @jakarta.annotation.Nullable
   private String categoryId;
 
+  public static final String JSON_PROPERTY_TALK_POWER = "talk_power";
+  @jakarta.annotation.Nullable
+  private Long talkPower;
+
   public Role() { 
   }
 
-  public Role id(@jakarta.annotation.Nullable String id) {
+  public Role id(@jakarta.annotation.Nonnull String id) {
     this.id = id;
     return this;
   }
@@ -100,22 +105,22 @@ public class Role {
    * Get id
    * @return id
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getId() {
     return id;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setId(@jakarta.annotation.Nullable String id) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(@jakarta.annotation.Nonnull String id) {
     this.id = id;
   }
 
 
-  public Role name(@jakarta.annotation.Nullable String name) {
+  public Role name(@jakarta.annotation.Nonnull String name) {
     this.name = name;
     return this;
   }
@@ -124,22 +129,22 @@ public class Role {
    * Get name
    * @return name
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getName() {
     return name;
   }
 
 
   @JsonProperty(JSON_PROPERTY_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setName(@jakarta.annotation.Nullable String name) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setName(@jakarta.annotation.Nonnull String name) {
     this.name = name;
   }
 
 
-  public Role permissions(@jakarta.annotation.Nullable List<String> permissions) {
+  public Role permissions(@jakarta.annotation.Nonnull List<String> permissions) {
     this.permissions = permissions;
     return this;
   }
@@ -156,22 +161,22 @@ public class Role {
    * Get permissions
    * @return permissions
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_PERMISSIONS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<String> getPermissions() {
     return permissions;
   }
 
 
   @JsonProperty(JSON_PROPERTY_PERMISSIONS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setPermissions(@jakarta.annotation.Nullable List<String> permissions) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setPermissions(@jakarta.annotation.Nonnull List<String> permissions) {
     this.permissions = permissions;
   }
 
 
-  public Role priority(@jakarta.annotation.Nullable Long priority) {
+  public Role priority(@jakarta.annotation.Nonnull Long priority) {
     this.priority = priority;
     return this;
   }
@@ -180,22 +185,22 @@ public class Role {
    * Get priority
    * @return priority
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_PRIORITY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getPriority() {
     return priority;
   }
 
 
   @JsonProperty(JSON_PROPERTY_PRIORITY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setPriority(@jakarta.annotation.Nullable Long priority) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setPriority(@jakarta.annotation.Nonnull Long priority) {
     this.priority = priority;
   }
 
 
-  public Role displaySeparately(@jakarta.annotation.Nullable Boolean displaySeparately) {
+  public Role displaySeparately(@jakarta.annotation.Nonnull Boolean displaySeparately) {
     this.displaySeparately = displaySeparately;
     return this;
   }
@@ -204,17 +209,17 @@ public class Role {
    * Get displaySeparately
    * @return displaySeparately
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_DISPLAY_SEPARATELY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Boolean getDisplaySeparately() {
     return displaySeparately;
   }
 
 
   @JsonProperty(JSON_PROPERTY_DISPLAY_SEPARATELY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setDisplaySeparately(@jakarta.annotation.Nullable Boolean displaySeparately) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setDisplaySeparately(@jakarta.annotation.Nonnull Boolean displaySeparately) {
     this.displaySeparately = displaySeparately;
   }
 
@@ -243,7 +248,7 @@ public class Role {
   }
 
 
-  public Role createdAt(@jakarta.annotation.Nullable Long createdAt) {
+  public Role createdAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
     return this;
   }
@@ -252,17 +257,17 @@ public class Role {
    * Get createdAt
    * @return createdAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getCreatedAt() {
     return createdAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedAt(@jakarta.annotation.Nullable Long createdAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
   }
 
@@ -278,14 +283,14 @@ public class Role {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_COLOR)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getColor() {
     return color;
   }
 
 
   @JsonProperty(JSON_PROPERTY_COLOR)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setColor(@jakarta.annotation.Nullable String color) {
     this.color = color;
   }
@@ -302,14 +307,14 @@ public class Role {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_ICON)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getIcon() {
     return icon;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ICON)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setIcon(@jakarta.annotation.Nullable String icon) {
     this.icon = icon;
   }
@@ -326,16 +331,42 @@ public class Role {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_CATEGORY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getCategoryId() {
     return categoryId;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CATEGORY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setCategoryId(@jakarta.annotation.Nullable String categoryId) {
     this.categoryId = categoryId;
+  }
+
+
+  public Role talkPower(@jakarta.annotation.Nullable Long talkPower) {
+    this.talkPower = talkPower;
+    return this;
+  }
+
+  /**
+   * What this role adds to its holders&#39; talk power. A voice channel with a &#x60;min_talk_power&#x60; lets a member transmit when the highest value across their roles reaches it. Capability &#x60;roles.talkpower&#x60;; an older hub omits it. 
+   * minimum: 0
+   * maximum: 1000000
+   * @return talkPower
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_TALK_POWER)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Long getTalkPower() {
+    return talkPower;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_TALK_POWER)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTalkPower(@jakarta.annotation.Nullable Long talkPower) {
+    this.talkPower = talkPower;
   }
 
 
@@ -360,12 +391,13 @@ public class Role {
         Objects.equals(this.createdAt, role.createdAt) &&
         Objects.equals(this.color, role.color) &&
         Objects.equals(this.icon, role.icon) &&
-        Objects.equals(this.categoryId, role.categoryId);
+        Objects.equals(this.categoryId, role.categoryId) &&
+        Objects.equals(this.talkPower, role.talkPower);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, name, permissions, priority, displaySeparately, mentionable, createdAt, color, icon, categoryId);
+    return Objects.hash(id, name, permissions, priority, displaySeparately, mentionable, createdAt, color, icon, categoryId, talkPower);
   }
 
   @Override
@@ -382,6 +414,7 @@ public class Role {
     sb.append("    color: ").append(toIndentedString(color)).append("\n");
     sb.append("    icon: ").append(toIndentedString(icon)).append("\n");
     sb.append("    categoryId: ").append(toIndentedString(categoryId)).append("\n");
+    sb.append("    talkPower: ").append(toIndentedString(talkPower)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -481,6 +514,11 @@ public class Role {
     // add `category_id` to the URL query string
     if (getCategoryId() != null) {
       joiner.add(String.format("%scategory_id%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCategoryId()))));
+    }
+
+    // add `talk_power` to the URL query string
+    if (getTalkPower() != null) {
+      joiner.add(String.format("%stalk_power%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTalkPower()))));
     }
 
     return joiner.toString();

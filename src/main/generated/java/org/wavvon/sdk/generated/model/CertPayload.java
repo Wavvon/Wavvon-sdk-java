@@ -53,23 +53,23 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class CertPayload {
   public static final String JSON_PROPERTY_SUBJECT_KIND = "subject_kind";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String subjectKind;
 
   public static final String JSON_PROPERTY_ISSUER_PUBKEY = "issuer_pubkey";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String issuerPubkey;
 
   public static final String JSON_PROPERTY_ISSUER_URL = "issuer_url";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String issuerUrl;
 
   public static final String JSON_PROPERTY_SUBJECT_PUBKEY = "subject_pubkey";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String subjectPubkey;
 
   public static final String JSON_PROPERTY_MEMBER_SINCE = "member_since";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long memberSince;
 
   /**
@@ -108,7 +108,7 @@ public class CertPayload {
   }
 
   public static final String JSON_PROPERTY_STANDING = "standing";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private StandingEnum standing;
 
   public static final String JSON_PROPERTY_POW_LEVEL = "pow_level";
@@ -116,15 +116,15 @@ public class CertPayload {
   private Integer powLevel;
 
   public static final String JSON_PROPERTY_ISSUED_AT = "issued_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long issuedAt;
 
   public static final String JSON_PROPERTY_EXPIRES_AT = "expires_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long expiresAt;
 
   public static final String JSON_PROPERTY_CAPABILITIES = "capabilities";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private List<String> capabilities = new ArrayList<>();
 
   public static final String JSON_PROPERTY_LABEL = "label";
@@ -146,7 +146,7 @@ public class CertPayload {
   public CertPayload() { 
   }
 
-  public CertPayload subjectKind(@jakarta.annotation.Nullable String subjectKind) {
+  public CertPayload subjectKind(@jakarta.annotation.Nonnull String subjectKind) {
     this.subjectKind = subjectKind;
     return this;
   }
@@ -155,22 +155,22 @@ public class CertPayload {
    * Always &#39;user&#39;
    * @return subjectKind
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_SUBJECT_KIND)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getSubjectKind() {
     return subjectKind;
   }
 
 
   @JsonProperty(JSON_PROPERTY_SUBJECT_KIND)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSubjectKind(@jakarta.annotation.Nullable String subjectKind) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setSubjectKind(@jakarta.annotation.Nonnull String subjectKind) {
     this.subjectKind = subjectKind;
   }
 
 
-  public CertPayload issuerPubkey(@jakarta.annotation.Nullable String issuerPubkey) {
+  public CertPayload issuerPubkey(@jakarta.annotation.Nonnull String issuerPubkey) {
     this.issuerPubkey = issuerPubkey;
     return this;
   }
@@ -179,22 +179,22 @@ public class CertPayload {
    * Get issuerPubkey
    * @return issuerPubkey
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ISSUER_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getIssuerPubkey() {
     return issuerPubkey;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ISSUER_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setIssuerPubkey(@jakarta.annotation.Nullable String issuerPubkey) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setIssuerPubkey(@jakarta.annotation.Nonnull String issuerPubkey) {
     this.issuerPubkey = issuerPubkey;
   }
 
 
-  public CertPayload issuerUrl(@jakarta.annotation.Nullable String issuerUrl) {
+  public CertPayload issuerUrl(@jakarta.annotation.Nonnull String issuerUrl) {
     this.issuerUrl = issuerUrl;
     return this;
   }
@@ -203,22 +203,22 @@ public class CertPayload {
    * Get issuerUrl
    * @return issuerUrl
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ISSUER_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getIssuerUrl() {
     return issuerUrl;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ISSUER_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setIssuerUrl(@jakarta.annotation.Nullable String issuerUrl) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setIssuerUrl(@jakarta.annotation.Nonnull String issuerUrl) {
     this.issuerUrl = issuerUrl;
   }
 
 
-  public CertPayload subjectPubkey(@jakarta.annotation.Nullable String subjectPubkey) {
+  public CertPayload subjectPubkey(@jakarta.annotation.Nonnull String subjectPubkey) {
     this.subjectPubkey = subjectPubkey;
     return this;
   }
@@ -227,22 +227,22 @@ public class CertPayload {
    * Get subjectPubkey
    * @return subjectPubkey
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_SUBJECT_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getSubjectPubkey() {
     return subjectPubkey;
   }
 
 
   @JsonProperty(JSON_PROPERTY_SUBJECT_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSubjectPubkey(@jakarta.annotation.Nullable String subjectPubkey) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setSubjectPubkey(@jakarta.annotation.Nonnull String subjectPubkey) {
     this.subjectPubkey = subjectPubkey;
   }
 
 
-  public CertPayload memberSince(@jakarta.annotation.Nullable Long memberSince) {
+  public CertPayload memberSince(@jakarta.annotation.Nonnull Long memberSince) {
     this.memberSince = memberSince;
     return this;
   }
@@ -251,22 +251,22 @@ public class CertPayload {
    * Get memberSince
    * @return memberSince
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_MEMBER_SINCE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getMemberSince() {
     return memberSince;
   }
 
 
   @JsonProperty(JSON_PROPERTY_MEMBER_SINCE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMemberSince(@jakarta.annotation.Nullable Long memberSince) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setMemberSince(@jakarta.annotation.Nonnull Long memberSince) {
     this.memberSince = memberSince;
   }
 
 
-  public CertPayload standing(@jakarta.annotation.Nullable StandingEnum standing) {
+  public CertPayload standing(@jakarta.annotation.Nonnull StandingEnum standing) {
     this.standing = standing;
     return this;
   }
@@ -275,17 +275,17 @@ public class CertPayload {
    * Get standing
    * @return standing
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_STANDING)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public StandingEnum getStanding() {
     return standing;
   }
 
 
   @JsonProperty(JSON_PROPERTY_STANDING)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setStanding(@jakarta.annotation.Nullable StandingEnum standing) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setStanding(@jakarta.annotation.Nonnull StandingEnum standing) {
     this.standing = standing;
   }
 
@@ -301,20 +301,20 @@ public class CertPayload {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_POW_LEVEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Integer getPowLevel() {
     return powLevel;
   }
 
 
   @JsonProperty(JSON_PROPERTY_POW_LEVEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setPowLevel(@jakarta.annotation.Nullable Integer powLevel) {
     this.powLevel = powLevel;
   }
 
 
-  public CertPayload issuedAt(@jakarta.annotation.Nullable Long issuedAt) {
+  public CertPayload issuedAt(@jakarta.annotation.Nonnull Long issuedAt) {
     this.issuedAt = issuedAt;
     return this;
   }
@@ -323,22 +323,22 @@ public class CertPayload {
    * Get issuedAt
    * @return issuedAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ISSUED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getIssuedAt() {
     return issuedAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ISSUED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setIssuedAt(@jakarta.annotation.Nullable Long issuedAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setIssuedAt(@jakarta.annotation.Nonnull Long issuedAt) {
     this.issuedAt = issuedAt;
   }
 
 
-  public CertPayload expiresAt(@jakarta.annotation.Nullable Long expiresAt) {
+  public CertPayload expiresAt(@jakarta.annotation.Nonnull Long expiresAt) {
     this.expiresAt = expiresAt;
     return this;
   }
@@ -347,22 +347,22 @@ public class CertPayload {
    * Get expiresAt
    * @return expiresAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_EXPIRES_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getExpiresAt() {
     return expiresAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_EXPIRES_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExpiresAt(@jakarta.annotation.Nullable Long expiresAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setExpiresAt(@jakarta.annotation.Nonnull Long expiresAt) {
     this.expiresAt = expiresAt;
   }
 
 
-  public CertPayload capabilities(@jakarta.annotation.Nullable List<String> capabilities) {
+  public CertPayload capabilities(@jakarta.annotation.Nonnull List<String> capabilities) {
     this.capabilities = capabilities;
     return this;
   }
@@ -379,17 +379,17 @@ public class CertPayload {
    * Get capabilities
    * @return capabilities
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CAPABILITIES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<String> getCapabilities() {
     return capabilities;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CAPABILITIES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCapabilities(@jakarta.annotation.Nullable List<String> capabilities) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCapabilities(@jakarta.annotation.Nonnull List<String> capabilities) {
     this.capabilities = capabilities;
   }
 

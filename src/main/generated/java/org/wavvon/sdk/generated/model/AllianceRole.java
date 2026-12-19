@@ -128,14 +128,14 @@ public class AllianceRole {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_COLOUR)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getColour() {
     return colour;
   }
 
 
   @JsonProperty(JSON_PROPERTY_COLOUR)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setColour(@jakarta.annotation.Nullable String colour) {
     this.colour = colour;
   }

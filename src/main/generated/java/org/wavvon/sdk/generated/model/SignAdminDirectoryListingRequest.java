@@ -184,7 +184,7 @@ public class SignAdminDirectoryListingRequest {
   }
 
   /**
-   * Get inviteCode
+   * The invite the listing offers; null offers none.
    * @return inviteCode
    */
   @jakarta.annotation.Nullable

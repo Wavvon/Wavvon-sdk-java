@@ -20,8 +20,8 @@ import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.CreateRoleCategoryRequest;
 import org.wavvon.sdk.generated.model.CreateRoleRequest;
-import org.wavvon.sdk.generated.model.ExplainUserPermissions200Response;
 import org.wavvon.sdk.generated.model.ListPermissions200Response;
+import org.wavvon.sdk.generated.model.PermissionExplanation;
 import org.wavvon.sdk.generated.model.ReorderRolesRequest;
 import org.wavvon.sdk.generated.model.Role;
 import org.wavvon.sdk.generated.model.RoleCategory;
@@ -509,11 +509,11 @@ public class RolesApi {
    * @param pubkey  (required)
    * @param permission  (required)
    * @param channelId Omit for the hub-wide answer. (optional)
-   * @return ExplainUserPermissions200Response
+   * @return PermissionExplanation
    * @throws ApiException if fails to make API call
    */
-  public ExplainUserPermissions200Response explainUserPermissions(String pubkey, String permission, String channelId) throws ApiException {
-    ApiResponse<ExplainUserPermissions200Response> localVarResponse = explainUserPermissionsWithHttpInfo(pubkey, permission, channelId);
+  public PermissionExplanation explainUserPermissions(String pubkey, String permission, String channelId) throws ApiException {
+    ApiResponse<PermissionExplanation> localVarResponse = explainUserPermissionsWithHttpInfo(pubkey, permission, channelId);
     return localVarResponse.getData();
   }
 
@@ -523,10 +523,10 @@ public class RolesApi {
    * @param pubkey  (required)
    * @param permission  (required)
    * @param channelId Omit for the hub-wide answer. (optional)
-   * @return ApiResponse&lt;ExplainUserPermissions200Response&gt;
+   * @return ApiResponse&lt;PermissionExplanation&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ExplainUserPermissions200Response> explainUserPermissionsWithHttpInfo(String pubkey, String permission, String channelId) throws ApiException {
+  public ApiResponse<PermissionExplanation> explainUserPermissionsWithHttpInfo(String pubkey, String permission, String channelId) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = explainUserPermissionsRequestBuilder(pubkey, permission, channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -540,7 +540,7 @@ public class RolesApi {
           throw getApiException("explainUserPermissions", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<ExplainUserPermissions200Response>(
+          return new ApiResponse<PermissionExplanation>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -550,10 +550,10 @@ public class RolesApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<ExplainUserPermissions200Response>(
+        return new ApiResponse<PermissionExplanation>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ExplainUserPermissions200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<PermissionExplanation>() {})
         );
       } finally {
       }

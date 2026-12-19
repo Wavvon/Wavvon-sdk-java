@@ -96,7 +96,7 @@ public class UpdateHubRequest {
 
   public static final String JSON_PROPERTY_SPOKEN_LANGUAGES = "spoken_languages";
   @jakarta.annotation.Nullable
-  private List<String> spokenLanguages = new ArrayList<>();
+  private List<String> spokenLanguages;
 
   public static final String JSON_PROPERTY_DEFAULT_INVITE_ROLE_ID = "default_invite_role_id";
   @jakarta.annotation.Nullable
@@ -136,7 +136,7 @@ public class UpdateHubRequest {
 
   public static final String JSON_PROPERTY_LANDING_COLORS = "landing_colors";
   @jakarta.annotation.Nullable
-  private List<String> landingColors = new ArrayList<>();
+  private List<String> landingColors;
 
   public static final String JSON_PROPERTY_MAX_ATTACHMENTS_PER_MESSAGE = "max_attachments_per_message";
   @jakarta.annotation.Nullable
@@ -355,7 +355,7 @@ public class UpdateHubRequest {
   }
 
   /**
-   * Get spokenLanguages
+   * An empty array clears them; absent or null keeps them.
    * @return spokenLanguages
    */
   @jakarta.annotation.Nullable
@@ -379,7 +379,7 @@ public class UpdateHubRequest {
   }
 
   /**
-   * Get defaultInviteRoleId
+   * An empty string clears the setting; null leaves it as it is.
    * @return defaultInviteRoleId
    */
   @jakarta.annotation.Nullable
@@ -603,7 +603,7 @@ public class UpdateHubRequest {
   }
 
   /**
-   * Two colours for the invite landing; an empty array clears them.
+   * Two colours for the invite landing; an empty array clears them, absent or null keeps them.
    * @return landingColors
    */
   @jakarta.annotation.Nullable

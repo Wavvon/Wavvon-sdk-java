@@ -38,13 +38,13 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class SetMeAppSubscriptions200Response {
   public static final String JSON_PROPERTY_COUNT = "count";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long count;
 
   public SetMeAppSubscriptions200Response() { 
   }
 
-  public SetMeAppSubscriptions200Response count(@jakarta.annotation.Nullable Long count) {
+  public SetMeAppSubscriptions200Response count(@jakarta.annotation.Nonnull Long count) {
     this.count = count;
     return this;
   }
@@ -53,17 +53,17 @@ public class SetMeAppSubscriptions200Response {
    * Get count
    * @return count
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_COUNT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getCount() {
     return count;
   }
 
 
   @JsonProperty(JSON_PROPERTY_COUNT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCount(@jakarta.annotation.Nullable Long count) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCount(@jakarta.annotation.Nonnull Long count) {
     this.count = count;
   }
 

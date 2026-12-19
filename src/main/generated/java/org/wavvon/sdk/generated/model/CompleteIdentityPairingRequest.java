@@ -37,7 +37,8 @@ import org.wavvon.sdk.generated.ApiClient;
   CompleteIdentityPairingRequest.JSON_PROPERTY_PAIRING_TOKEN,
   CompleteIdentityPairingRequest.JSON_PROPERTY_CERT,
   CompleteIdentityPairingRequest.JSON_PROPERTY_WRAPPED_BLOB_KEY_HEX,
-  CompleteIdentityPairingRequest.JSON_PROPERTY_WRAPPED_DH_SEED_HEX
+  CompleteIdentityPairingRequest.JSON_PROPERTY_WRAPPED_HISTORY_KEY_HEX,
+  CompleteIdentityPairingRequest.JSON_PROPERTY_HISTORY_SHA256
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class CompleteIdentityPairingRequest {
@@ -53,9 +54,13 @@ public class CompleteIdentityPairingRequest {
   @jakarta.annotation.Nonnull
   private String wrappedBlobKeyHex;
 
-  public static final String JSON_PROPERTY_WRAPPED_DH_SEED_HEX = "wrapped_dh_seed_hex";
+  public static final String JSON_PROPERTY_WRAPPED_HISTORY_KEY_HEX = "wrapped_history_key_hex";
   @jakarta.annotation.Nullable
-  private String wrappedDhSeedHex;
+  private String wrappedHistoryKeyHex;
+
+  public static final String JSON_PROPERTY_HISTORY_SHA256 = "history_sha256";
+  @jakarta.annotation.Nullable
+  private String historySha256;
 
   public CompleteIdentityPairingRequest() { 
   }
@@ -132,27 +137,51 @@ public class CompleteIdentityPairingRequest {
   }
 
 
-  public CompleteIdentityPairingRequest wrappedDhSeedHex(@jakarta.annotation.Nullable String wrappedDhSeedHex) {
-    this.wrappedDhSeedHex = wrappedDhSeedHex;
+  public CompleteIdentityPairingRequest wrappedHistoryKeyHex(@jakarta.annotation.Nullable String wrappedHistoryKeyHex) {
+    this.wrappedHistoryKeyHex = wrappedHistoryKeyHex;
     return this;
   }
 
   /**
-   * Get wrappedDhSeedHex
-   * @return wrappedDhSeedHex
+   * Get wrappedHistoryKeyHex
+   * @return wrappedHistoryKeyHex
    */
   @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_WRAPPED_DH_SEED_HEX)
+  @JsonProperty(JSON_PROPERTY_WRAPPED_HISTORY_KEY_HEX)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getWrappedDhSeedHex() {
-    return wrappedDhSeedHex;
+  public String getWrappedHistoryKeyHex() {
+    return wrappedHistoryKeyHex;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_WRAPPED_DH_SEED_HEX)
+  @JsonProperty(JSON_PROPERTY_WRAPPED_HISTORY_KEY_HEX)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setWrappedDhSeedHex(@jakarta.annotation.Nullable String wrappedDhSeedHex) {
-    this.wrappedDhSeedHex = wrappedDhSeedHex;
+  public void setWrappedHistoryKeyHex(@jakarta.annotation.Nullable String wrappedHistoryKeyHex) {
+    this.wrappedHistoryKeyHex = wrappedHistoryKeyHex;
+  }
+
+
+  public CompleteIdentityPairingRequest historySha256(@jakarta.annotation.Nullable String historySha256) {
+    this.historySha256 = historySha256;
+    return this;
+  }
+
+  /**
+   * Get historySha256
+   * @return historySha256
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_HISTORY_SHA256)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getHistorySha256() {
+    return historySha256;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_HISTORY_SHA256)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setHistorySha256(@jakarta.annotation.Nullable String historySha256) {
+    this.historySha256 = historySha256;
   }
 
 
@@ -171,12 +200,13 @@ public class CompleteIdentityPairingRequest {
     return Objects.equals(this.pairingToken, completeIdentityPairingRequest.pairingToken) &&
         Objects.equals(this.cert, completeIdentityPairingRequest.cert) &&
         Objects.equals(this.wrappedBlobKeyHex, completeIdentityPairingRequest.wrappedBlobKeyHex) &&
-        Objects.equals(this.wrappedDhSeedHex, completeIdentityPairingRequest.wrappedDhSeedHex);
+        Objects.equals(this.wrappedHistoryKeyHex, completeIdentityPairingRequest.wrappedHistoryKeyHex) &&
+        Objects.equals(this.historySha256, completeIdentityPairingRequest.historySha256);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(pairingToken, cert, wrappedBlobKeyHex, wrappedDhSeedHex);
+    return Objects.hash(pairingToken, cert, wrappedBlobKeyHex, wrappedHistoryKeyHex, historySha256);
   }
 
   @Override
@@ -186,7 +216,8 @@ public class CompleteIdentityPairingRequest {
     sb.append("    pairingToken: ").append(toIndentedString(pairingToken)).append("\n");
     sb.append("    cert: ").append(toIndentedString(cert)).append("\n");
     sb.append("    wrappedBlobKeyHex: ").append(toIndentedString(wrappedBlobKeyHex)).append("\n");
-    sb.append("    wrappedDhSeedHex: ").append(toIndentedString(wrappedDhSeedHex)).append("\n");
+    sb.append("    wrappedHistoryKeyHex: ").append(toIndentedString(wrappedHistoryKeyHex)).append("\n");
+    sb.append("    historySha256: ").append(toIndentedString(historySha256)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -249,9 +280,14 @@ public class CompleteIdentityPairingRequest {
       joiner.add(String.format("%swrapped_blob_key_hex%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getWrappedBlobKeyHex()))));
     }
 
-    // add `wrapped_dh_seed_hex` to the URL query string
-    if (getWrappedDhSeedHex() != null) {
-      joiner.add(String.format("%swrapped_dh_seed_hex%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getWrappedDhSeedHex()))));
+    // add `wrapped_history_key_hex` to the URL query string
+    if (getWrappedHistoryKeyHex() != null) {
+      joiner.add(String.format("%swrapped_history_key_hex%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getWrappedHistoryKeyHex()))));
+    }
+
+    // add `history_sha256` to the URL query string
+    if (getHistorySha256() != null) {
+      joiner.add(String.format("%shistory_sha256%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getHistorySha256()))));
     }
 
     return joiner.toString();

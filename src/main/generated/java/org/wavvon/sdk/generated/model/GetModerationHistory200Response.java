@@ -27,7 +27,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import org.wavvon.sdk.generated.model.GetModerationHistory200ResponseEntriesInner;
+import org.wavvon.sdk.generated.model.ModerationHistoryEntry;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -41,18 +41,18 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class GetModerationHistory200Response {
   public static final String JSON_PROPERTY_ENTRIES = "entries";
-  @jakarta.annotation.Nullable
-  private List<GetModerationHistory200ResponseEntriesInner> entries = new ArrayList<>();
+  @jakarta.annotation.Nonnull
+  private List<ModerationHistoryEntry> entries = new ArrayList<>();
 
   public GetModerationHistory200Response() { 
   }
 
-  public GetModerationHistory200Response entries(@jakarta.annotation.Nullable List<GetModerationHistory200ResponseEntriesInner> entries) {
+  public GetModerationHistory200Response entries(@jakarta.annotation.Nonnull List<ModerationHistoryEntry> entries) {
     this.entries = entries;
     return this;
   }
 
-  public GetModerationHistory200Response addEntriesItem(GetModerationHistory200ResponseEntriesInner entriesItem) {
+  public GetModerationHistory200Response addEntriesItem(ModerationHistoryEntry entriesItem) {
     if (this.entries == null) {
       this.entries = new ArrayList<>();
     }
@@ -64,17 +64,17 @@ public class GetModerationHistory200Response {
    * Get entries
    * @return entries
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ENTRIES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public List<GetModerationHistory200ResponseEntriesInner> getEntries() {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public List<ModerationHistoryEntry> getEntries() {
     return entries;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ENTRIES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEntries(@jakarta.annotation.Nullable List<GetModerationHistory200ResponseEntriesInner> entries) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setEntries(@jakarta.annotation.Nonnull List<ModerationHistoryEntry> entries) {
     this.entries = entries;
   }
 

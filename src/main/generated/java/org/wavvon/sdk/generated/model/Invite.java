@@ -46,11 +46,11 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class Invite {
   public static final String JSON_PROPERTY_CODE = "code";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String code;
 
   public static final String JSON_PROPERTY_CREATED_BY = "created_by";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String createdBy;
 
   public static final String JSON_PROPERTY_MAX_USES = "max_uses";
@@ -58,7 +58,7 @@ public class Invite {
   private Long maxUses;
 
   public static final String JSON_PROPERTY_USES = "uses";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long uses;
 
   public static final String JSON_PROPERTY_EXPIRES_AT = "expires_at";
@@ -66,7 +66,7 @@ public class Invite {
   private Long expiresAt;
 
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long createdAt;
 
   public static final String JSON_PROPERTY_GRANT_ROLE_ID = "grant_role_id";
@@ -121,7 +121,7 @@ public class Invite {
   public Invite() { 
   }
 
-  public Invite code(@jakarta.annotation.Nullable String code) {
+  public Invite code(@jakarta.annotation.Nonnull String code) {
     this.code = code;
     return this;
   }
@@ -130,22 +130,22 @@ public class Invite {
    * Get code
    * @return code
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CODE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getCode() {
     return code;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CODE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCode(@jakarta.annotation.Nullable String code) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCode(@jakarta.annotation.Nonnull String code) {
     this.code = code;
   }
 
 
-  public Invite createdBy(@jakarta.annotation.Nullable String createdBy) {
+  public Invite createdBy(@jakarta.annotation.Nonnull String createdBy) {
     this.createdBy = createdBy;
     return this;
   }
@@ -154,17 +154,17 @@ public class Invite {
    * Get createdBy
    * @return createdBy
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_BY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getCreatedBy() {
     return createdBy;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_BY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedBy(@jakarta.annotation.Nullable String createdBy) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedBy(@jakarta.annotation.Nonnull String createdBy) {
     this.createdBy = createdBy;
   }
 
@@ -180,20 +180,20 @@ public class Invite {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_MAX_USES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getMaxUses() {
     return maxUses;
   }
 
 
   @JsonProperty(JSON_PROPERTY_MAX_USES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setMaxUses(@jakarta.annotation.Nullable Long maxUses) {
     this.maxUses = maxUses;
   }
 
 
-  public Invite uses(@jakarta.annotation.Nullable Long uses) {
+  public Invite uses(@jakarta.annotation.Nonnull Long uses) {
     this.uses = uses;
     return this;
   }
@@ -202,17 +202,17 @@ public class Invite {
    * Get uses
    * @return uses
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_USES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getUses() {
     return uses;
   }
 
 
   @JsonProperty(JSON_PROPERTY_USES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setUses(@jakarta.annotation.Nullable Long uses) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setUses(@jakarta.annotation.Nonnull Long uses) {
     this.uses = uses;
   }
 
@@ -228,20 +228,20 @@ public class Invite {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_EXPIRES_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getExpiresAt() {
     return expiresAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_EXPIRES_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setExpiresAt(@jakarta.annotation.Nullable Long expiresAt) {
     this.expiresAt = expiresAt;
   }
 
 
-  public Invite createdAt(@jakarta.annotation.Nullable Long createdAt) {
+  public Invite createdAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
     return this;
   }
@@ -250,17 +250,17 @@ public class Invite {
    * Get createdAt
    * @return createdAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getCreatedAt() {
     return createdAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedAt(@jakarta.annotation.Nullable Long createdAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
   }
 
@@ -276,14 +276,14 @@ public class Invite {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_GRANT_ROLE_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getGrantRoleId() {
     return grantRoleId;
   }
 
 
   @JsonProperty(JSON_PROPERTY_GRANT_ROLE_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setGrantRoleId(@jakarta.annotation.Nullable String grantRoleId) {
     this.grantRoleId = grantRoleId;
   }

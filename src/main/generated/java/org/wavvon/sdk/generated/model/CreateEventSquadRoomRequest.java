@@ -55,9 +55,7 @@ public class CreateEventSquadRoomRequest {
   }
 
   /**
-   * Get count
-   * minimum: 1
-   * maximum: 20
+   * 1 to 20; the hub refuses others with 400.
    * @return count
    */
   @jakarta.annotation.Nonnull

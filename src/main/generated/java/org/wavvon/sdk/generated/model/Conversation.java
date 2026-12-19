@@ -44,29 +44,29 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class Conversation {
   public static final String JSON_PROPERTY_ID = "id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String id;
 
   public static final String JSON_PROPERTY_CONV_TYPE = "conv_type";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String convType;
 
   public static final String JSON_PROPERTY_MEMBERS = "members";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private List<String> members = new ArrayList<>();
 
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long createdAt;
 
   public static final String JSON_PROPERTY_LAST_ACTIVITY_AT = "last_activity_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long lastActivityAt;
 
   public Conversation() { 
   }
 
-  public Conversation id(@jakarta.annotation.Nullable String id) {
+  public Conversation id(@jakarta.annotation.Nonnull String id) {
     this.id = id;
     return this;
   }
@@ -75,22 +75,22 @@ public class Conversation {
    * Get id
    * @return id
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getId() {
     return id;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setId(@jakarta.annotation.Nullable String id) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(@jakarta.annotation.Nonnull String id) {
     this.id = id;
   }
 
 
-  public Conversation convType(@jakarta.annotation.Nullable String convType) {
+  public Conversation convType(@jakarta.annotation.Nonnull String convType) {
     this.convType = convType;
     return this;
   }
@@ -99,22 +99,22 @@ public class Conversation {
    * Get convType
    * @return convType
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CONV_TYPE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getConvType() {
     return convType;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CONV_TYPE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setConvType(@jakarta.annotation.Nullable String convType) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setConvType(@jakarta.annotation.Nonnull String convType) {
     this.convType = convType;
   }
 
 
-  public Conversation members(@jakarta.annotation.Nullable List<String> members) {
+  public Conversation members(@jakarta.annotation.Nonnull List<String> members) {
     this.members = members;
     return this;
   }
@@ -131,22 +131,22 @@ public class Conversation {
    * Get members
    * @return members
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_MEMBERS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<String> getMembers() {
     return members;
   }
 
 
   @JsonProperty(JSON_PROPERTY_MEMBERS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMembers(@jakarta.annotation.Nullable List<String> members) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setMembers(@jakarta.annotation.Nonnull List<String> members) {
     this.members = members;
   }
 
 
-  public Conversation createdAt(@jakarta.annotation.Nullable Long createdAt) {
+  public Conversation createdAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
     return this;
   }
@@ -155,22 +155,22 @@ public class Conversation {
    * Get createdAt
    * @return createdAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getCreatedAt() {
     return createdAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedAt(@jakarta.annotation.Nullable Long createdAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
   }
 
 
-  public Conversation lastActivityAt(@jakarta.annotation.Nullable Long lastActivityAt) {
+  public Conversation lastActivityAt(@jakarta.annotation.Nonnull Long lastActivityAt) {
     this.lastActivityAt = lastActivityAt;
     return this;
   }
@@ -179,17 +179,17 @@ public class Conversation {
    * Get lastActivityAt
    * @return lastActivityAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_LAST_ACTIVITY_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getLastActivityAt() {
     return lastActivityAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_LAST_ACTIVITY_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setLastActivityAt(@jakarta.annotation.Nullable Long lastActivityAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setLastActivityAt(@jakarta.annotation.Nonnull Long lastActivityAt) {
     this.lastActivityAt = lastActivityAt;
   }
 

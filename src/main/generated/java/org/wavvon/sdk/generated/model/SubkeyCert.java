@@ -32,10 +32,11 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * SubkeyCert
+ * Signed by the controller key of the identity&#39;s control chain (wire-format.md). Live when signed in the head&#39;s era or carried by the head.
  */
 @JsonPropertyOrder({
-  SubkeyCert.JSON_PROPERTY_MASTER_PUBKEY,
+  SubkeyCert.JSON_PROPERTY_IDENTITY_ID,
+  SubkeyCert.JSON_PROPERTY_CONTROL_SEQ,
   SubkeyCert.JSON_PROPERTY_SUBKEY_PUBKEY,
   SubkeyCert.JSON_PROPERTY_DEVICE_LABEL,
   SubkeyCert.JSON_PROPERTY_ISSUED_AT,
@@ -45,9 +46,13 @@ import org.wavvon.sdk.generated.ApiClient;
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class SubkeyCert {
-  public static final String JSON_PROPERTY_MASTER_PUBKEY = "master_pubkey";
+  public static final String JSON_PROPERTY_IDENTITY_ID = "identity_id";
   @jakarta.annotation.Nonnull
-  private String masterPubkey;
+  private String identityId;
+
+  public static final String JSON_PROPERTY_CONTROL_SEQ = "control_seq";
+  @jakarta.annotation.Nonnull
+  private Long controlSeq;
 
   public static final String JSON_PROPERTY_SUBKEY_PUBKEY = "subkey_pubkey";
   @jakarta.annotation.Nonnull
@@ -76,27 +81,51 @@ public class SubkeyCert {
   public SubkeyCert() { 
   }
 
-  public SubkeyCert masterPubkey(@jakarta.annotation.Nonnull String masterPubkey) {
-    this.masterPubkey = masterPubkey;
+  public SubkeyCert identityId(@jakarta.annotation.Nonnull String identityId) {
+    this.identityId = identityId;
     return this;
   }
 
   /**
-   * Get masterPubkey
-   * @return masterPubkey
+   * The identity id: the public half of the genesis key.
+   * @return identityId
    */
   @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_MASTER_PUBKEY)
+  @JsonProperty(JSON_PROPERTY_IDENTITY_ID)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public String getMasterPubkey() {
-    return masterPubkey;
+  public String getIdentityId() {
+    return identityId;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_MASTER_PUBKEY)
+  @JsonProperty(JSON_PROPERTY_IDENTITY_ID)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setMasterPubkey(@jakarta.annotation.Nonnull String masterPubkey) {
-    this.masterPubkey = masterPubkey;
+  public void setIdentityId(@jakarta.annotation.Nonnull String identityId) {
+    this.identityId = identityId;
+  }
+
+
+  public SubkeyCert controlSeq(@jakarta.annotation.Nonnull Long controlSeq) {
+    this.controlSeq = controlSeq;
+    return this;
+  }
+
+  /**
+   * The control record whose controller signed this.
+   * @return controlSeq
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_CONTROL_SEQ)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public Long getControlSeq() {
+    return controlSeq;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_CONTROL_SEQ)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setControlSeq(@jakarta.annotation.Nonnull Long controlSeq) {
+    this.controlSeq = controlSeq;
   }
 
 
@@ -264,7 +293,8 @@ public class SubkeyCert {
       return false;
     }
     SubkeyCert subkeyCert = (SubkeyCert) o;
-    return Objects.equals(this.masterPubkey, subkeyCert.masterPubkey) &&
+    return Objects.equals(this.identityId, subkeyCert.identityId) &&
+        Objects.equals(this.controlSeq, subkeyCert.controlSeq) &&
         Objects.equals(this.subkeyPubkey, subkeyCert.subkeyPubkey) &&
         Objects.equals(this.deviceLabel, subkeyCert.deviceLabel) &&
         Objects.equals(this.issuedAt, subkeyCert.issuedAt) &&
@@ -275,14 +305,15 @@ public class SubkeyCert {
 
   @Override
   public int hashCode() {
-    return Objects.hash(masterPubkey, subkeyPubkey, deviceLabel, issuedAt, notAfter, fallbackHubs, signature);
+    return Objects.hash(identityId, controlSeq, subkeyPubkey, deviceLabel, issuedAt, notAfter, fallbackHubs, signature);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class SubkeyCert {\n");
-    sb.append("    masterPubkey: ").append(toIndentedString(masterPubkey)).append("\n");
+    sb.append("    identityId: ").append(toIndentedString(identityId)).append("\n");
+    sb.append("    controlSeq: ").append(toIndentedString(controlSeq)).append("\n");
     sb.append("    subkeyPubkey: ").append(toIndentedString(subkeyPubkey)).append("\n");
     sb.append("    deviceLabel: ").append(toIndentedString(deviceLabel)).append("\n");
     sb.append("    issuedAt: ").append(toIndentedString(issuedAt)).append("\n");
@@ -336,9 +367,14 @@ public class SubkeyCert {
 
     StringJoiner joiner = new StringJoiner("&");
 
-    // add `master_pubkey` to the URL query string
-    if (getMasterPubkey() != null) {
-      joiner.add(String.format("%smaster_pubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMasterPubkey()))));
+    // add `identity_id` to the URL query string
+    if (getIdentityId() != null) {
+      joiner.add(String.format("%sidentity_id%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIdentityId()))));
+    }
+
+    // add `control_seq` to the URL query string
+    if (getControlSeq() != null) {
+      joiner.add(String.format("%scontrol_seq%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getControlSeq()))));
     }
 
     // add `subkey_pubkey` to the URL query string

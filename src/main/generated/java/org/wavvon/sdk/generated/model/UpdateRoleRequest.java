@@ -40,6 +40,7 @@ import org.wavvon.sdk.generated.ApiClient;
   UpdateRoleRequest.JSON_PROPERTY_PRIORITY,
   UpdateRoleRequest.JSON_PROPERTY_DISPLAY_SEPARATELY,
   UpdateRoleRequest.JSON_PROPERTY_MENTIONABLE,
+  UpdateRoleRequest.JSON_PROPERTY_TALK_POWER,
   UpdateRoleRequest.JSON_PROPERTY_COLOR,
   UpdateRoleRequest.JSON_PROPERTY_ICON,
   UpdateRoleRequest.JSON_PROPERTY_CATEGORY_ID
@@ -52,7 +53,7 @@ public class UpdateRoleRequest {
 
   public static final String JSON_PROPERTY_PERMISSIONS = "permissions";
   @jakarta.annotation.Nullable
-  private List<String> permissions = new ArrayList<>();
+  private List<String> permissions;
 
   public static final String JSON_PROPERTY_PRIORITY = "priority";
   @jakarta.annotation.Nullable
@@ -65,6 +66,10 @@ public class UpdateRoleRequest {
   public static final String JSON_PROPERTY_MENTIONABLE = "mentionable";
   @jakarta.annotation.Nullable
   private Boolean mentionable;
+
+  public static final String JSON_PROPERTY_TALK_POWER = "talk_power";
+  @jakarta.annotation.Nullable
+  private Long talkPower;
 
   public static final String JSON_PROPERTY_COLOR = "color";
   @jakarta.annotation.Nullable
@@ -119,7 +124,7 @@ public class UpdateRoleRequest {
   }
 
   /**
-   * Get permissions
+   * An empty list clears every permission; absent or null keeps them.
    * @return permissions
    */
   @jakarta.annotation.Nullable
@@ -206,6 +211,32 @@ public class UpdateRoleRequest {
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public void setMentionable(@jakarta.annotation.Nullable Boolean mentionable) {
     this.mentionable = mentionable;
+  }
+
+
+  public UpdateRoleRequest talkPower(@jakarta.annotation.Nullable Long talkPower) {
+    this.talkPower = talkPower;
+    return this;
+  }
+
+  /**
+   * Refused with 400 outside 0 to 1,000,000, and on the built-in everyone role. Capability &#x60;roles.talkpower&#x60;.
+   * minimum: 0
+   * maximum: 1000000
+   * @return talkPower
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_TALK_POWER)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Long getTalkPower() {
+    return talkPower;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_TALK_POWER)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTalkPower(@jakarta.annotation.Nullable Long talkPower) {
+    this.talkPower = talkPower;
   }
 
 
@@ -298,6 +329,7 @@ public class UpdateRoleRequest {
         Objects.equals(this.priority, updateRoleRequest.priority) &&
         Objects.equals(this.displaySeparately, updateRoleRequest.displaySeparately) &&
         Objects.equals(this.mentionable, updateRoleRequest.mentionable) &&
+        Objects.equals(this.talkPower, updateRoleRequest.talkPower) &&
         Objects.equals(this.color, updateRoleRequest.color) &&
         Objects.equals(this.icon, updateRoleRequest.icon) &&
         Objects.equals(this.categoryId, updateRoleRequest.categoryId);
@@ -305,7 +337,7 @@ public class UpdateRoleRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, permissions, priority, displaySeparately, mentionable, color, icon, categoryId);
+    return Objects.hash(name, permissions, priority, displaySeparately, mentionable, talkPower, color, icon, categoryId);
   }
 
   @Override
@@ -317,6 +349,7 @@ public class UpdateRoleRequest {
     sb.append("    priority: ").append(toIndentedString(priority)).append("\n");
     sb.append("    displaySeparately: ").append(toIndentedString(displaySeparately)).append("\n");
     sb.append("    mentionable: ").append(toIndentedString(mentionable)).append("\n");
+    sb.append("    talkPower: ").append(toIndentedString(talkPower)).append("\n");
     sb.append("    color: ").append(toIndentedString(color)).append("\n");
     sb.append("    icon: ").append(toIndentedString(icon)).append("\n");
     sb.append("    categoryId: ").append(toIndentedString(categoryId)).append("\n");
@@ -394,6 +427,11 @@ public class UpdateRoleRequest {
     // add `mentionable` to the URL query string
     if (getMentionable() != null) {
       joiner.add(String.format("%smentionable%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMentionable()))));
+    }
+
+    // add `talk_power` to the URL query string
+    if (getTalkPower() != null) {
+      joiner.add(String.format("%stalk_power%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTalkPower()))));
     }
 
     // add `color` to the URL query string

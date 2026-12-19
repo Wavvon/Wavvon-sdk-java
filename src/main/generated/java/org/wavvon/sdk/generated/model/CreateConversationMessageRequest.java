@@ -29,7 +29,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import org.wavvon.sdk.generated.model.Attachment;
-import org.wavvon.sdk.generated.model.EncryptedDmEnvelope;
+import org.wavvon.sdk.generated.model.DmEnvelopeV3;
 import org.wavvon.sdk.generated.model.SubkeyCert;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
@@ -42,6 +42,7 @@ import org.wavvon.sdk.generated.ApiClient;
   CreateConversationMessageRequest.JSON_PROPERTY_CONTENT,
   CreateConversationMessageRequest.JSON_PROPERTY_ATTACHMENTS,
   CreateConversationMessageRequest.JSON_PROPERTY_ENCRYPTED_ENVELOPE,
+  CreateConversationMessageRequest.JSON_PROPERTY_LEFT_OUT_DEVICES,
   CreateConversationMessageRequest.JSON_PROPERTY_PLAINTEXT_SIGNATURE,
   CreateConversationMessageRequest.JSON_PROPERTY_MESSAGE_ID,
   CreateConversationMessageRequest.JSON_PROPERTY_CREATED_AT,
@@ -59,7 +60,11 @@ public class CreateConversationMessageRequest {
 
   public static final String JSON_PROPERTY_ENCRYPTED_ENVELOPE = "encrypted_envelope";
   @jakarta.annotation.Nullable
-  private EncryptedDmEnvelope encryptedEnvelope;
+  private DmEnvelopeV3 encryptedEnvelope;
+
+  public static final String JSON_PROPERTY_LEFT_OUT_DEVICES = "left_out_devices";
+  @jakarta.annotation.Nullable
+  private List<String> leftOutDevices = new ArrayList<>();
 
   public static final String JSON_PROPERTY_PLAINTEXT_SIGNATURE = "plaintext_signature";
   @jakarta.annotation.Nullable
@@ -136,7 +141,7 @@ public class CreateConversationMessageRequest {
   }
 
 
-  public CreateConversationMessageRequest encryptedEnvelope(@jakarta.annotation.Nullable EncryptedDmEnvelope encryptedEnvelope) {
+  public CreateConversationMessageRequest encryptedEnvelope(@jakarta.annotation.Nullable DmEnvelopeV3 encryptedEnvelope) {
     this.encryptedEnvelope = encryptedEnvelope;
     return this;
   }
@@ -148,15 +153,47 @@ public class CreateConversationMessageRequest {
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_ENCRYPTED_ENVELOPE)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public EncryptedDmEnvelope getEncryptedEnvelope() {
+  public DmEnvelopeV3 getEncryptedEnvelope() {
     return encryptedEnvelope;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ENCRYPTED_ENVELOPE)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEncryptedEnvelope(@jakarta.annotation.Nullable EncryptedDmEnvelope encryptedEnvelope) {
+  public void setEncryptedEnvelope(@jakarta.annotation.Nullable DmEnvelopeV3 encryptedEnvelope) {
     this.encryptedEnvelope = encryptedEnvelope;
+  }
+
+
+  public CreateConversationMessageRequest leftOutDevices(@jakarta.annotation.Nullable List<String> leftOutDevices) {
+    this.leftOutDevices = leftOutDevices;
+    return this;
+  }
+
+  public CreateConversationMessageRequest addLeftOutDevicesItem(String leftOutDevicesItem) {
+    if (this.leftOutDevices == null) {
+      this.leftOutDevices = new ArrayList<>();
+    }
+    this.leftOutDevices.add(leftOutDevicesItem);
+    return this;
+  }
+
+  /**
+   * With an encrypted_envelope: the device_ids the sender deliberately leaves out of the slots, outside the signed envelope. A device the sender blocked (a known device_id whose key changed, multi-device-dms.md §7) goes here, and the hub accepts the send without a slot for it. Each id must be a live device of a conversation member, as far as this hub knows the lists, must not also have a slot, and may appear once. Ignored without an encrypted_envelope.
+   * @return leftOutDevices
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_LEFT_OUT_DEVICES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public List<String> getLeftOutDevices() {
+    return leftOutDevices;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_LEFT_OUT_DEVICES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setLeftOutDevices(@jakarta.annotation.Nullable List<String> leftOutDevices) {
+    this.leftOutDevices = leftOutDevices;
   }
 
 
@@ -271,6 +308,7 @@ public class CreateConversationMessageRequest {
     return Objects.equals(this.content, createConversationMessageRequest.content) &&
         Objects.equals(this.attachments, createConversationMessageRequest.attachments) &&
         Objects.equals(this.encryptedEnvelope, createConversationMessageRequest.encryptedEnvelope) &&
+        Objects.equals(this.leftOutDevices, createConversationMessageRequest.leftOutDevices) &&
         Objects.equals(this.plaintextSignature, createConversationMessageRequest.plaintextSignature) &&
         Objects.equals(this.messageId, createConversationMessageRequest.messageId) &&
         Objects.equals(this.createdAt, createConversationMessageRequest.createdAt) &&
@@ -279,7 +317,7 @@ public class CreateConversationMessageRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(content, attachments, encryptedEnvelope, plaintextSignature, messageId, createdAt, plaintextSignerCert);
+    return Objects.hash(content, attachments, encryptedEnvelope, leftOutDevices, plaintextSignature, messageId, createdAt, plaintextSignerCert);
   }
 
   @Override
@@ -289,6 +327,7 @@ public class CreateConversationMessageRequest {
     sb.append("    content: ").append(toIndentedString(content)).append("\n");
     sb.append("    attachments: ").append(toIndentedString(attachments)).append("\n");
     sb.append("    encryptedEnvelope: ").append(toIndentedString(encryptedEnvelope)).append("\n");
+    sb.append("    leftOutDevices: ").append(toIndentedString(leftOutDevices)).append("\n");
     sb.append("    plaintextSignature: ").append(toIndentedString(plaintextSignature)).append("\n");
     sb.append("    messageId: ").append(toIndentedString(messageId)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
@@ -358,6 +397,15 @@ public class CreateConversationMessageRequest {
     // add `encrypted_envelope` to the URL query string
     if (getEncryptedEnvelope() != null) {
       joiner.add(getEncryptedEnvelope().toUrlQueryString(prefix + "encrypted_envelope" + suffix));
+    }
+
+    // add `left_out_devices` to the URL query string
+    if (getLeftOutDevices() != null) {
+      for (int i = 0; i < getLeftOutDevices().size(); i++) {
+        joiner.add(String.format("%sleft_out_devices%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
+            ApiClient.urlEncode(ApiClient.valueToString(getLeftOutDevices().get(i)))));
+      }
     }
 
     // add `plaintext_signature` to the URL query string
