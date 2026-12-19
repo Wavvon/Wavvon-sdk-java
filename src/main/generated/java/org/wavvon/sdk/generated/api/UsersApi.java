@@ -18,8 +18,8 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
-import org.wavvon.sdk.generated.model.GetUserProfile200Response;
 import org.wavvon.sdk.generated.model.UserInfo;
+import org.wavvon.sdk.generated.model.UserProfile;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -93,11 +93,11 @@ public class UsersApi {
    * Get a user&#39;s hub profile (roles + badges)
    * 
    * @param pubkey  (required)
-   * @return GetUserProfile200Response
+   * @return UserProfile
    * @throws ApiException if fails to make API call
    */
-  public GetUserProfile200Response getUserProfile(String pubkey) throws ApiException {
-    ApiResponse<GetUserProfile200Response> localVarResponse = getUserProfileWithHttpInfo(pubkey);
+  public UserProfile getUserProfile(String pubkey) throws ApiException {
+    ApiResponse<UserProfile> localVarResponse = getUserProfileWithHttpInfo(pubkey);
     return localVarResponse.getData();
   }
 
@@ -105,10 +105,10 @@ public class UsersApi {
    * Get a user&#39;s hub profile (roles + badges)
    * 
    * @param pubkey  (required)
-   * @return ApiResponse&lt;GetUserProfile200Response&gt;
+   * @return ApiResponse&lt;UserProfile&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<GetUserProfile200Response> getUserProfileWithHttpInfo(String pubkey) throws ApiException {
+  public ApiResponse<UserProfile> getUserProfileWithHttpInfo(String pubkey) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getUserProfileRequestBuilder(pubkey);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -122,7 +122,7 @@ public class UsersApi {
           throw getApiException("getUserProfile", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<GetUserProfile200Response>(
+          return new ApiResponse<UserProfile>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -132,10 +132,10 @@ public class UsersApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<GetUserProfile200Response>(
+        return new ApiResponse<UserProfile>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetUserProfile200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<UserProfile>() {})
         );
       } finally {
       }

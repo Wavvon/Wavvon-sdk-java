@@ -18,18 +18,18 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
+import org.wavvon.sdk.generated.model.BadgeAward;
 import org.wavvon.sdk.generated.model.BadgeDef;
 import org.wavvon.sdk.generated.model.BadgeDefRequest;
 import org.wavvon.sdk.generated.model.CreateFederationBadgeOfferRequest;
 import org.wavvon.sdk.generated.model.CreateProgramBadgeRequest;
 import org.wavvon.sdk.generated.model.GrantBadgeRequest;
 import org.wavvon.sdk.generated.model.GrantProgramBadgeRequest;
-import org.wavvon.sdk.generated.model.IssueAdminBadge201Response;
+import org.wavvon.sdk.generated.model.HeldBadge;
 import org.wavvon.sdk.generated.model.IssueAdminBadgeRequest;
-import org.wavvon.sdk.generated.model.ListBadgeAwards200ResponseInner;
-import org.wavvon.sdk.generated.model.ListBadges200ResponseInner;
+import org.wavvon.sdk.generated.model.IssuedBadge;
 import org.wavvon.sdk.generated.model.ListFederationBadgeRevocations200ResponseInner;
-import org.wavvon.sdk.generated.model.ListPendingBadges200ResponseInner;
+import org.wavvon.sdk.generated.model.PendingBadge;
 import org.wavvon.sdk.generated.model.UpdateBadgeDefRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -913,11 +913,11 @@ public class BadgesApi {
    * Issue a badge to another hub (admin)
    * Fetches the recipient hub&#39;s /info, signs the badge payload with this hub&#39;s keypair, delivers it to the recipient&#39;s /federation/badge-offer, and records it locally.
    * @param issueAdminBadgeRequest  (required)
-   * @return IssueAdminBadge201Response
+   * @return IssuedBadge
    * @throws ApiException if fails to make API call
    */
-  public IssueAdminBadge201Response issueAdminBadge(IssueAdminBadgeRequest issueAdminBadgeRequest) throws ApiException {
-    ApiResponse<IssueAdminBadge201Response> localVarResponse = issueAdminBadgeWithHttpInfo(issueAdminBadgeRequest);
+  public IssuedBadge issueAdminBadge(IssueAdminBadgeRequest issueAdminBadgeRequest) throws ApiException {
+    ApiResponse<IssuedBadge> localVarResponse = issueAdminBadgeWithHttpInfo(issueAdminBadgeRequest);
     return localVarResponse.getData();
   }
 
@@ -925,10 +925,10 @@ public class BadgesApi {
    * Issue a badge to another hub (admin)
    * Fetches the recipient hub&#39;s /info, signs the badge payload with this hub&#39;s keypair, delivers it to the recipient&#39;s /federation/badge-offer, and records it locally.
    * @param issueAdminBadgeRequest  (required)
-   * @return ApiResponse&lt;IssueAdminBadge201Response&gt;
+   * @return ApiResponse&lt;IssuedBadge&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<IssueAdminBadge201Response> issueAdminBadgeWithHttpInfo(IssueAdminBadgeRequest issueAdminBadgeRequest) throws ApiException {
+  public ApiResponse<IssuedBadge> issueAdminBadgeWithHttpInfo(IssueAdminBadgeRequest issueAdminBadgeRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = issueAdminBadgeRequestBuilder(issueAdminBadgeRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -942,7 +942,7 @@ public class BadgesApi {
           throw getApiException("issueAdminBadge", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<IssueAdminBadge201Response>(
+          return new ApiResponse<IssuedBadge>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -952,10 +952,10 @@ public class BadgesApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<IssueAdminBadge201Response>(
+        return new ApiResponse<IssuedBadge>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<IssueAdminBadge201Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<IssuedBadge>() {})
         );
       } finally {
       }
@@ -1001,19 +1001,21 @@ public class BadgesApi {
   /**
    * List badges this hub has issued (admin)
    * 
+   * @return List&lt;IssuedBadge&gt;
    * @throws ApiException if fails to make API call
    */
-  public void listAdminIssuedBadges() throws ApiException {
-    listAdminIssuedBadgesWithHttpInfo();
+  public List<IssuedBadge> listAdminIssuedBadges() throws ApiException {
+    ApiResponse<List<IssuedBadge>> localVarResponse = listAdminIssuedBadgesWithHttpInfo();
+    return localVarResponse.getData();
   }
 
   /**
    * List badges this hub has issued (admin)
    * 
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;List&lt;IssuedBadge&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> listAdminIssuedBadgesWithHttpInfo() throws ApiException {
+  public ApiResponse<List<IssuedBadge>> listAdminIssuedBadgesWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAdminIssuedBadgesRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1026,17 +1028,23 @@ public class BadgesApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("listAdminIssuedBadges", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<IssuedBadge>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<IssuedBadge>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<IssuedBadge>>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1071,11 +1079,11 @@ public class BadgesApi {
    * Who holds a badge, at which level (badges.manage)
    * 
    * @param id  (required)
-   * @return List&lt;ListBadgeAwards200ResponseInner&gt;
+   * @return List&lt;BadgeAward&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListBadgeAwards200ResponseInner> listBadgeAwards(String id) throws ApiException {
-    ApiResponse<List<ListBadgeAwards200ResponseInner>> localVarResponse = listBadgeAwardsWithHttpInfo(id);
+  public List<BadgeAward> listBadgeAwards(String id) throws ApiException {
+    ApiResponse<List<BadgeAward>> localVarResponse = listBadgeAwardsWithHttpInfo(id);
     return localVarResponse.getData();
   }
 
@@ -1083,10 +1091,10 @@ public class BadgesApi {
    * Who holds a badge, at which level (badges.manage)
    * 
    * @param id  (required)
-   * @return ApiResponse&lt;List&lt;ListBadgeAwards200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;BadgeAward&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListBadgeAwards200ResponseInner>> listBadgeAwardsWithHttpInfo(String id) throws ApiException {
+  public ApiResponse<List<BadgeAward>> listBadgeAwardsWithHttpInfo(String id) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listBadgeAwardsRequestBuilder(id);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1100,7 +1108,7 @@ public class BadgesApi {
           throw getApiException("listBadgeAwards", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListBadgeAwards200ResponseInner>>(
+          return new ApiResponse<List<BadgeAward>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -1110,10 +1118,10 @@ public class BadgesApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListBadgeAwards200ResponseInner>>(
+        return new ApiResponse<List<BadgeAward>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListBadgeAwards200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<BadgeAward>>() {})
         );
       } finally {
       }
@@ -1231,21 +1239,21 @@ public class BadgesApi {
   /**
    * List badges this hub holds (admin)
    * 
-   * @return List&lt;ListBadges200ResponseInner&gt;
+   * @return List&lt;HeldBadge&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListBadges200ResponseInner> listBadges() throws ApiException {
-    ApiResponse<List<ListBadges200ResponseInner>> localVarResponse = listBadgesWithHttpInfo();
+  public List<HeldBadge> listBadges() throws ApiException {
+    ApiResponse<List<HeldBadge>> localVarResponse = listBadgesWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * List badges this hub holds (admin)
    * 
-   * @return ApiResponse&lt;List&lt;ListBadges200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;HeldBadge&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListBadges200ResponseInner>> listBadgesWithHttpInfo() throws ApiException {
+  public ApiResponse<List<HeldBadge>> listBadgesWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listBadgesRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1259,7 +1267,7 @@ public class BadgesApi {
           throw getApiException("listBadges", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListBadges200ResponseInner>>(
+          return new ApiResponse<List<HeldBadge>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -1269,10 +1277,10 @@ public class BadgesApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListBadges200ResponseInner>>(
+        return new ApiResponse<List<HeldBadge>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListBadges200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<HeldBadge>>() {})
         );
       } finally {
       }
@@ -1402,21 +1410,21 @@ public class BadgesApi {
   /**
    * List pending badge offers from other hubs (admin)
    * 
-   * @return List&lt;ListPendingBadges200ResponseInner&gt;
+   * @return List&lt;PendingBadge&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListPendingBadges200ResponseInner> listPendingBadges() throws ApiException {
-    ApiResponse<List<ListPendingBadges200ResponseInner>> localVarResponse = listPendingBadgesWithHttpInfo();
+  public List<PendingBadge> listPendingBadges() throws ApiException {
+    ApiResponse<List<PendingBadge>> localVarResponse = listPendingBadgesWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * List pending badge offers from other hubs (admin)
    * 
-   * @return ApiResponse&lt;List&lt;ListPendingBadges200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;PendingBadge&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListPendingBadges200ResponseInner>> listPendingBadgesWithHttpInfo() throws ApiException {
+  public ApiResponse<List<PendingBadge>> listPendingBadgesWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listPendingBadgesRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1430,7 +1438,7 @@ public class BadgesApi {
           throw getApiException("listPendingBadges", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListPendingBadges200ResponseInner>>(
+          return new ApiResponse<List<PendingBadge>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -1440,10 +1448,10 @@ public class BadgesApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListPendingBadges200ResponseInner>>(
+        return new ApiResponse<List<PendingBadge>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListPendingBadges200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<PendingBadge>>() {})
         );
       } finally {
       }

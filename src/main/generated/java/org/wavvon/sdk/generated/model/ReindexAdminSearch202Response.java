@@ -73,13 +73,13 @@ public class ReindexAdminSearch202Response {
   }
 
   public static final String JSON_PROPERTY_STATUS = "status";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private StatusEnum status;
 
   public ReindexAdminSearch202Response() { 
   }
 
-  public ReindexAdminSearch202Response status(@jakarta.annotation.Nullable StatusEnum status) {
+  public ReindexAdminSearch202Response status(@jakarta.annotation.Nonnull StatusEnum status) {
     this.status = status;
     return this;
   }
@@ -88,17 +88,17 @@ public class ReindexAdminSearch202Response {
    * Get status
    * @return status
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_STATUS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public StatusEnum getStatus() {
     return status;
   }
 
 
   @JsonProperty(JSON_PROPERTY_STATUS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setStatus(@jakarta.annotation.Nullable StatusEnum status) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setStatus(@jakarta.annotation.Nonnull StatusEnum status) {
     this.status = status;
   }
 

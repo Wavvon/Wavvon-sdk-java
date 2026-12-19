@@ -40,13 +40,13 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class ListIdentityDmBlocks200Response {
   public static final String JSON_PROPERTY_PUBKEYS = "pubkeys";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private List<String> pubkeys = new ArrayList<>();
 
   public ListIdentityDmBlocks200Response() { 
   }
 
-  public ListIdentityDmBlocks200Response pubkeys(@jakarta.annotation.Nullable List<String> pubkeys) {
+  public ListIdentityDmBlocks200Response pubkeys(@jakarta.annotation.Nonnull List<String> pubkeys) {
     this.pubkeys = pubkeys;
     return this;
   }
@@ -63,17 +63,17 @@ public class ListIdentityDmBlocks200Response {
    * Get pubkeys
    * @return pubkeys
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_PUBKEYS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<String> getPubkeys() {
     return pubkeys;
   }
 
 
   @JsonProperty(JSON_PROPERTY_PUBKEYS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setPubkeys(@jakarta.annotation.Nullable List<String> pubkeys) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setPubkeys(@jakarta.annotation.Nonnull List<String> pubkeys) {
     this.pubkeys = pubkeys;
   }
 

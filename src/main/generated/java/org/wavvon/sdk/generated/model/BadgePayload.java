@@ -43,23 +43,23 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class BadgePayload {
   public static final String JSON_PROPERTY_ISSUER_PUBKEY = "issuer_pubkey";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String issuerPubkey;
 
   public static final String JSON_PROPERTY_ISSUER_URL = "issuer_url";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String issuerUrl;
 
   public static final String JSON_PROPERTY_SUBJECT_PUBKEY = "subject_pubkey";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String subjectPubkey;
 
   public static final String JSON_PROPERTY_LABEL = "label";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String label;
 
   public static final String JSON_PROPERTY_ISSUED_AT = "issued_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String issuedAt;
 
   public static final String JSON_PROPERTY_EXPIRES_AT = "expires_at";
@@ -69,7 +69,7 @@ public class BadgePayload {
   public BadgePayload() { 
   }
 
-  public BadgePayload issuerPubkey(@jakarta.annotation.Nullable String issuerPubkey) {
+  public BadgePayload issuerPubkey(@jakarta.annotation.Nonnull String issuerPubkey) {
     this.issuerPubkey = issuerPubkey;
     return this;
   }
@@ -78,22 +78,22 @@ public class BadgePayload {
    * Get issuerPubkey
    * @return issuerPubkey
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ISSUER_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getIssuerPubkey() {
     return issuerPubkey;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ISSUER_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setIssuerPubkey(@jakarta.annotation.Nullable String issuerPubkey) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setIssuerPubkey(@jakarta.annotation.Nonnull String issuerPubkey) {
     this.issuerPubkey = issuerPubkey;
   }
 
 
-  public BadgePayload issuerUrl(@jakarta.annotation.Nullable String issuerUrl) {
+  public BadgePayload issuerUrl(@jakarta.annotation.Nonnull String issuerUrl) {
     this.issuerUrl = issuerUrl;
     return this;
   }
@@ -102,22 +102,22 @@ public class BadgePayload {
    * Get issuerUrl
    * @return issuerUrl
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ISSUER_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getIssuerUrl() {
     return issuerUrl;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ISSUER_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setIssuerUrl(@jakarta.annotation.Nullable String issuerUrl) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setIssuerUrl(@jakarta.annotation.Nonnull String issuerUrl) {
     this.issuerUrl = issuerUrl;
   }
 
 
-  public BadgePayload subjectPubkey(@jakarta.annotation.Nullable String subjectPubkey) {
+  public BadgePayload subjectPubkey(@jakarta.annotation.Nonnull String subjectPubkey) {
     this.subjectPubkey = subjectPubkey;
     return this;
   }
@@ -126,22 +126,22 @@ public class BadgePayload {
    * Get subjectPubkey
    * @return subjectPubkey
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_SUBJECT_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getSubjectPubkey() {
     return subjectPubkey;
   }
 
 
   @JsonProperty(JSON_PROPERTY_SUBJECT_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSubjectPubkey(@jakarta.annotation.Nullable String subjectPubkey) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setSubjectPubkey(@jakarta.annotation.Nonnull String subjectPubkey) {
     this.subjectPubkey = subjectPubkey;
   }
 
 
-  public BadgePayload label(@jakarta.annotation.Nullable String label) {
+  public BadgePayload label(@jakarta.annotation.Nonnull String label) {
     this.label = label;
     return this;
   }
@@ -150,22 +150,22 @@ public class BadgePayload {
    * Get label
    * @return label
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_LABEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getLabel() {
     return label;
   }
 
 
   @JsonProperty(JSON_PROPERTY_LABEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setLabel(@jakarta.annotation.Nullable String label) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setLabel(@jakarta.annotation.Nonnull String label) {
     this.label = label;
   }
 
 
-  public BadgePayload issuedAt(@jakarta.annotation.Nullable String issuedAt) {
+  public BadgePayload issuedAt(@jakarta.annotation.Nonnull String issuedAt) {
     this.issuedAt = issuedAt;
     return this;
   }
@@ -174,17 +174,17 @@ public class BadgePayload {
    * ISO-8601 timestamp
    * @return issuedAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ISSUED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getIssuedAt() {
     return issuedAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ISSUED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setIssuedAt(@jakarta.annotation.Nullable String issuedAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setIssuedAt(@jakarta.annotation.Nonnull String issuedAt) {
     this.issuedAt = issuedAt;
   }
 
@@ -200,14 +200,14 @@ public class BadgePayload {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_EXPIRES_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getExpiresAt() {
     return expiresAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_EXPIRES_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setExpiresAt(@jakarta.annotation.Nullable String expiresAt) {
     this.expiresAt = expiresAt;
   }

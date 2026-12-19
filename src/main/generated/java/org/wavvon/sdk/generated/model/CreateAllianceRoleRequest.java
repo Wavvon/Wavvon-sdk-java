@@ -55,7 +55,7 @@ public class CreateAllianceRoleRequest {
   }
 
   /**
-   * Get name
+   * 1 to 40 characters after trimming
    * @return name
    */
   @jakarta.annotation.Nonnull

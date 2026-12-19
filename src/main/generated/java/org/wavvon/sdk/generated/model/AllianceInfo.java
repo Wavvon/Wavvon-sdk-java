@@ -44,19 +44,19 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class AllianceInfo {
   public static final String JSON_PROPERTY_ID = "id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String id;
 
   public static final String JSON_PROPERTY_NAME = "name";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String name;
 
   public static final String JSON_PROPERTY_CREATED_BY = "created_by";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String createdBy;
 
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long createdAt;
 
   public static final String JSON_PROPERTY_MEMBER_HUB_NAMES = "member_hub_names";
@@ -66,7 +66,7 @@ public class AllianceInfo {
   public AllianceInfo() { 
   }
 
-  public AllianceInfo id(@jakarta.annotation.Nullable String id) {
+  public AllianceInfo id(@jakarta.annotation.Nonnull String id) {
     this.id = id;
     return this;
   }
@@ -75,22 +75,22 @@ public class AllianceInfo {
    * Get id
    * @return id
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getId() {
     return id;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setId(@jakarta.annotation.Nullable String id) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(@jakarta.annotation.Nonnull String id) {
     this.id = id;
   }
 
 
-  public AllianceInfo name(@jakarta.annotation.Nullable String name) {
+  public AllianceInfo name(@jakarta.annotation.Nonnull String name) {
     this.name = name;
     return this;
   }
@@ -99,22 +99,22 @@ public class AllianceInfo {
    * Get name
    * @return name
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getName() {
     return name;
   }
 
 
   @JsonProperty(JSON_PROPERTY_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setName(@jakarta.annotation.Nullable String name) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setName(@jakarta.annotation.Nonnull String name) {
     this.name = name;
   }
 
 
-  public AllianceInfo createdBy(@jakarta.annotation.Nullable String createdBy) {
+  public AllianceInfo createdBy(@jakarta.annotation.Nonnull String createdBy) {
     this.createdBy = createdBy;
     return this;
   }
@@ -123,22 +123,22 @@ public class AllianceInfo {
    * Get createdBy
    * @return createdBy
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_BY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getCreatedBy() {
     return createdBy;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_BY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedBy(@jakarta.annotation.Nullable String createdBy) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedBy(@jakarta.annotation.Nonnull String createdBy) {
     this.createdBy = createdBy;
   }
 
 
-  public AllianceInfo createdAt(@jakarta.annotation.Nullable Long createdAt) {
+  public AllianceInfo createdAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
     return this;
   }
@@ -147,17 +147,17 @@ public class AllianceInfo {
    * Get createdAt
    * @return createdAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getCreatedAt() {
     return createdAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedAt(@jakarta.annotation.Nullable Long createdAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
   }
 

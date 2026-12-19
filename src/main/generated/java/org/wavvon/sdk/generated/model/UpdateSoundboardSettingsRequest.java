@@ -50,9 +50,7 @@ public class UpdateSoundboardSettingsRequest {
   }
 
   /**
-   * Get maxClipSecs
-   * minimum: 1
-   * maximum: 60
+   * 1 to 60, checked by the hub.
    * @return maxClipSecs
    */
   @jakarta.annotation.Nonnull

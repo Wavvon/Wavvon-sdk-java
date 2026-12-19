@@ -19,15 +19,15 @@ import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.AdminSticker;
+import org.wavvon.sdk.generated.model.BlockedSticker;
 import org.wavvon.sdk.generated.model.CreateStickerPackRequest;
 import org.wavvon.sdk.generated.model.EnsureChannelStickerRequest;
 import java.io.File;
 import org.wavvon.sdk.generated.model.GetStickerPackLimits200Response;
-import org.wavvon.sdk.generated.model.GetStickerUsage200Response;
-import org.wavvon.sdk.generated.model.ListStickerBlocklist200ResponseInner;
 import org.wavvon.sdk.generated.model.RenamePackStickerRequest;
 import org.wavvon.sdk.generated.model.Sticker;
 import org.wavvon.sdk.generated.model.StickerPack;
+import org.wavvon.sdk.generated.model.StickerUsage;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -102,7 +102,7 @@ public class StickersApi {
    * Either a multipart upload (&#x60;file&#x60;, optional &#x60;name&#x60;) or JSON &#x60;{sha256}&#x60; for a copy this hub already holds, which then counts as the hub&#39;s own. The file is decoded fully whatever its declared type (PNG, JPEG, GIF, WebP, APNG), converted to WebP (animated stays animated) at a fixed maximum of 512 px, and hashed by the hub. A WebP already within bounds only loses its metadata chunks.
    * @param packId  (required)
    * @param _file  (required)
-   * @param name  (optional)
+   * @param name Cut to 32 characters by the hub. (optional)
    * @return Sticker
    * @throws ApiException if fails to make API call
    */
@@ -116,7 +116,7 @@ public class StickersApi {
    * Either a multipart upload (&#x60;file&#x60;, optional &#x60;name&#x60;) or JSON &#x60;{sha256}&#x60; for a copy this hub already holds, which then counts as the hub&#39;s own. The file is decoded fully whatever its declared type (PNG, JPEG, GIF, WebP, APNG), converted to WebP (animated stays animated) at a fixed maximum of 512 px, and hashed by the hub. A WebP already within bounds only loses its metadata chunks.
    * @param packId  (required)
    * @param _file  (required)
-   * @param name  (optional)
+   * @param name Cut to 32 characters by the hub. (optional)
    * @return ApiResponse&lt;Sticker&gt;
    * @throws ApiException if fails to make API call
    */
@@ -813,21 +813,21 @@ public class StickersApi {
   /**
    * Both disk budgets against their caps (stickers.moderate)
    * 
-   * @return GetStickerUsage200Response
+   * @return StickerUsage
    * @throws ApiException if fails to make API call
    */
-  public GetStickerUsage200Response getStickerUsage() throws ApiException {
-    ApiResponse<GetStickerUsage200Response> localVarResponse = getStickerUsageWithHttpInfo();
+  public StickerUsage getStickerUsage() throws ApiException {
+    ApiResponse<StickerUsage> localVarResponse = getStickerUsageWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * Both disk budgets against their caps (stickers.moderate)
    * 
-   * @return ApiResponse&lt;GetStickerUsage200Response&gt;
+   * @return ApiResponse&lt;StickerUsage&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<GetStickerUsage200Response> getStickerUsageWithHttpInfo() throws ApiException {
+  public ApiResponse<StickerUsage> getStickerUsageWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getStickerUsageRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -841,7 +841,7 @@ public class StickersApi {
           throw getApiException("getStickerUsage", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<GetStickerUsage200Response>(
+          return new ApiResponse<StickerUsage>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -851,10 +851,10 @@ public class StickersApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<GetStickerUsage200Response>(
+        return new ApiResponse<StickerUsage>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetStickerUsage200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<StickerUsage>() {})
         );
       } finally {
       }
@@ -892,11 +892,11 @@ public class StickersApi {
    * 
    * @param limit  (optional, default to 100)
    * @param cursor The &#x60;sha256&#x60; of the last entry of the previous page. (optional)
-   * @return List&lt;ListStickerBlocklist200ResponseInner&gt;
+   * @return List&lt;BlockedSticker&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListStickerBlocklist200ResponseInner> listStickerBlocklist(Long limit, String cursor) throws ApiException {
-    ApiResponse<List<ListStickerBlocklist200ResponseInner>> localVarResponse = listStickerBlocklistWithHttpInfo(limit, cursor);
+  public List<BlockedSticker> listStickerBlocklist(Long limit, String cursor) throws ApiException {
+    ApiResponse<List<BlockedSticker>> localVarResponse = listStickerBlocklistWithHttpInfo(limit, cursor);
     return localVarResponse.getData();
   }
 
@@ -905,10 +905,10 @@ public class StickersApi {
    * 
    * @param limit  (optional, default to 100)
    * @param cursor The &#x60;sha256&#x60; of the last entry of the previous page. (optional)
-   * @return ApiResponse&lt;List&lt;ListStickerBlocklist200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;BlockedSticker&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListStickerBlocklist200ResponseInner>> listStickerBlocklistWithHttpInfo(Long limit, String cursor) throws ApiException {
+  public ApiResponse<List<BlockedSticker>> listStickerBlocklistWithHttpInfo(Long limit, String cursor) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listStickerBlocklistRequestBuilder(limit, cursor);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -922,7 +922,7 @@ public class StickersApi {
           throw getApiException("listStickerBlocklist", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListStickerBlocklist200ResponseInner>>(
+          return new ApiResponse<List<BlockedSticker>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -932,10 +932,10 @@ public class StickersApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListStickerBlocklist200ResponseInner>>(
+        return new ApiResponse<List<BlockedSticker>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListStickerBlocklist200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<BlockedSticker>>() {})
         );
       } finally {
       }

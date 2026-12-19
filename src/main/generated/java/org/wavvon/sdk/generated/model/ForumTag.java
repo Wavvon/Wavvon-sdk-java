@@ -43,15 +43,15 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class ForumTag {
   public static final String JSON_PROPERTY_ID = "id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String id;
 
   public static final String JSON_PROPERTY_CHANNEL_ID = "channel_id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String channelId;
 
   public static final String JSON_PROPERTY_LABEL = "label";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String label;
 
   public static final String JSON_PROPERTY_COLOR = "color";
@@ -59,17 +59,17 @@ public class ForumTag {
   private String color;
 
   public static final String JSON_PROPERTY_POSITION = "position";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long position;
 
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long createdAt;
 
   public ForumTag() { 
   }
 
-  public ForumTag id(@jakarta.annotation.Nullable String id) {
+  public ForumTag id(@jakarta.annotation.Nonnull String id) {
     this.id = id;
     return this;
   }
@@ -78,22 +78,22 @@ public class ForumTag {
    * Get id
    * @return id
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getId() {
     return id;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setId(@jakarta.annotation.Nullable String id) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(@jakarta.annotation.Nonnull String id) {
     this.id = id;
   }
 
 
-  public ForumTag channelId(@jakarta.annotation.Nullable String channelId) {
+  public ForumTag channelId(@jakarta.annotation.Nonnull String channelId) {
     this.channelId = channelId;
     return this;
   }
@@ -102,22 +102,22 @@ public class ForumTag {
    * Get channelId
    * @return channelId
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CHANNEL_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getChannelId() {
     return channelId;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CHANNEL_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setChannelId(@jakarta.annotation.Nullable String channelId) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setChannelId(@jakarta.annotation.Nonnull String channelId) {
     this.channelId = channelId;
   }
 
 
-  public ForumTag label(@jakarta.annotation.Nullable String label) {
+  public ForumTag label(@jakarta.annotation.Nonnull String label) {
     this.label = label;
     return this;
   }
@@ -126,17 +126,17 @@ public class ForumTag {
    * Get label
    * @return label
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_LABEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getLabel() {
     return label;
   }
 
 
   @JsonProperty(JSON_PROPERTY_LABEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setLabel(@jakarta.annotation.Nullable String label) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setLabel(@jakarta.annotation.Nonnull String label) {
     this.label = label;
   }
 
@@ -152,20 +152,20 @@ public class ForumTag {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_COLOR)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getColor() {
     return color;
   }
 
 
   @JsonProperty(JSON_PROPERTY_COLOR)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setColor(@jakarta.annotation.Nullable String color) {
     this.color = color;
   }
 
 
-  public ForumTag position(@jakarta.annotation.Nullable Long position) {
+  public ForumTag position(@jakarta.annotation.Nonnull Long position) {
     this.position = position;
     return this;
   }
@@ -174,22 +174,22 @@ public class ForumTag {
    * Get position
    * @return position
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_POSITION)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getPosition() {
     return position;
   }
 
 
   @JsonProperty(JSON_PROPERTY_POSITION)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setPosition(@jakarta.annotation.Nullable Long position) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setPosition(@jakarta.annotation.Nonnull Long position) {
     this.position = position;
   }
 
 
-  public ForumTag createdAt(@jakarta.annotation.Nullable Long createdAt) {
+  public ForumTag createdAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
     return this;
   }
@@ -198,17 +198,17 @@ public class ForumTag {
    * Get createdAt
    * @return createdAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getCreatedAt() {
     return createdAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedAt(@jakarta.annotation.Nullable Long createdAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
   }
 

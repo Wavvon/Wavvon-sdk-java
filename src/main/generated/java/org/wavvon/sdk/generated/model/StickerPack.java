@@ -45,29 +45,29 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class StickerPack {
   public static final String JSON_PROPERTY_ID = "id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String id;
 
   public static final String JSON_PROPERTY_NAME = "name";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String name;
 
   public static final String JSON_PROPERTY_CREATED_BY = "created_by";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String createdBy;
 
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long createdAt;
 
   public static final String JSON_PROPERTY_STICKERS = "stickers";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private List<Sticker> stickers = new ArrayList<>();
 
   public StickerPack() { 
   }
 
-  public StickerPack id(@jakarta.annotation.Nullable String id) {
+  public StickerPack id(@jakarta.annotation.Nonnull String id) {
     this.id = id;
     return this;
   }
@@ -76,22 +76,22 @@ public class StickerPack {
    * Get id
    * @return id
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getId() {
     return id;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setId(@jakarta.annotation.Nullable String id) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(@jakarta.annotation.Nonnull String id) {
     this.id = id;
   }
 
 
-  public StickerPack name(@jakarta.annotation.Nullable String name) {
+  public StickerPack name(@jakarta.annotation.Nonnull String name) {
     this.name = name;
     return this;
   }
@@ -100,22 +100,22 @@ public class StickerPack {
    * Get name
    * @return name
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getName() {
     return name;
   }
 
 
   @JsonProperty(JSON_PROPERTY_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setName(@jakarta.annotation.Nullable String name) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setName(@jakarta.annotation.Nonnull String name) {
     this.name = name;
   }
 
 
-  public StickerPack createdBy(@jakarta.annotation.Nullable String createdBy) {
+  public StickerPack createdBy(@jakarta.annotation.Nonnull String createdBy) {
     this.createdBy = createdBy;
     return this;
   }
@@ -124,22 +124,22 @@ public class StickerPack {
    * Get createdBy
    * @return createdBy
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_BY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getCreatedBy() {
     return createdBy;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_BY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedBy(@jakarta.annotation.Nullable String createdBy) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedBy(@jakarta.annotation.Nonnull String createdBy) {
     this.createdBy = createdBy;
   }
 
 
-  public StickerPack createdAt(@jakarta.annotation.Nullable Long createdAt) {
+  public StickerPack createdAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
     return this;
   }
@@ -148,22 +148,22 @@ public class StickerPack {
    * Get createdAt
    * @return createdAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getCreatedAt() {
     return createdAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedAt(@jakarta.annotation.Nullable Long createdAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
   }
 
 
-  public StickerPack stickers(@jakarta.annotation.Nullable List<Sticker> stickers) {
+  public StickerPack stickers(@jakarta.annotation.Nonnull List<Sticker> stickers) {
     this.stickers = stickers;
     return this;
   }
@@ -180,17 +180,17 @@ public class StickerPack {
    * Get stickers
    * @return stickers
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_STICKERS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<Sticker> getStickers() {
     return stickers;
   }
 
 
   @JsonProperty(JSON_PROPERTY_STICKERS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setStickers(@jakarta.annotation.Nullable List<Sticker> stickers) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setStickers(@jakarta.annotation.Nonnull List<Sticker> stickers) {
     this.stickers = stickers;
   }
 

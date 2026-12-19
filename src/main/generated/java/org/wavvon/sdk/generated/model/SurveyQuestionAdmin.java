@@ -115,7 +115,7 @@ public class SurveyQuestionAdmin {
 
   public static final String JSON_PROPERTY_MULTILINE = "multiline";
   @jakarta.annotation.Nullable
-  private Boolean multiline = false;
+  private Boolean multiline;
 
   public static final String JSON_PROPERTY_MAX_LEN = "max_len";
   @jakarta.annotation.Nullable
@@ -286,7 +286,7 @@ public class SurveyQuestionAdmin {
   }
 
   /**
-   * Get multiline
+   * False when left out of a request.
    * @return multiline
    */
   @jakarta.annotation.Nullable

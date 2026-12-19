@@ -40,6 +40,7 @@ import org.wavvon.sdk.generated.ApiClient;
   CreateRoleRequest.JSON_PROPERTY_PRIORITY,
   CreateRoleRequest.JSON_PROPERTY_DISPLAY_SEPARATELY,
   CreateRoleRequest.JSON_PROPERTY_MENTIONABLE,
+  CreateRoleRequest.JSON_PROPERTY_TALK_POWER,
   CreateRoleRequest.JSON_PROPERTY_COLOR,
   CreateRoleRequest.JSON_PROPERTY_ICON,
   CreateRoleRequest.JSON_PROPERTY_CATEGORY_ID
@@ -65,6 +66,10 @@ public class CreateRoleRequest {
   public static final String JSON_PROPERTY_MENTIONABLE = "mentionable";
   @jakarta.annotation.Nullable
   private Boolean mentionable = false;
+
+  public static final String JSON_PROPERTY_TALK_POWER = "talk_power";
+  @jakarta.annotation.Nullable
+  private Long talkPower = 0l;
 
   public static final String JSON_PROPERTY_COLOR = "color";
   @jakarta.annotation.Nullable
@@ -209,6 +214,32 @@ public class CreateRoleRequest {
   }
 
 
+  public CreateRoleRequest talkPower(@jakarta.annotation.Nullable Long talkPower) {
+    this.talkPower = talkPower;
+    return this;
+  }
+
+  /**
+   * Refused with 400 outside 0 to 1,000,000. Capability &#x60;roles.talkpower&#x60;.
+   * minimum: 0
+   * maximum: 1000000
+   * @return talkPower
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_TALK_POWER)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Long getTalkPower() {
+    return talkPower;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_TALK_POWER)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTalkPower(@jakarta.annotation.Nullable Long talkPower) {
+    this.talkPower = talkPower;
+  }
+
+
   public CreateRoleRequest color(@jakarta.annotation.Nullable String color) {
     this.color = color;
     return this;
@@ -298,6 +329,7 @@ public class CreateRoleRequest {
         Objects.equals(this.priority, createRoleRequest.priority) &&
         Objects.equals(this.displaySeparately, createRoleRequest.displaySeparately) &&
         Objects.equals(this.mentionable, createRoleRequest.mentionable) &&
+        Objects.equals(this.talkPower, createRoleRequest.talkPower) &&
         Objects.equals(this.color, createRoleRequest.color) &&
         Objects.equals(this.icon, createRoleRequest.icon) &&
         Objects.equals(this.categoryId, createRoleRequest.categoryId);
@@ -305,7 +337,7 @@ public class CreateRoleRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, permissions, priority, displaySeparately, mentionable, color, icon, categoryId);
+    return Objects.hash(name, permissions, priority, displaySeparately, mentionable, talkPower, color, icon, categoryId);
   }
 
   @Override
@@ -317,6 +349,7 @@ public class CreateRoleRequest {
     sb.append("    priority: ").append(toIndentedString(priority)).append("\n");
     sb.append("    displaySeparately: ").append(toIndentedString(displaySeparately)).append("\n");
     sb.append("    mentionable: ").append(toIndentedString(mentionable)).append("\n");
+    sb.append("    talkPower: ").append(toIndentedString(talkPower)).append("\n");
     sb.append("    color: ").append(toIndentedString(color)).append("\n");
     sb.append("    icon: ").append(toIndentedString(icon)).append("\n");
     sb.append("    categoryId: ").append(toIndentedString(categoryId)).append("\n");
@@ -394,6 +427,11 @@ public class CreateRoleRequest {
     // add `mentionable` to the URL query string
     if (getMentionable() != null) {
       joiner.add(String.format("%smentionable%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMentionable()))));
+    }
+
+    // add `talk_power` to the URL query string
+    if (getTalkPower() != null) {
+      joiner.add(String.format("%stalk_power%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTalkPower()))));
     }
 
     // add `color` to the URL query string

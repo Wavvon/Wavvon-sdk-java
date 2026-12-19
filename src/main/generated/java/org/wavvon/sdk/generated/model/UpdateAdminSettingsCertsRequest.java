@@ -65,11 +65,11 @@ public class UpdateAdminSettingsCertsRequest {
 
   public static final String JSON_PROPERTY_CERT_TRUSTED_ISSUERS = "cert_trusted_issuers";
   @jakarta.annotation.Nullable
-  private List<String> certTrustedIssuers = new ArrayList<>();
+  private List<String> certTrustedIssuers;
 
   public static final String JSON_PROPERTY_CERT_TRUSTED_TYPES = "cert_trusted_types";
   @jakarta.annotation.Nullable
-  private List<TrustedCertType> certTrustedTypes = new ArrayList<>();
+  private List<TrustedCertType> certTrustedTypes;
 
   /**
    * Gets or Sets certOthers
@@ -116,7 +116,7 @@ public class UpdateAdminSettingsCertsRequest {
 
   public static final String JSON_PROPERTY_CERT_ISSUER_URLS = "cert_issuer_urls";
   @jakarta.annotation.Nullable
-  private Map<String, String> certIssuerUrls = new HashMap<>();
+  private Map<String, String> certIssuerUrls;
 
   public UpdateAdminSettingsCertsRequest() { 
   }
@@ -207,7 +207,7 @@ public class UpdateAdminSettingsCertsRequest {
   }
 
   /**
-   * Get certTrustedIssuers
+   * Replaces the whole list; empty trusts no hub. Null is read as absent.
    * @return certTrustedIssuers
    */
   @jakarta.annotation.Nullable
@@ -239,7 +239,7 @@ public class UpdateAdminSettingsCertsRequest {
   }
 
   /**
-   * Get certTrustedTypes
+   * Replaces the whole list; empty trusts no type. Null is read as absent.
    * @return certTrustedTypes
    */
   @jakarta.annotation.Nullable
@@ -319,7 +319,7 @@ public class UpdateAdminSettingsCertsRequest {
   }
 
   /**
-   * Replaces the whole map, like the trust list it accompanies.
+   * Replaces the whole map, like the trust list it accompanies. Null is read as absent.
    * @return certIssuerUrls
    */
   @jakarta.annotation.Nullable

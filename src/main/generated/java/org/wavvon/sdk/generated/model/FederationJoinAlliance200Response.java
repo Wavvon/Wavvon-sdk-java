@@ -38,13 +38,13 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class FederationJoinAlliance200Response {
   public static final String JSON_PROPERTY_VOUCHER = "voucher";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String voucher;
 
   public FederationJoinAlliance200Response() { 
   }
 
-  public FederationJoinAlliance200Response voucher(@jakarta.annotation.Nullable String voucher) {
+  public FederationJoinAlliance200Response voucher(@jakarta.annotation.Nonnull String voucher) {
     this.voucher = voucher;
     return this;
   }
@@ -53,17 +53,17 @@ public class FederationJoinAlliance200Response {
    * Get voucher
    * @return voucher
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_VOUCHER)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getVoucher() {
     return voucher;
   }
 
 
   @JsonProperty(JSON_PROPERTY_VOUCHER)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setVoucher(@jakarta.annotation.Nullable String voucher) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setVoucher(@jakarta.annotation.Nonnull String voucher) {
     this.voucher = voucher;
   }
 

@@ -18,6 +18,7 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
+import org.wavvon.sdk.generated.model.VoiceParticipant;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -90,19 +91,21 @@ public class VoiceApi {
   /**
    * Participants in the caller&#39;s current voice channel
    * 
+   * @return Map&lt;String, List&lt;VoiceParticipant&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public void listVoiceParticipants() throws ApiException {
-    listVoiceParticipantsWithHttpInfo();
+  public Map<String, List<VoiceParticipant>> listVoiceParticipants() throws ApiException {
+    ApiResponse<Map<String, List<VoiceParticipant>>> localVarResponse = listVoiceParticipantsWithHttpInfo();
+    return localVarResponse.getData();
   }
 
   /**
    * Participants in the caller&#39;s current voice channel
    * 
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;Map&lt;String, List&lt;VoiceParticipant&gt;&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> listVoiceParticipantsWithHttpInfo() throws ApiException {
+  public ApiResponse<Map<String, List<VoiceParticipant>>> listVoiceParticipantsWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listVoiceParticipantsRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -115,17 +118,23 @@ public class VoiceApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("listVoiceParticipants", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Map<String, List<VoiceParticipant>>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Map<String, List<VoiceParticipant>>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Map<String, List<VoiceParticipant>>>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);

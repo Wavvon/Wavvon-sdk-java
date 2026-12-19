@@ -93,7 +93,7 @@ public class UpdateMeRequest {
 
   public static final String JSON_PROPERTY_FAVORITE_HUBS = "favorite_hubs";
   @jakarta.annotation.Nullable
-  private List<FavoriteHub> favoriteHubs = new ArrayList<>();
+  private List<FavoriteHub> favoriteHubs;
 
   public static final String JSON_PROPERTY_SHOW_HUBS = "show_hubs";
   @jakarta.annotation.Nullable
@@ -101,7 +101,7 @@ public class UpdateMeRequest {
 
   public static final String JSON_PROPERTY_HIDDEN_BADGES = "hidden_badges";
   @jakarta.annotation.Nullable
-  private List<String> hiddenBadges = new ArrayList<>();
+  private List<String> hiddenBadges;
 
   public static final String JSON_PROPERTY_FINDABLE_BY_ALLIES = "findable_by_allies";
   @jakarta.annotation.Nullable
@@ -352,7 +352,7 @@ public class UpdateMeRequest {
   }
 
   /**
-   * Get favoriteHubs
+   * Full replacement; &#x60;[]&#x60; lists none. &#x60;null&#x60; or absent leaves it.
    * @return favoriteHubs
    */
   @jakarta.annotation.Nullable

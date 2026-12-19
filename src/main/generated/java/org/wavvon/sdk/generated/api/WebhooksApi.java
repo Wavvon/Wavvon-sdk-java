@@ -18,12 +18,11 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
-import org.wavvon.sdk.generated.model.CreateAdminWebhook201Response;
 import org.wavvon.sdk.generated.model.CreateAdminWebhookRequest;
 import org.wavvon.sdk.generated.model.ExecuteWebhook200Response;
 import org.wavvon.sdk.generated.model.ExecuteWebhookRequest;
-import org.wavvon.sdk.generated.model.ListAdminWebhooks200ResponseInner;
-import org.wavvon.sdk.generated.model.RegenerateAdminWebhook200Response;
+import org.wavvon.sdk.generated.model.Webhook;
+import org.wavvon.sdk.generated.model.WebhookSecretUrl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -97,11 +96,11 @@ public class WebhooksApi {
    * Create an incoming webhook for a channel (admin)
    * The returned &#x60;webhook_url&#x60; embeds the secret token and is shown **once** — only its hash is stored.
    * @param createAdminWebhookRequest  (required)
-   * @return CreateAdminWebhook201Response
+   * @return WebhookSecretUrl
    * @throws ApiException if fails to make API call
    */
-  public CreateAdminWebhook201Response createAdminWebhook(CreateAdminWebhookRequest createAdminWebhookRequest) throws ApiException {
-    ApiResponse<CreateAdminWebhook201Response> localVarResponse = createAdminWebhookWithHttpInfo(createAdminWebhookRequest);
+  public WebhookSecretUrl createAdminWebhook(CreateAdminWebhookRequest createAdminWebhookRequest) throws ApiException {
+    ApiResponse<WebhookSecretUrl> localVarResponse = createAdminWebhookWithHttpInfo(createAdminWebhookRequest);
     return localVarResponse.getData();
   }
 
@@ -109,10 +108,10 @@ public class WebhooksApi {
    * Create an incoming webhook for a channel (admin)
    * The returned &#x60;webhook_url&#x60; embeds the secret token and is shown **once** — only its hash is stored.
    * @param createAdminWebhookRequest  (required)
-   * @return ApiResponse&lt;CreateAdminWebhook201Response&gt;
+   * @return ApiResponse&lt;WebhookSecretUrl&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<CreateAdminWebhook201Response> createAdminWebhookWithHttpInfo(CreateAdminWebhookRequest createAdminWebhookRequest) throws ApiException {
+  public ApiResponse<WebhookSecretUrl> createAdminWebhookWithHttpInfo(CreateAdminWebhookRequest createAdminWebhookRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createAdminWebhookRequestBuilder(createAdminWebhookRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -126,7 +125,7 @@ public class WebhooksApi {
           throw getApiException("createAdminWebhook", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<CreateAdminWebhook201Response>(
+          return new ApiResponse<WebhookSecretUrl>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -136,10 +135,10 @@ public class WebhooksApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<CreateAdminWebhook201Response>(
+        return new ApiResponse<WebhookSecretUrl>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CreateAdminWebhook201Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<WebhookSecretUrl>() {})
         );
       } finally {
       }
@@ -364,21 +363,21 @@ public class WebhooksApi {
   /**
    * List incoming webhooks (webhooks.incoming.manage)
    * 
-   * @return List&lt;ListAdminWebhooks200ResponseInner&gt;
+   * @return List&lt;Webhook&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListAdminWebhooks200ResponseInner> listAdminWebhooks() throws ApiException {
-    ApiResponse<List<ListAdminWebhooks200ResponseInner>> localVarResponse = listAdminWebhooksWithHttpInfo();
+  public List<Webhook> listAdminWebhooks() throws ApiException {
+    ApiResponse<List<Webhook>> localVarResponse = listAdminWebhooksWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * List incoming webhooks (webhooks.incoming.manage)
    * 
-   * @return ApiResponse&lt;List&lt;ListAdminWebhooks200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;Webhook&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListAdminWebhooks200ResponseInner>> listAdminWebhooksWithHttpInfo() throws ApiException {
+  public ApiResponse<List<Webhook>> listAdminWebhooksWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAdminWebhooksRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -392,7 +391,7 @@ public class WebhooksApi {
           throw getApiException("listAdminWebhooks", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListAdminWebhooks200ResponseInner>>(
+          return new ApiResponse<List<Webhook>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -402,10 +401,10 @@ public class WebhooksApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListAdminWebhooks200ResponseInner>>(
+        return new ApiResponse<List<Webhook>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListAdminWebhooks200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Webhook>>() {})
         );
       } finally {
       }
@@ -442,11 +441,11 @@ public class WebhooksApi {
    * Issue a fresh token for a webhook (webhooks.incoming.manage)
    * The old URL stops working. The returned &#x60;webhook_url&#x60; embeds the new secret token and is shown **once**.
    * @param id  (required)
-   * @return RegenerateAdminWebhook200Response
+   * @return WebhookSecretUrl
    * @throws ApiException if fails to make API call
    */
-  public RegenerateAdminWebhook200Response regenerateAdminWebhook(String id) throws ApiException {
-    ApiResponse<RegenerateAdminWebhook200Response> localVarResponse = regenerateAdminWebhookWithHttpInfo(id);
+  public WebhookSecretUrl regenerateAdminWebhook(String id) throws ApiException {
+    ApiResponse<WebhookSecretUrl> localVarResponse = regenerateAdminWebhookWithHttpInfo(id);
     return localVarResponse.getData();
   }
 
@@ -454,10 +453,10 @@ public class WebhooksApi {
    * Issue a fresh token for a webhook (webhooks.incoming.manage)
    * The old URL stops working. The returned &#x60;webhook_url&#x60; embeds the new secret token and is shown **once**.
    * @param id  (required)
-   * @return ApiResponse&lt;RegenerateAdminWebhook200Response&gt;
+   * @return ApiResponse&lt;WebhookSecretUrl&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<RegenerateAdminWebhook200Response> regenerateAdminWebhookWithHttpInfo(String id) throws ApiException {
+  public ApiResponse<WebhookSecretUrl> regenerateAdminWebhookWithHttpInfo(String id) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = regenerateAdminWebhookRequestBuilder(id);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -471,7 +470,7 @@ public class WebhooksApi {
           throw getApiException("regenerateAdminWebhook", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<RegenerateAdminWebhook200Response>(
+          return new ApiResponse<WebhookSecretUrl>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -481,10 +480,10 @@ public class WebhooksApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<RegenerateAdminWebhook200Response>(
+        return new ApiResponse<WebhookSecretUrl>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RegenerateAdminWebhook200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<WebhookSecretUrl>() {})
         );
       } finally {
       }

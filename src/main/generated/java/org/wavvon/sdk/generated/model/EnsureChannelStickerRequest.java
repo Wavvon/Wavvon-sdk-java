@@ -108,7 +108,7 @@ public class EnsureChannelStickerRequest {
   }
 
   /**
-   * Get name
+   * Cut to 32 characters by the hub.
    * @return name
    */
   @jakarta.annotation.Nullable

@@ -41,25 +41,25 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class ListFederationBadgeRevocations200ResponseInner {
   public static final String JSON_PROPERTY_ID = "id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String id;
 
   public static final String JSON_PROPERTY_RECIPIENT_HUB_PUBKEY = "recipient_hub_pubkey";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String recipientHubPubkey;
 
   public static final String JSON_PROPERTY_LABEL = "label";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String label;
 
   public static final String JSON_PROPERTY_REVOKED_AT = "revoked_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String revokedAt;
 
   public ListFederationBadgeRevocations200ResponseInner() { 
   }
 
-  public ListFederationBadgeRevocations200ResponseInner id(@jakarta.annotation.Nullable String id) {
+  public ListFederationBadgeRevocations200ResponseInner id(@jakarta.annotation.Nonnull String id) {
     this.id = id;
     return this;
   }
@@ -68,22 +68,22 @@ public class ListFederationBadgeRevocations200ResponseInner {
    * Get id
    * @return id
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getId() {
     return id;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setId(@jakarta.annotation.Nullable String id) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(@jakarta.annotation.Nonnull String id) {
     this.id = id;
   }
 
 
-  public ListFederationBadgeRevocations200ResponseInner recipientHubPubkey(@jakarta.annotation.Nullable String recipientHubPubkey) {
+  public ListFederationBadgeRevocations200ResponseInner recipientHubPubkey(@jakarta.annotation.Nonnull String recipientHubPubkey) {
     this.recipientHubPubkey = recipientHubPubkey;
     return this;
   }
@@ -92,22 +92,22 @@ public class ListFederationBadgeRevocations200ResponseInner {
    * Get recipientHubPubkey
    * @return recipientHubPubkey
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_RECIPIENT_HUB_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getRecipientHubPubkey() {
     return recipientHubPubkey;
   }
 
 
   @JsonProperty(JSON_PROPERTY_RECIPIENT_HUB_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setRecipientHubPubkey(@jakarta.annotation.Nullable String recipientHubPubkey) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setRecipientHubPubkey(@jakarta.annotation.Nonnull String recipientHubPubkey) {
     this.recipientHubPubkey = recipientHubPubkey;
   }
 
 
-  public ListFederationBadgeRevocations200ResponseInner label(@jakarta.annotation.Nullable String label) {
+  public ListFederationBadgeRevocations200ResponseInner label(@jakarta.annotation.Nonnull String label) {
     this.label = label;
     return this;
   }
@@ -116,22 +116,22 @@ public class ListFederationBadgeRevocations200ResponseInner {
    * Get label
    * @return label
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_LABEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getLabel() {
     return label;
   }
 
 
   @JsonProperty(JSON_PROPERTY_LABEL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setLabel(@jakarta.annotation.Nullable String label) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setLabel(@jakarta.annotation.Nonnull String label) {
     this.label = label;
   }
 
 
-  public ListFederationBadgeRevocations200ResponseInner revokedAt(@jakarta.annotation.Nullable String revokedAt) {
+  public ListFederationBadgeRevocations200ResponseInner revokedAt(@jakarta.annotation.Nonnull String revokedAt) {
     this.revokedAt = revokedAt;
     return this;
   }
@@ -140,17 +140,17 @@ public class ListFederationBadgeRevocations200ResponseInner {
    * Get revokedAt
    * @return revokedAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_REVOKED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getRevokedAt() {
     return revokedAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_REVOKED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setRevokedAt(@jakarta.annotation.Nullable String revokedAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setRevokedAt(@jakarta.annotation.Nonnull String revokedAt) {
     this.revokedAt = revokedAt;
   }
 

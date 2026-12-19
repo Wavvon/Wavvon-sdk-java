@@ -19,11 +19,11 @@ import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.AdminApp;
+import org.wavvon.sdk.generated.model.AppListEntry;
 import org.wavvon.sdk.generated.model.AppNeed;
 import org.wavvon.sdk.generated.model.AppRegistration;
 import org.wavvon.sdk.generated.model.CreateAllianceVoiceGrantRequest;
 import org.wavvon.sdk.generated.model.HubEvent;
-import org.wavvon.sdk.generated.model.ListApps200ResponseInner;
 import org.wavvon.sdk.generated.model.ListMeEvents410Response;
 import org.wavvon.sdk.generated.model.SetMeAppCommandsRequest;
 import org.wavvon.sdk.generated.model.SetMeAppProfileRequest;
@@ -510,21 +510,21 @@ public class AppsApi {
   /**
    * List the apps registered on this hub (any member)
    * What a client needs for slash-command autocomplete. Registering an app is gated on &#x60;apps.register&#x60;; reading what apps say about themselves is not. See apps.md. 
-   * @return List&lt;ListApps200ResponseInner&gt;
+   * @return List&lt;AppListEntry&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListApps200ResponseInner> listApps() throws ApiException {
-    ApiResponse<List<ListApps200ResponseInner>> localVarResponse = listAppsWithHttpInfo();
+  public List<AppListEntry> listApps() throws ApiException {
+    ApiResponse<List<AppListEntry>> localVarResponse = listAppsWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * List the apps registered on this hub (any member)
    * What a client needs for slash-command autocomplete. Registering an app is gated on &#x60;apps.register&#x60;; reading what apps say about themselves is not. See apps.md. 
-   * @return ApiResponse&lt;List&lt;ListApps200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;AppListEntry&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListApps200ResponseInner>> listAppsWithHttpInfo() throws ApiException {
+  public ApiResponse<List<AppListEntry>> listAppsWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAppsRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -538,7 +538,7 @@ public class AppsApi {
           throw getApiException("listApps", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListApps200ResponseInner>>(
+          return new ApiResponse<List<AppListEntry>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -548,10 +548,10 @@ public class AppsApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListApps200ResponseInner>>(
+        return new ApiResponse<List<AppListEntry>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListApps200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<AppListEntry>>() {})
         );
       } finally {
       }

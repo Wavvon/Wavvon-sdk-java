@@ -18,6 +18,7 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
+import org.wavvon.sdk.generated.model.PublicHubProfile;
 import org.wavvon.sdk.generated.model.SetProfileRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -86,20 +87,22 @@ public class ProfileApi {
    * Get public hub-list profile for a user
    * 
    * @param pubkey  (required)
+   * @return PublicHubProfile
    * @throws ApiException if fails to make API call
    */
-  public void getProfile(String pubkey) throws ApiException {
-    getProfileWithHttpInfo(pubkey);
+  public PublicHubProfile getProfile(String pubkey) throws ApiException {
+    ApiResponse<PublicHubProfile> localVarResponse = getProfileWithHttpInfo(pubkey);
+    return localVarResponse.getData();
   }
 
   /**
    * Get public hub-list profile for a user
    * 
    * @param pubkey  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;PublicHubProfile&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getProfileWithHttpInfo(String pubkey) throws ApiException {
+  public ApiResponse<PublicHubProfile> getProfileWithHttpInfo(String pubkey) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getProfileRequestBuilder(pubkey);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -112,17 +115,23 @@ public class ProfileApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("getProfile", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<PublicHubProfile>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<PublicHubProfile>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<PublicHubProfile>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);

@@ -51,27 +51,27 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class AdminSticker {
   public static final String JSON_PROPERTY_ID = "id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String id;
 
   public static final String JSON_PROPERTY_SHA256 = "sha256";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String sha256;
 
   public static final String JSON_PROPERTY_NAME = "name";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String name;
 
   public static final String JSON_PROPERTY_SIZE_BYTES = "size_bytes";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long sizeBytes;
 
   public static final String JSON_PROPERTY_WIDTH = "width";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Integer width;
 
   public static final String JSON_PROPERTY_HEIGHT = "height";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Integer height;
 
   public static final String JSON_PROPERTY_PACK_ID = "pack_id";
@@ -79,7 +79,7 @@ public class AdminSticker {
   private String packId;
 
   public static final String JSON_PROPERTY_UPLOADER = "uploader";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String uploader;
 
   public static final String JSON_PROPERTY_ORIGIN_HUB_URL = "origin_hub_url";
@@ -91,11 +91,11 @@ public class AdminSticker {
   private String originHubName;
 
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long createdAt;
 
   public static final String JSON_PROPERTY_LAST_USED_AT = "last_used_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long lastUsedAt;
 
   /**
@@ -136,17 +136,17 @@ public class AdminSticker {
   }
 
   public static final String JSON_PROPERTY_STATE = "state";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private StateEnum state;
 
   public static final String JSON_PROPERTY_MESSAGE_COUNT = "message_count";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long messageCount;
 
   public AdminSticker() { 
   }
 
-  public AdminSticker id(@jakarta.annotation.Nullable String id) {
+  public AdminSticker id(@jakarta.annotation.Nonnull String id) {
     this.id = id;
     return this;
   }
@@ -155,22 +155,22 @@ public class AdminSticker {
    * Get id
    * @return id
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getId() {
     return id;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setId(@jakarta.annotation.Nullable String id) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(@jakarta.annotation.Nonnull String id) {
     this.id = id;
   }
 
 
-  public AdminSticker sha256(@jakarta.annotation.Nullable String sha256) {
+  public AdminSticker sha256(@jakarta.annotation.Nonnull String sha256) {
     this.sha256 = sha256;
     return this;
   }
@@ -179,22 +179,22 @@ public class AdminSticker {
    * Get sha256
    * @return sha256
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_SHA256)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getSha256() {
     return sha256;
   }
 
 
   @JsonProperty(JSON_PROPERTY_SHA256)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSha256(@jakarta.annotation.Nullable String sha256) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setSha256(@jakarta.annotation.Nonnull String sha256) {
     this.sha256 = sha256;
   }
 
 
-  public AdminSticker name(@jakarta.annotation.Nullable String name) {
+  public AdminSticker name(@jakarta.annotation.Nonnull String name) {
     this.name = name;
     return this;
   }
@@ -203,22 +203,22 @@ public class AdminSticker {
    * Get name
    * @return name
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getName() {
     return name;
   }
 
 
   @JsonProperty(JSON_PROPERTY_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setName(@jakarta.annotation.Nullable String name) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setName(@jakarta.annotation.Nonnull String name) {
     this.name = name;
   }
 
 
-  public AdminSticker sizeBytes(@jakarta.annotation.Nullable Long sizeBytes) {
+  public AdminSticker sizeBytes(@jakarta.annotation.Nonnull Long sizeBytes) {
     this.sizeBytes = sizeBytes;
     return this;
   }
@@ -227,22 +227,22 @@ public class AdminSticker {
    * Get sizeBytes
    * @return sizeBytes
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_SIZE_BYTES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getSizeBytes() {
     return sizeBytes;
   }
 
 
   @JsonProperty(JSON_PROPERTY_SIZE_BYTES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSizeBytes(@jakarta.annotation.Nullable Long sizeBytes) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setSizeBytes(@jakarta.annotation.Nonnull Long sizeBytes) {
     this.sizeBytes = sizeBytes;
   }
 
 
-  public AdminSticker width(@jakarta.annotation.Nullable Integer width) {
+  public AdminSticker width(@jakarta.annotation.Nonnull Integer width) {
     this.width = width;
     return this;
   }
@@ -251,22 +251,22 @@ public class AdminSticker {
    * Get width
    * @return width
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_WIDTH)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Integer getWidth() {
     return width;
   }
 
 
   @JsonProperty(JSON_PROPERTY_WIDTH)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setWidth(@jakarta.annotation.Nullable Integer width) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setWidth(@jakarta.annotation.Nonnull Integer width) {
     this.width = width;
   }
 
 
-  public AdminSticker height(@jakarta.annotation.Nullable Integer height) {
+  public AdminSticker height(@jakarta.annotation.Nonnull Integer height) {
     this.height = height;
     return this;
   }
@@ -275,17 +275,17 @@ public class AdminSticker {
    * Get height
    * @return height
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_HEIGHT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Integer getHeight() {
     return height;
   }
 
 
   @JsonProperty(JSON_PROPERTY_HEIGHT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setHeight(@jakarta.annotation.Nullable Integer height) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setHeight(@jakarta.annotation.Nonnull Integer height) {
     this.height = height;
   }
 
@@ -301,20 +301,20 @@ public class AdminSticker {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_PACK_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getPackId() {
     return packId;
   }
 
 
   @JsonProperty(JSON_PROPERTY_PACK_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setPackId(@jakarta.annotation.Nullable String packId) {
     this.packId = packId;
   }
 
 
-  public AdminSticker uploader(@jakarta.annotation.Nullable String uploader) {
+  public AdminSticker uploader(@jakarta.annotation.Nonnull String uploader) {
     this.uploader = uploader;
     return this;
   }
@@ -323,17 +323,17 @@ public class AdminSticker {
    * Get uploader
    * @return uploader
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_UPLOADER)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getUploader() {
     return uploader;
   }
 
 
   @JsonProperty(JSON_PROPERTY_UPLOADER)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setUploader(@jakarta.annotation.Nullable String uploader) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setUploader(@jakarta.annotation.Nonnull String uploader) {
     this.uploader = uploader;
   }
 
@@ -349,14 +349,14 @@ public class AdminSticker {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_ORIGIN_HUB_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getOriginHubUrl() {
     return originHubUrl;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ORIGIN_HUB_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setOriginHubUrl(@jakarta.annotation.Nullable String originHubUrl) {
     this.originHubUrl = originHubUrl;
   }
@@ -373,20 +373,20 @@ public class AdminSticker {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_ORIGIN_HUB_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getOriginHubName() {
     return originHubName;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ORIGIN_HUB_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setOriginHubName(@jakarta.annotation.Nullable String originHubName) {
     this.originHubName = originHubName;
   }
 
 
-  public AdminSticker createdAt(@jakarta.annotation.Nullable Long createdAt) {
+  public AdminSticker createdAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
     return this;
   }
@@ -395,22 +395,22 @@ public class AdminSticker {
    * Get createdAt
    * @return createdAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getCreatedAt() {
     return createdAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedAt(@jakarta.annotation.Nullable Long createdAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
   }
 
 
-  public AdminSticker lastUsedAt(@jakarta.annotation.Nullable Long lastUsedAt) {
+  public AdminSticker lastUsedAt(@jakarta.annotation.Nonnull Long lastUsedAt) {
     this.lastUsedAt = lastUsedAt;
     return this;
   }
@@ -419,22 +419,22 @@ public class AdminSticker {
    * Get lastUsedAt
    * @return lastUsedAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_LAST_USED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getLastUsedAt() {
     return lastUsedAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_LAST_USED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setLastUsedAt(@jakarta.annotation.Nullable Long lastUsedAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setLastUsedAt(@jakarta.annotation.Nonnull Long lastUsedAt) {
     this.lastUsedAt = lastUsedAt;
   }
 
 
-  public AdminSticker state(@jakarta.annotation.Nullable StateEnum state) {
+  public AdminSticker state(@jakarta.annotation.Nonnull StateEnum state) {
     this.state = state;
     return this;
   }
@@ -443,22 +443,22 @@ public class AdminSticker {
    * Get state
    * @return state
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_STATE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public StateEnum getState() {
     return state;
   }
 
 
   @JsonProperty(JSON_PROPERTY_STATE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setState(@jakarta.annotation.Nullable StateEnum state) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setState(@jakarta.annotation.Nonnull StateEnum state) {
     this.state = state;
   }
 
 
-  public AdminSticker messageCount(@jakarta.annotation.Nullable Long messageCount) {
+  public AdminSticker messageCount(@jakarta.annotation.Nonnull Long messageCount) {
     this.messageCount = messageCount;
     return this;
   }
@@ -467,17 +467,17 @@ public class AdminSticker {
    * Get messageCount
    * @return messageCount
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_MESSAGE_COUNT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getMessageCount() {
     return messageCount;
   }
 
 
   @JsonProperty(JSON_PROPERTY_MESSAGE_COUNT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMessageCount(@jakarta.annotation.Nullable Long messageCount) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setMessageCount(@jakarta.annotation.Nonnull Long messageCount) {
     this.messageCount = messageCount;
   }
 

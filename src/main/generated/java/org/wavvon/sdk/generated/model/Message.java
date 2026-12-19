@@ -64,15 +64,15 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class Message {
   public static final String JSON_PROPERTY_ID = "id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String id;
 
   public static final String JSON_PROPERTY_CHANNEL_ID = "channel_id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String channelId;
 
   public static final String JSON_PROPERTY_SENDER = "sender";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String sender;
 
   public static final String JSON_PROPERTY_SENDER_NAME = "sender_name";
@@ -80,11 +80,11 @@ public class Message {
   private String senderName;
 
   public static final String JSON_PROPERTY_CONTENT = "content";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String content;
 
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long createdAt;
 
   public static final String JSON_PROPERTY_EDITED_AT = "edited_at";
@@ -92,11 +92,11 @@ public class Message {
   private Long editedAt;
 
   public static final String JSON_PROPERTY_ATTACHMENTS = "attachments";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private List<AttachmentRef> attachments = new ArrayList<>();
 
   public static final String JSON_PROPERTY_REACTIONS = "reactions";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private List<Reaction> reactions = new ArrayList<>();
 
   public static final String JSON_PROPERTY_REPLY_TO = "reply_to";
@@ -108,7 +108,7 @@ public class Message {
   private String visibleToPubkey;
 
   public static final String JSON_PROPERTY_REPLY_COUNT = "reply_count";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long replyCount;
 
   public static final String JSON_PROPERTY_EMBEDS = "embeds";
@@ -134,7 +134,7 @@ public class Message {
   public Message() { 
   }
 
-  public Message id(@jakarta.annotation.Nullable String id) {
+  public Message id(@jakarta.annotation.Nonnull String id) {
     this.id = id;
     return this;
   }
@@ -143,22 +143,22 @@ public class Message {
    * Get id
    * @return id
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getId() {
     return id;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setId(@jakarta.annotation.Nullable String id) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(@jakarta.annotation.Nonnull String id) {
     this.id = id;
   }
 
 
-  public Message channelId(@jakarta.annotation.Nullable String channelId) {
+  public Message channelId(@jakarta.annotation.Nonnull String channelId) {
     this.channelId = channelId;
     return this;
   }
@@ -167,22 +167,22 @@ public class Message {
    * Get channelId
    * @return channelId
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CHANNEL_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getChannelId() {
     return channelId;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CHANNEL_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setChannelId(@jakarta.annotation.Nullable String channelId) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setChannelId(@jakarta.annotation.Nonnull String channelId) {
     this.channelId = channelId;
   }
 
 
-  public Message sender(@jakarta.annotation.Nullable String sender) {
+  public Message sender(@jakarta.annotation.Nonnull String sender) {
     this.sender = sender;
     return this;
   }
@@ -191,17 +191,17 @@ public class Message {
    * Get sender
    * @return sender
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_SENDER)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getSender() {
     return sender;
   }
 
 
   @JsonProperty(JSON_PROPERTY_SENDER)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSender(@jakarta.annotation.Nullable String sender) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setSender(@jakarta.annotation.Nonnull String sender) {
     this.sender = sender;
   }
 
@@ -217,20 +217,20 @@ public class Message {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_SENDER_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getSenderName() {
     return senderName;
   }
 
 
   @JsonProperty(JSON_PROPERTY_SENDER_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setSenderName(@jakarta.annotation.Nullable String senderName) {
     this.senderName = senderName;
   }
 
 
-  public Message content(@jakarta.annotation.Nullable String content) {
+  public Message content(@jakarta.annotation.Nonnull String content) {
     this.content = content;
     return this;
   }
@@ -239,22 +239,22 @@ public class Message {
    * Get content
    * @return content
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CONTENT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getContent() {
     return content;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CONTENT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setContent(@jakarta.annotation.Nullable String content) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setContent(@jakarta.annotation.Nonnull String content) {
     this.content = content;
   }
 
 
-  public Message createdAt(@jakarta.annotation.Nullable Long createdAt) {
+  public Message createdAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
     return this;
   }
@@ -263,17 +263,17 @@ public class Message {
    * Get createdAt
    * @return createdAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getCreatedAt() {
     return createdAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedAt(@jakarta.annotation.Nullable Long createdAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
   }
 
@@ -289,20 +289,20 @@ public class Message {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_EDITED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getEditedAt() {
     return editedAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_EDITED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setEditedAt(@jakarta.annotation.Nullable Long editedAt) {
     this.editedAt = editedAt;
   }
 
 
-  public Message attachments(@jakarta.annotation.Nullable List<AttachmentRef> attachments) {
+  public Message attachments(@jakarta.annotation.Nonnull List<AttachmentRef> attachments) {
     this.attachments = attachments;
     return this;
   }
@@ -319,22 +319,22 @@ public class Message {
    * Get attachments
    * @return attachments
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ATTACHMENTS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<AttachmentRef> getAttachments() {
     return attachments;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ATTACHMENTS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setAttachments(@jakarta.annotation.Nullable List<AttachmentRef> attachments) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setAttachments(@jakarta.annotation.Nonnull List<AttachmentRef> attachments) {
     this.attachments = attachments;
   }
 
 
-  public Message reactions(@jakarta.annotation.Nullable List<Reaction> reactions) {
+  public Message reactions(@jakarta.annotation.Nonnull List<Reaction> reactions) {
     this.reactions = reactions;
     return this;
   }
@@ -351,17 +351,17 @@ public class Message {
    * Get reactions
    * @return reactions
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_REACTIONS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<Reaction> getReactions() {
     return reactions;
   }
 
 
   @JsonProperty(JSON_PROPERTY_REACTIONS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setReactions(@jakarta.annotation.Nullable List<Reaction> reactions) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setReactions(@jakarta.annotation.Nonnull List<Reaction> reactions) {
     this.reactions = reactions;
   }
 
@@ -377,14 +377,14 @@ public class Message {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_REPLY_TO)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public ReplyContext getReplyTo() {
     return replyTo;
   }
 
 
   @JsonProperty(JSON_PROPERTY_REPLY_TO)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setReplyTo(@jakarta.annotation.Nullable ReplyContext replyTo) {
     this.replyTo = replyTo;
   }
@@ -414,7 +414,7 @@ public class Message {
   }
 
 
-  public Message replyCount(@jakarta.annotation.Nullable Long replyCount) {
+  public Message replyCount(@jakarta.annotation.Nonnull Long replyCount) {
     this.replyCount = replyCount;
     return this;
   }
@@ -423,17 +423,17 @@ public class Message {
    * Number of direct replies; non-zero only on thread roots.
    * @return replyCount
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_REPLY_COUNT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getReplyCount() {
     return replyCount;
   }
 
 
   @JsonProperty(JSON_PROPERTY_REPLY_COUNT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setReplyCount(@jakarta.annotation.Nullable Long replyCount) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setReplyCount(@jakarta.annotation.Nonnull Long replyCount) {
     this.replyCount = replyCount;
   }
 

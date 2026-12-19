@@ -50,35 +50,35 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class PendingAllianceInvite {
   public static final String JSON_PROPERTY_ID = "id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String id;
 
   public static final String JSON_PROPERTY_ALLIANCE_ID = "alliance_id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String allianceId;
 
   public static final String JSON_PROPERTY_ALLIANCE_NAME = "alliance_name";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String allianceName;
 
   public static final String JSON_PROPERTY_FROM_HUB_URL = "from_hub_url";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String fromHubUrl;
 
   public static final String JSON_PROPERTY_FROM_HUB_NAME = "from_hub_name";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String fromHubName;
 
   public static final String JSON_PROPERTY_FROM_HUB_PUBLIC_KEY = "from_hub_public_key";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String fromHubPublicKey;
 
   public static final String JSON_PROPERTY_INVITE_TOKEN = "invite_token";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String inviteToken;
 
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long createdAt;
 
   public static final String JSON_PROPERTY_MESSAGE = "message";
@@ -96,7 +96,7 @@ public class PendingAllianceInvite {
   public PendingAllianceInvite() { 
   }
 
-  public PendingAllianceInvite id(@jakarta.annotation.Nullable String id) {
+  public PendingAllianceInvite id(@jakarta.annotation.Nonnull String id) {
     this.id = id;
     return this;
   }
@@ -105,22 +105,22 @@ public class PendingAllianceInvite {
    * Get id
    * @return id
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getId() {
     return id;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setId(@jakarta.annotation.Nullable String id) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(@jakarta.annotation.Nonnull String id) {
     this.id = id;
   }
 
 
-  public PendingAllianceInvite allianceId(@jakarta.annotation.Nullable String allianceId) {
+  public PendingAllianceInvite allianceId(@jakarta.annotation.Nonnull String allianceId) {
     this.allianceId = allianceId;
     return this;
   }
@@ -129,22 +129,22 @@ public class PendingAllianceInvite {
    * Get allianceId
    * @return allianceId
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ALLIANCE_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getAllianceId() {
     return allianceId;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ALLIANCE_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setAllianceId(@jakarta.annotation.Nullable String allianceId) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setAllianceId(@jakarta.annotation.Nonnull String allianceId) {
     this.allianceId = allianceId;
   }
 
 
-  public PendingAllianceInvite allianceName(@jakarta.annotation.Nullable String allianceName) {
+  public PendingAllianceInvite allianceName(@jakarta.annotation.Nonnull String allianceName) {
     this.allianceName = allianceName;
     return this;
   }
@@ -153,22 +153,22 @@ public class PendingAllianceInvite {
    * Get allianceName
    * @return allianceName
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ALLIANCE_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getAllianceName() {
     return allianceName;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ALLIANCE_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setAllianceName(@jakarta.annotation.Nullable String allianceName) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setAllianceName(@jakarta.annotation.Nonnull String allianceName) {
     this.allianceName = allianceName;
   }
 
 
-  public PendingAllianceInvite fromHubUrl(@jakarta.annotation.Nullable String fromHubUrl) {
+  public PendingAllianceInvite fromHubUrl(@jakarta.annotation.Nonnull String fromHubUrl) {
     this.fromHubUrl = fromHubUrl;
     return this;
   }
@@ -177,22 +177,22 @@ public class PendingAllianceInvite {
    * Get fromHubUrl
    * @return fromHubUrl
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_FROM_HUB_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getFromHubUrl() {
     return fromHubUrl;
   }
 
 
   @JsonProperty(JSON_PROPERTY_FROM_HUB_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setFromHubUrl(@jakarta.annotation.Nullable String fromHubUrl) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setFromHubUrl(@jakarta.annotation.Nonnull String fromHubUrl) {
     this.fromHubUrl = fromHubUrl;
   }
 
 
-  public PendingAllianceInvite fromHubName(@jakarta.annotation.Nullable String fromHubName) {
+  public PendingAllianceInvite fromHubName(@jakarta.annotation.Nonnull String fromHubName) {
     this.fromHubName = fromHubName;
     return this;
   }
@@ -201,22 +201,22 @@ public class PendingAllianceInvite {
    * Get fromHubName
    * @return fromHubName
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_FROM_HUB_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getFromHubName() {
     return fromHubName;
   }
 
 
   @JsonProperty(JSON_PROPERTY_FROM_HUB_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setFromHubName(@jakarta.annotation.Nullable String fromHubName) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setFromHubName(@jakarta.annotation.Nonnull String fromHubName) {
     this.fromHubName = fromHubName;
   }
 
 
-  public PendingAllianceInvite fromHubPublicKey(@jakarta.annotation.Nullable String fromHubPublicKey) {
+  public PendingAllianceInvite fromHubPublicKey(@jakarta.annotation.Nonnull String fromHubPublicKey) {
     this.fromHubPublicKey = fromHubPublicKey;
     return this;
   }
@@ -225,22 +225,22 @@ public class PendingAllianceInvite {
    * Get fromHubPublicKey
    * @return fromHubPublicKey
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_FROM_HUB_PUBLIC_KEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getFromHubPublicKey() {
     return fromHubPublicKey;
   }
 
 
   @JsonProperty(JSON_PROPERTY_FROM_HUB_PUBLIC_KEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setFromHubPublicKey(@jakarta.annotation.Nullable String fromHubPublicKey) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setFromHubPublicKey(@jakarta.annotation.Nonnull String fromHubPublicKey) {
     this.fromHubPublicKey = fromHubPublicKey;
   }
 
 
-  public PendingAllianceInvite inviteToken(@jakarta.annotation.Nullable String inviteToken) {
+  public PendingAllianceInvite inviteToken(@jakarta.annotation.Nonnull String inviteToken) {
     this.inviteToken = inviteToken;
     return this;
   }
@@ -249,22 +249,22 @@ public class PendingAllianceInvite {
    * Get inviteToken
    * @return inviteToken
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_INVITE_TOKEN)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getInviteToken() {
     return inviteToken;
   }
 
 
   @JsonProperty(JSON_PROPERTY_INVITE_TOKEN)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setInviteToken(@jakarta.annotation.Nullable String inviteToken) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setInviteToken(@jakarta.annotation.Nonnull String inviteToken) {
     this.inviteToken = inviteToken;
   }
 
 
-  public PendingAllianceInvite createdAt(@jakarta.annotation.Nullable Long createdAt) {
+  public PendingAllianceInvite createdAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
     return this;
   }
@@ -273,17 +273,17 @@ public class PendingAllianceInvite {
    * Get createdAt
    * @return createdAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getCreatedAt() {
     return createdAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedAt(@jakarta.annotation.Nullable Long createdAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
   }
 
@@ -299,14 +299,14 @@ public class PendingAllianceInvite {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_MESSAGE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getMessage() {
     return message;
   }
 
 
   @JsonProperty(JSON_PROPERTY_MESSAGE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setMessage(@jakarta.annotation.Nullable String message) {
     this.message = message;
   }

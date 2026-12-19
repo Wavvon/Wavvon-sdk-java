@@ -28,7 +28,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.wavvon.sdk.generated.model.Attachment;
-import org.wavvon.sdk.generated.model.EncryptedDmEnvelope;
+import org.wavvon.sdk.generated.model.DmEnvelopeV3;
 import org.wavvon.sdk.generated.model.SubkeyCert;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
@@ -92,7 +92,7 @@ public class CreateFederationDmRequest {
 
   public static final String JSON_PROPERTY_ENCRYPTED_ENVELOPE = "encrypted_envelope";
   @jakarta.annotation.Nullable
-  private EncryptedDmEnvelope encryptedEnvelope;
+  private DmEnvelopeV3 encryptedEnvelope;
 
   public static final String JSON_PROPERTY_SENDER_HUB_URL = "sender_hub_url";
   @jakarta.annotation.Nullable
@@ -341,7 +341,7 @@ public class CreateFederationDmRequest {
   }
 
 
-  public CreateFederationDmRequest encryptedEnvelope(@jakarta.annotation.Nullable EncryptedDmEnvelope encryptedEnvelope) {
+  public CreateFederationDmRequest encryptedEnvelope(@jakarta.annotation.Nullable DmEnvelopeV3 encryptedEnvelope) {
     this.encryptedEnvelope = encryptedEnvelope;
     return this;
   }
@@ -353,14 +353,14 @@ public class CreateFederationDmRequest {
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_ENCRYPTED_ENVELOPE)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public EncryptedDmEnvelope getEncryptedEnvelope() {
+  public DmEnvelopeV3 getEncryptedEnvelope() {
     return encryptedEnvelope;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ENCRYPTED_ENVELOPE)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEncryptedEnvelope(@jakarta.annotation.Nullable EncryptedDmEnvelope encryptedEnvelope) {
+  public void setEncryptedEnvelope(@jakarta.annotation.Nullable DmEnvelopeV3 encryptedEnvelope) {
     this.encryptedEnvelope = encryptedEnvelope;
   }
 

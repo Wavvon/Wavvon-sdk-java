@@ -63,11 +63,11 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class PostDetail {
   public static final String JSON_PROPERTY_ID = "id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String id;
 
   public static final String JSON_PROPERTY_CHANNEL_ID = "channel_id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String channelId;
 
   public static final String JSON_PROPERTY_AUTHOR_PUBKEY = "author_pubkey";
@@ -83,7 +83,7 @@ public class PostDetail {
   private String excerpt;
 
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long createdAt;
 
   public static final String JSON_PROPERTY_EDITED_AT = "edited_at";
@@ -91,23 +91,23 @@ public class PostDetail {
   private Long editedAt;
 
   public static final String JSON_PROPERTY_IS_PINNED = "is_pinned";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Boolean isPinned;
 
   public static final String JSON_PROPERTY_IS_LOCKED = "is_locked";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Boolean isLocked;
 
   public static final String JSON_PROPERTY_REPLY_COUNT = "reply_count";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long replyCount;
 
   public static final String JSON_PROPERTY_LAST_ACTIVITY_AT = "last_activity_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long lastActivityAt;
 
   public static final String JSON_PROPERTY_IS_DELETED = "is_deleted";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Boolean isDeleted;
 
   public static final String JSON_PROPERTY_UNREAD_REPLY_COUNT = "unread_reply_count";
@@ -115,11 +115,11 @@ public class PostDetail {
   private Long unreadReplyCount;
 
   public static final String JSON_PROPERTY_REACTIONS = "reactions";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private List<Reaction> reactions = new ArrayList<>();
 
   public static final String JSON_PROPERTY_ATTACHMENTS = "attachments";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private List<AttachmentRef> attachments = new ArrayList<>();
 
   public static final String JSON_PROPERTY_AUTHOR_HUB = "author_hub";
@@ -135,7 +135,7 @@ public class PostDetail {
   private String body;
 
   public static final String JSON_PROPERTY_REPLIES = "replies";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private List<ReplyView> replies = new ArrayList<>();
 
   public static final String JSON_PROPERTY_REPLY_CURSOR = "reply_cursor";
@@ -145,7 +145,7 @@ public class PostDetail {
   public PostDetail() { 
   }
 
-  public PostDetail id(@jakarta.annotation.Nullable String id) {
+  public PostDetail id(@jakarta.annotation.Nonnull String id) {
     this.id = id;
     return this;
   }
@@ -154,22 +154,22 @@ public class PostDetail {
    * Get id
    * @return id
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getId() {
     return id;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setId(@jakarta.annotation.Nullable String id) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(@jakarta.annotation.Nonnull String id) {
     this.id = id;
   }
 
 
-  public PostDetail channelId(@jakarta.annotation.Nullable String channelId) {
+  public PostDetail channelId(@jakarta.annotation.Nonnull String channelId) {
     this.channelId = channelId;
     return this;
   }
@@ -178,17 +178,17 @@ public class PostDetail {
    * Get channelId
    * @return channelId
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CHANNEL_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getChannelId() {
     return channelId;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CHANNEL_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setChannelId(@jakarta.annotation.Nullable String channelId) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setChannelId(@jakarta.annotation.Nonnull String channelId) {
     this.channelId = channelId;
   }
 
@@ -204,14 +204,14 @@ public class PostDetail {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_AUTHOR_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getAuthorPubkey() {
     return authorPubkey;
   }
 
 
   @JsonProperty(JSON_PROPERTY_AUTHOR_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setAuthorPubkey(@jakarta.annotation.Nullable String authorPubkey) {
     this.authorPubkey = authorPubkey;
   }
@@ -228,14 +228,14 @@ public class PostDetail {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_TITLE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getTitle() {
     return title;
   }
 
 
   @JsonProperty(JSON_PROPERTY_TITLE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setTitle(@jakarta.annotation.Nullable String title) {
     this.title = title;
   }
@@ -265,7 +265,7 @@ public class PostDetail {
   }
 
 
-  public PostDetail createdAt(@jakarta.annotation.Nullable Long createdAt) {
+  public PostDetail createdAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
     return this;
   }
@@ -274,17 +274,17 @@ public class PostDetail {
    * Get createdAt
    * @return createdAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getCreatedAt() {
     return createdAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedAt(@jakarta.annotation.Nullable Long createdAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
   }
 
@@ -313,7 +313,7 @@ public class PostDetail {
   }
 
 
-  public PostDetail isPinned(@jakarta.annotation.Nullable Boolean isPinned) {
+  public PostDetail isPinned(@jakarta.annotation.Nonnull Boolean isPinned) {
     this.isPinned = isPinned;
     return this;
   }
@@ -322,22 +322,22 @@ public class PostDetail {
    * Get isPinned
    * @return isPinned
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_IS_PINNED)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Boolean getIsPinned() {
     return isPinned;
   }
 
 
   @JsonProperty(JSON_PROPERTY_IS_PINNED)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setIsPinned(@jakarta.annotation.Nullable Boolean isPinned) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setIsPinned(@jakarta.annotation.Nonnull Boolean isPinned) {
     this.isPinned = isPinned;
   }
 
 
-  public PostDetail isLocked(@jakarta.annotation.Nullable Boolean isLocked) {
+  public PostDetail isLocked(@jakarta.annotation.Nonnull Boolean isLocked) {
     this.isLocked = isLocked;
     return this;
   }
@@ -346,22 +346,22 @@ public class PostDetail {
    * Get isLocked
    * @return isLocked
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_IS_LOCKED)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Boolean getIsLocked() {
     return isLocked;
   }
 
 
   @JsonProperty(JSON_PROPERTY_IS_LOCKED)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setIsLocked(@jakarta.annotation.Nullable Boolean isLocked) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setIsLocked(@jakarta.annotation.Nonnull Boolean isLocked) {
     this.isLocked = isLocked;
   }
 
 
-  public PostDetail replyCount(@jakarta.annotation.Nullable Long replyCount) {
+  public PostDetail replyCount(@jakarta.annotation.Nonnull Long replyCount) {
     this.replyCount = replyCount;
     return this;
   }
@@ -370,22 +370,22 @@ public class PostDetail {
    * Get replyCount
    * @return replyCount
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_REPLY_COUNT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getReplyCount() {
     return replyCount;
   }
 
 
   @JsonProperty(JSON_PROPERTY_REPLY_COUNT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setReplyCount(@jakarta.annotation.Nullable Long replyCount) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setReplyCount(@jakarta.annotation.Nonnull Long replyCount) {
     this.replyCount = replyCount;
   }
 
 
-  public PostDetail lastActivityAt(@jakarta.annotation.Nullable Long lastActivityAt) {
+  public PostDetail lastActivityAt(@jakarta.annotation.Nonnull Long lastActivityAt) {
     this.lastActivityAt = lastActivityAt;
     return this;
   }
@@ -394,22 +394,22 @@ public class PostDetail {
    * Get lastActivityAt
    * @return lastActivityAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_LAST_ACTIVITY_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getLastActivityAt() {
     return lastActivityAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_LAST_ACTIVITY_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setLastActivityAt(@jakarta.annotation.Nullable Long lastActivityAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setLastActivityAt(@jakarta.annotation.Nonnull Long lastActivityAt) {
     this.lastActivityAt = lastActivityAt;
   }
 
 
-  public PostDetail isDeleted(@jakarta.annotation.Nullable Boolean isDeleted) {
+  public PostDetail isDeleted(@jakarta.annotation.Nonnull Boolean isDeleted) {
     this.isDeleted = isDeleted;
     return this;
   }
@@ -418,17 +418,17 @@ public class PostDetail {
    * Get isDeleted
    * @return isDeleted
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_IS_DELETED)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Boolean getIsDeleted() {
     return isDeleted;
   }
 
 
   @JsonProperty(JSON_PROPERTY_IS_DELETED)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setIsDeleted(@jakarta.annotation.Nullable Boolean isDeleted) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setIsDeleted(@jakarta.annotation.Nonnull Boolean isDeleted) {
     this.isDeleted = isDeleted;
   }
 
@@ -457,7 +457,7 @@ public class PostDetail {
   }
 
 
-  public PostDetail reactions(@jakarta.annotation.Nullable List<Reaction> reactions) {
+  public PostDetail reactions(@jakarta.annotation.Nonnull List<Reaction> reactions) {
     this.reactions = reactions;
     return this;
   }
@@ -474,22 +474,22 @@ public class PostDetail {
    * Get reactions
    * @return reactions
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_REACTIONS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<Reaction> getReactions() {
     return reactions;
   }
 
 
   @JsonProperty(JSON_PROPERTY_REACTIONS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setReactions(@jakarta.annotation.Nullable List<Reaction> reactions) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setReactions(@jakarta.annotation.Nonnull List<Reaction> reactions) {
     this.reactions = reactions;
   }
 
 
-  public PostDetail attachments(@jakarta.annotation.Nullable List<AttachmentRef> attachments) {
+  public PostDetail attachments(@jakarta.annotation.Nonnull List<AttachmentRef> attachments) {
     this.attachments = attachments;
     return this;
   }
@@ -506,17 +506,17 @@ public class PostDetail {
    * Get attachments
    * @return attachments
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ATTACHMENTS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<AttachmentRef> getAttachments() {
     return attachments;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ATTACHMENTS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setAttachments(@jakarta.annotation.Nullable List<AttachmentRef> attachments) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setAttachments(@jakarta.annotation.Nonnull List<AttachmentRef> attachments) {
     this.attachments = attachments;
   }
 
@@ -588,20 +588,20 @@ public class PostDetail {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_BODY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getBody() {
     return body;
   }
 
 
   @JsonProperty(JSON_PROPERTY_BODY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setBody(@jakarta.annotation.Nullable String body) {
     this.body = body;
   }
 
 
-  public PostDetail replies(@jakarta.annotation.Nullable List<ReplyView> replies) {
+  public PostDetail replies(@jakarta.annotation.Nonnull List<ReplyView> replies) {
     this.replies = replies;
     return this;
   }
@@ -618,17 +618,17 @@ public class PostDetail {
    * Get replies
    * @return replies
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_REPLIES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<ReplyView> getReplies() {
     return replies;
   }
 
 
   @JsonProperty(JSON_PROPERTY_REPLIES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setReplies(@jakarta.annotation.Nullable List<ReplyView> replies) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setReplies(@jakarta.annotation.Nonnull List<ReplyView> replies) {
     this.replies = replies;
   }
 

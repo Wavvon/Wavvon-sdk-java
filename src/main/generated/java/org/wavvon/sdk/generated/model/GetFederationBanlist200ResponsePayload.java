@@ -43,21 +43,21 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class GetFederationBanlist200ResponsePayload {
   public static final String JSON_PROPERTY_ISSUER_PUBKEY = "issuer_pubkey";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String issuerPubkey;
 
   public static final String JSON_PROPERTY_ISSUED_AT = "issued_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long issuedAt;
 
   public static final String JSON_PROPERTY_ENTRIES = "entries";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private List<GetFederationBanlist200ResponsePayloadEntriesInner> entries = new ArrayList<>();
 
   public GetFederationBanlist200ResponsePayload() { 
   }
 
-  public GetFederationBanlist200ResponsePayload issuerPubkey(@jakarta.annotation.Nullable String issuerPubkey) {
+  public GetFederationBanlist200ResponsePayload issuerPubkey(@jakarta.annotation.Nonnull String issuerPubkey) {
     this.issuerPubkey = issuerPubkey;
     return this;
   }
@@ -66,22 +66,22 @@ public class GetFederationBanlist200ResponsePayload {
    * Get issuerPubkey
    * @return issuerPubkey
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ISSUER_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getIssuerPubkey() {
     return issuerPubkey;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ISSUER_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setIssuerPubkey(@jakarta.annotation.Nullable String issuerPubkey) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setIssuerPubkey(@jakarta.annotation.Nonnull String issuerPubkey) {
     this.issuerPubkey = issuerPubkey;
   }
 
 
-  public GetFederationBanlist200ResponsePayload issuedAt(@jakarta.annotation.Nullable Long issuedAt) {
+  public GetFederationBanlist200ResponsePayload issuedAt(@jakarta.annotation.Nonnull Long issuedAt) {
     this.issuedAt = issuedAt;
     return this;
   }
@@ -90,22 +90,22 @@ public class GetFederationBanlist200ResponsePayload {
    * Get issuedAt
    * @return issuedAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ISSUED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getIssuedAt() {
     return issuedAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ISSUED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setIssuedAt(@jakarta.annotation.Nullable Long issuedAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setIssuedAt(@jakarta.annotation.Nonnull Long issuedAt) {
     this.issuedAt = issuedAt;
   }
 
 
-  public GetFederationBanlist200ResponsePayload entries(@jakarta.annotation.Nullable List<GetFederationBanlist200ResponsePayloadEntriesInner> entries) {
+  public GetFederationBanlist200ResponsePayload entries(@jakarta.annotation.Nonnull List<GetFederationBanlist200ResponsePayloadEntriesInner> entries) {
     this.entries = entries;
     return this;
   }
@@ -122,17 +122,17 @@ public class GetFederationBanlist200ResponsePayload {
    * Get entries
    * @return entries
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ENTRIES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<GetFederationBanlist200ResponsePayloadEntriesInner> getEntries() {
     return entries;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ENTRIES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEntries(@jakarta.annotation.Nullable List<GetFederationBanlist200ResponsePayloadEntriesInner> entries) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setEntries(@jakarta.annotation.Nonnull List<GetFederationBanlist200ResponsePayloadEntriesInner> entries) {
     this.entries = entries;
   }
 

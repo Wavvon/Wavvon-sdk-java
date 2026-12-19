@@ -53,7 +53,7 @@ public class UpdateAdminSettingsTagsRequest {
 
   public static final String JSON_PROPERTY_EMOJI = "emoji";
   @jakarta.annotation.Nullable
-  private Map<String, String> emoji = new HashMap<>();
+  private Map<String, String> emoji;
 
   public UpdateAdminSettingsTagsRequest() { 
   }

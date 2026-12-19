@@ -34,6 +34,7 @@ import org.wavvon.sdk.Dispatch;
 import org.wavvon.sdk.DispatchHandler;
 import org.wavvon.sdk.EventStream;
 import org.wavvon.sdk.HubException;
+import org.wavvon.sdk.ProgramIdentity;
 import org.wavvon.sdk.RetryOptions;
 import org.wavvon.sdk.Session;
 import org.wavvon.sdk.WavvonClient;
@@ -60,10 +61,10 @@ import org.wavvon.sdk.generated.model.Message;
  * WAVVON_PG_CONTAINER}, default {@code wavvon-pg}), sets up a role, invite and channel as owner,
  * runs the smoke, then kills only that hub and drops the database.
  *
- * <p>Authenticates as a fresh identity, posts a message, registers a slash command, invokes it, and
- * checks that the verified invocation's reply lands in the channel, then polls the message back
- * from {@code GET /me/events}, and (on a hub with apps.needs) declares permission needs and reads
- * them back.
+ * <p>Authenticates as a fresh program identity, posts a message, registers a slash command, invokes
+ * it, and checks that the verified invocation's reply lands in the channel, then polls the message
+ * back from {@code GET /me/events}, and (on a hub with apps.needs) declares permission needs and
+ * reads them back.
  */
 public final class Smoke {
   private static final String DB = "wavvon_sdk_java_smoke";
@@ -214,7 +215,9 @@ public final class Smoke {
     }
     WavvonClient client =
         WavvonClient.builder(hubUrl)
-            .seed(randomSeed())
+            // A program identity, as a program would run; REST, webhooks and the socket also
+            // accept a bare key.
+            .identity(ProgramIdentity.create("sdk smoke"))
             .inviteCode(invite)
             .retry(
                 RetryOptions.DEFAULTS.withOnRetry(

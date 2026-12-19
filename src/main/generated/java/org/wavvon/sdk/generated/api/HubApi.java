@@ -20,17 +20,18 @@ import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.CreateHubIconRequest;
 import java.io.File;
-import org.wavvon.sdk.generated.model.GetAdminSettingsTags200Response;
+import org.wavvon.sdk.generated.model.HubIcon;
 import org.wavvon.sdk.generated.model.HubLanguagePack;
 import org.wavvon.sdk.generated.model.HubLanguages;
+import org.wavvon.sdk.generated.model.HubSelfTags;
+import org.wavvon.sdk.generated.model.HubSettings;
 import org.wavvon.sdk.generated.model.HubTheme;
-import org.wavvon.sdk.generated.model.ListHubPending200ResponseInner;
 import org.wavvon.sdk.generated.model.MemberAdminInfo;
 import org.wavvon.sdk.generated.model.PatchAdminSettingsChallengeRequest;
 import org.wavvon.sdk.generated.model.PatchAdminSettingsLobbyRequest;
+import org.wavvon.sdk.generated.model.PendingUser;
 import org.wavvon.sdk.generated.model.RejectHubPendingRequest;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsListingRequest;
-import org.wavvon.sdk.generated.model.UpdateAdminSettingsTags200Response;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsTagsRequest;
 import org.wavvon.sdk.generated.model.UpdateHubIconRequest;
 import org.wavvon.sdk.generated.model.UpdateHubRequest;
@@ -178,20 +179,22 @@ public class HubApi {
    * Upload a custom SVG icon (admin)
    * 
    * @param createHubIconRequest  (required)
+   * @return HubIcon
    * @throws ApiException if fails to make API call
    */
-  public void createHubIcon(CreateHubIconRequest createHubIconRequest) throws ApiException {
-    createHubIconWithHttpInfo(createHubIconRequest);
+  public HubIcon createHubIcon(CreateHubIconRequest createHubIconRequest) throws ApiException {
+    ApiResponse<HubIcon> localVarResponse = createHubIconWithHttpInfo(createHubIconRequest);
+    return localVarResponse.getData();
   }
 
   /**
    * Upload a custom SVG icon (admin)
    * 
    * @param createHubIconRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;HubIcon&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> createHubIconWithHttpInfo(CreateHubIconRequest createHubIconRequest) throws ApiException {
+  public ApiResponse<HubIcon> createHubIconWithHttpInfo(CreateHubIconRequest createHubIconRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createHubIconRequestBuilder(createHubIconRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -204,17 +207,23 @@ public class HubApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("createHubIcon", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<HubIcon>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<HubIcon>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HubIcon>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -575,21 +584,21 @@ public class HubApi {
   /**
    * Get hub self-tags and NSFW flag (admin)
    * 
-   * @return GetAdminSettingsTags200Response
+   * @return HubSelfTags
    * @throws ApiException if fails to make API call
    */
-  public GetAdminSettingsTags200Response getAdminSettingsTags() throws ApiException {
-    ApiResponse<GetAdminSettingsTags200Response> localVarResponse = getAdminSettingsTagsWithHttpInfo();
+  public HubSelfTags getAdminSettingsTags() throws ApiException {
+    ApiResponse<HubSelfTags> localVarResponse = getAdminSettingsTagsWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * Get hub self-tags and NSFW flag (admin)
    * 
-   * @return ApiResponse&lt;GetAdminSettingsTags200Response&gt;
+   * @return ApiResponse&lt;HubSelfTags&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<GetAdminSettingsTags200Response> getAdminSettingsTagsWithHttpInfo() throws ApiException {
+  public ApiResponse<HubSelfTags> getAdminSettingsTagsWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getAdminSettingsTagsRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -603,7 +612,7 @@ public class HubApi {
           throw getApiException("getAdminSettingsTags", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<GetAdminSettingsTags200Response>(
+          return new ApiResponse<HubSelfTags>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -613,10 +622,10 @@ public class HubApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<GetAdminSettingsTags200Response>(
+        return new ApiResponse<HubSelfTags>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetAdminSettingsTags200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HubSelfTags>() {})
         );
       } finally {
       }
@@ -813,19 +822,21 @@ public class HubApi {
   /**
    * Get hub settings (admin)
    * Besides the settings, &#x60;attachments_usage&#x60; is &#x60;{used_bytes, cap_bytes, warning, evictions}&#x60;: disk used by attachment blobs against &#x60;attachments_cap_bytes&#x60;, whether it is at &#x60;attachments_warn_percent&#x60;, and the blobs evicted for space since the hub started. &#x60;stream_limits&#x60; is the same object as on &#x60;/info&#x60;, and &#x60;landing&#x60; the one on the invite preview. &#x60;lobby_enabled&#x60; (boolean, default true) is the waiting-room switch set by &#x60;PATCH /admin/settings/lobby&#x60;, and &#x60;challenge_difficulty&#x60; (&#x60;easy&#x60; or &#x60;medium&#x60;, default &#x60;easy&#x60;) the anti-spam difficulty set by &#x60;PATCH /admin/settings/challenge&#x60;; both are advertised as the &#x60;settings.readback&#x60; capability. Requires &#x60;hub.settings&#x60;.
+   * @return HubSettings
    * @throws ApiException if fails to make API call
    */
-  public void getHubSettings() throws ApiException {
-    getHubSettingsWithHttpInfo();
+  public HubSettings getHubSettings() throws ApiException {
+    ApiResponse<HubSettings> localVarResponse = getHubSettingsWithHttpInfo();
+    return localVarResponse.getData();
   }
 
   /**
    * Get hub settings (admin)
    * Besides the settings, &#x60;attachments_usage&#x60; is &#x60;{used_bytes, cap_bytes, warning, evictions}&#x60;: disk used by attachment blobs against &#x60;attachments_cap_bytes&#x60;, whether it is at &#x60;attachments_warn_percent&#x60;, and the blobs evicted for space since the hub started. &#x60;stream_limits&#x60; is the same object as on &#x60;/info&#x60;, and &#x60;landing&#x60; the one on the invite preview. &#x60;lobby_enabled&#x60; (boolean, default true) is the waiting-room switch set by &#x60;PATCH /admin/settings/lobby&#x60;, and &#x60;challenge_difficulty&#x60; (&#x60;easy&#x60; or &#x60;medium&#x60;, default &#x60;easy&#x60;) the anti-spam difficulty set by &#x60;PATCH /admin/settings/challenge&#x60;; both are advertised as the &#x60;settings.readback&#x60; capability. Requires &#x60;hub.settings&#x60;.
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;HubSettings&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getHubSettingsWithHttpInfo() throws ApiException {
+  public ApiResponse<HubSettings> getHubSettingsWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getHubSettingsRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -838,17 +849,23 @@ public class HubApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("getHubSettings", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<HubSettings>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<HubSettings>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HubSettings>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1133,7 +1150,7 @@ public class HubApi {
 
   /**
    * A saved widget as a page for an iframe, or as data with a &#x60;.json&#x60; suffix
-   * Public, unauthenticated, rate limited per address and cached for ten seconds per widget (dropped when the widget is updated or deleted). &#x60;/widget/{id}&#x60; is script-free HTML whose Content-Security-Policy allows any site to frame it (&#x60;default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data: &#39;self&#39;; frame-ancestors *&#x60;). &#x60;/widget/{id}.json&#x60; is the same widget&#39;s data, served with &#x60;Access-Control-Allow-Origin: *&#x60;. A deleted or unknown id answers 404 on both. Capability &#x60;hub.widgets&#x60;.
+   * Public, unauthenticated, rate limited per address and cached for ten seconds per widget (dropped when the widget is updated or deleted). &#x60;/widget/{id}&#x60; is script-free HTML whose Content-Security-Policy allows any site to frame it (&#x60;default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data: &#39;self&#39;; frame-ancestors *&#x60;). &#x60;/widget/{id}.json&#x60; is the same widget&#39;s data, served with &#x60;Access-Control-Allow-Origin: *&#x60;. A deleted or unknown id answers 404 on both. The page&#39;s own words are English; the widget&#39;s labels replace them. Capability &#x60;hub.widgets&#x60;.
    * @param id The widget id, with &#x60;.json&#x60; appended for the data. (required)
    * @return String
    * @throws ApiException if fails to make API call
@@ -1145,7 +1162,7 @@ public class HubApi {
 
   /**
    * A saved widget as a page for an iframe, or as data with a &#x60;.json&#x60; suffix
-   * Public, unauthenticated, rate limited per address and cached for ten seconds per widget (dropped when the widget is updated or deleted). &#x60;/widget/{id}&#x60; is script-free HTML whose Content-Security-Policy allows any site to frame it (&#x60;default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data: &#39;self&#39;; frame-ancestors *&#x60;). &#x60;/widget/{id}.json&#x60; is the same widget&#39;s data, served with &#x60;Access-Control-Allow-Origin: *&#x60;. A deleted or unknown id answers 404 on both. Capability &#x60;hub.widgets&#x60;.
+   * Public, unauthenticated, rate limited per address and cached for ten seconds per widget (dropped when the widget is updated or deleted). &#x60;/widget/{id}&#x60; is script-free HTML whose Content-Security-Policy allows any site to frame it (&#x60;default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src data: &#39;self&#39;; frame-ancestors *&#x60;). &#x60;/widget/{id}.json&#x60; is the same widget&#39;s data, served with &#x60;Access-Control-Allow-Origin: *&#x60;. A deleted or unknown id answers 404 on both. The page&#39;s own words are English; the widget&#39;s labels replace them. Capability &#x60;hub.widgets&#x60;.
    * @param id The widget id, with &#x60;.json&#x60; appended for the data. (required)
    * @return ApiResponse&lt;String&gt;
    * @throws ApiException if fails to make API call
@@ -1218,19 +1235,21 @@ public class HubApi {
   /**
    * List custom hub icons
    * 
+   * @return List&lt;HubIcon&gt;
    * @throws ApiException if fails to make API call
    */
-  public void listHubIcons() throws ApiException {
-    listHubIconsWithHttpInfo();
+  public List<HubIcon> listHubIcons() throws ApiException {
+    ApiResponse<List<HubIcon>> localVarResponse = listHubIconsWithHttpInfo();
+    return localVarResponse.getData();
   }
 
   /**
    * List custom hub icons
    * 
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;List&lt;HubIcon&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> listHubIconsWithHttpInfo() throws ApiException {
+  public ApiResponse<List<HubIcon>> listHubIconsWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listHubIconsRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1243,17 +1262,23 @@ public class HubApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("listHubIcons", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<HubIcon>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<HubIcon>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<HubIcon>>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1464,11 +1489,11 @@ public class HubApi {
    * Oldest first — the queue is worked from the front, so the cursor moves forward through the list rather than back like the newest-first ones. Paged only on hubs advertising &#x60;list.cursor.lists&#x60;. 
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;public_key&#x60; of the previous page&#39;s last row. (optional)
-   * @return List&lt;ListHubPending200ResponseInner&gt;
+   * @return List&lt;PendingUser&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListHubPending200ResponseInner> listHubPending(Long limit, String cursor) throws ApiException {
-    ApiResponse<List<ListHubPending200ResponseInner>> localVarResponse = listHubPendingWithHttpInfo(limit, cursor);
+  public List<PendingUser> listHubPending(Long limit, String cursor) throws ApiException {
+    ApiResponse<List<PendingUser>> localVarResponse = listHubPendingWithHttpInfo(limit, cursor);
     return localVarResponse.getData();
   }
 
@@ -1477,10 +1502,10 @@ public class HubApi {
    * Oldest first — the queue is worked from the front, so the cursor moves forward through the list rather than back like the newest-first ones. Paged only on hubs advertising &#x60;list.cursor.lists&#x60;. 
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;public_key&#x60; of the previous page&#39;s last row. (optional)
-   * @return ApiResponse&lt;List&lt;ListHubPending200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;PendingUser&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListHubPending200ResponseInner>> listHubPendingWithHttpInfo(Long limit, String cursor) throws ApiException {
+  public ApiResponse<List<PendingUser>> listHubPendingWithHttpInfo(Long limit, String cursor) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listHubPendingRequestBuilder(limit, cursor);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1494,7 +1519,7 @@ public class HubApi {
           throw getApiException("listHubPending", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListHubPending200ResponseInner>>(
+          return new ApiResponse<List<PendingUser>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -1504,10 +1529,10 @@ public class HubApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListHubPending200ResponseInner>>(
+        return new ApiResponse<List<PendingUser>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListHubPending200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<PendingUser>>() {})
         );
       } finally {
       }
@@ -2150,11 +2175,11 @@ public class HubApi {
    * Replace hub self-tags (admin)
    * Max 12 tags, each 1–32 chars of &#x60;a-z0-9-&#x60; after normalisation. Reserved words (verified, certified, official, partner, admin) are rejected. Returns the normalised tag list. &#x60;emoji&#x60; (&#x60;hub.tagemoji&#x60;), when present, replaces the per-tag emoji map: each key must be one of &#x60;tags&#x60;, each value a single emoji, and an empty value clears it; when absent, the emoji of every tag that stays is kept. The emoji is presentation only and never part of the tag.
    * @param updateAdminSettingsTagsRequest  (required)
-   * @return UpdateAdminSettingsTags200Response
+   * @return HubSelfTags
    * @throws ApiException if fails to make API call
    */
-  public UpdateAdminSettingsTags200Response updateAdminSettingsTags(UpdateAdminSettingsTagsRequest updateAdminSettingsTagsRequest) throws ApiException {
-    ApiResponse<UpdateAdminSettingsTags200Response> localVarResponse = updateAdminSettingsTagsWithHttpInfo(updateAdminSettingsTagsRequest);
+  public HubSelfTags updateAdminSettingsTags(UpdateAdminSettingsTagsRequest updateAdminSettingsTagsRequest) throws ApiException {
+    ApiResponse<HubSelfTags> localVarResponse = updateAdminSettingsTagsWithHttpInfo(updateAdminSettingsTagsRequest);
     return localVarResponse.getData();
   }
 
@@ -2162,10 +2187,10 @@ public class HubApi {
    * Replace hub self-tags (admin)
    * Max 12 tags, each 1–32 chars of &#x60;a-z0-9-&#x60; after normalisation. Reserved words (verified, certified, official, partner, admin) are rejected. Returns the normalised tag list. &#x60;emoji&#x60; (&#x60;hub.tagemoji&#x60;), when present, replaces the per-tag emoji map: each key must be one of &#x60;tags&#x60;, each value a single emoji, and an empty value clears it; when absent, the emoji of every tag that stays is kept. The emoji is presentation only and never part of the tag.
    * @param updateAdminSettingsTagsRequest  (required)
-   * @return ApiResponse&lt;UpdateAdminSettingsTags200Response&gt;
+   * @return ApiResponse&lt;HubSelfTags&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<UpdateAdminSettingsTags200Response> updateAdminSettingsTagsWithHttpInfo(UpdateAdminSettingsTagsRequest updateAdminSettingsTagsRequest) throws ApiException {
+  public ApiResponse<HubSelfTags> updateAdminSettingsTagsWithHttpInfo(UpdateAdminSettingsTagsRequest updateAdminSettingsTagsRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = updateAdminSettingsTagsRequestBuilder(updateAdminSettingsTagsRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -2179,7 +2204,7 @@ public class HubApi {
           throw getApiException("updateAdminSettingsTags", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<UpdateAdminSettingsTags200Response>(
+          return new ApiResponse<HubSelfTags>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -2189,10 +2214,10 @@ public class HubApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<UpdateAdminSettingsTags200Response>(
+        return new ApiResponse<HubSelfTags>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<UpdateAdminSettingsTags200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<HubSelfTags>() {})
         );
       } finally {
       }

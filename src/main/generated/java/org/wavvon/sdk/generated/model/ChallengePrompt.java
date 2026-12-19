@@ -41,7 +41,7 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class ChallengePrompt {
   public static final String JSON_PROPERTY_ID = "id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String id;
 
   /**
@@ -82,7 +82,7 @@ public class ChallengePrompt {
   }
 
   public static final String JSON_PROPERTY_MODE = "mode";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private ModeEnum mode;
 
   public static final String JSON_PROPERTY_PROMPT_SVG = "prompt_svg";
@@ -90,13 +90,13 @@ public class ChallengePrompt {
   private String promptSvg;
 
   public static final String JSON_PROPERTY_EXPIRES_AT = "expires_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long expiresAt;
 
   public ChallengePrompt() { 
   }
 
-  public ChallengePrompt id(@jakarta.annotation.Nullable String id) {
+  public ChallengePrompt id(@jakarta.annotation.Nonnull String id) {
     this.id = id;
     return this;
   }
@@ -105,22 +105,22 @@ public class ChallengePrompt {
    * Get id
    * @return id
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getId() {
     return id;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setId(@jakarta.annotation.Nullable String id) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(@jakarta.annotation.Nonnull String id) {
     this.id = id;
   }
 
 
-  public ChallengePrompt mode(@jakarta.annotation.Nullable ModeEnum mode) {
+  public ChallengePrompt mode(@jakarta.annotation.Nonnull ModeEnum mode) {
     this.mode = mode;
     return this;
   }
@@ -129,17 +129,17 @@ public class ChallengePrompt {
    * Get mode
    * @return mode
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_MODE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public ModeEnum getMode() {
     return mode;
   }
 
 
   @JsonProperty(JSON_PROPERTY_MODE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setMode(@jakarta.annotation.Nullable ModeEnum mode) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setMode(@jakarta.annotation.Nonnull ModeEnum mode) {
     this.mode = mode;
   }
 
@@ -155,20 +155,20 @@ public class ChallengePrompt {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_PROMPT_SVG)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getPromptSvg() {
     return promptSvg;
   }
 
 
   @JsonProperty(JSON_PROPERTY_PROMPT_SVG)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setPromptSvg(@jakarta.annotation.Nullable String promptSvg) {
     this.promptSvg = promptSvg;
   }
 
 
-  public ChallengePrompt expiresAt(@jakarta.annotation.Nullable Long expiresAt) {
+  public ChallengePrompt expiresAt(@jakarta.annotation.Nonnull Long expiresAt) {
     this.expiresAt = expiresAt;
     return this;
   }
@@ -177,17 +177,17 @@ public class ChallengePrompt {
    * Get expiresAt
    * @return expiresAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_EXPIRES_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getExpiresAt() {
     return expiresAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_EXPIRES_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setExpiresAt(@jakarta.annotation.Nullable Long expiresAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setExpiresAt(@jakarta.annotation.Nonnull Long expiresAt) {
     this.expiresAt = expiresAt;
   }
 

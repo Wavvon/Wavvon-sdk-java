@@ -46,7 +46,7 @@ public class WebhookSubscriptionDto {
 
   public static final String JSON_PROPERTY_CHANNELS = "channels";
   @jakarta.annotation.Nullable
-  private List<String> channels = new ArrayList<>();
+  private List<String> channels;
 
   public WebhookSubscriptionDto() { 
   }
@@ -89,7 +89,7 @@ public class WebhookSubscriptionDto {
   }
 
   /**
-   * Get channels
+   * &#x60;null&#x60;, absent or &#x60;[]&#x60;: the whole hub, which &#x60;message.*&#x60; events refuse.
    * @return channels
    */
   @jakarta.annotation.Nullable

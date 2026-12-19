@@ -44,8 +44,17 @@ in the commit message.
    rewrites the generated response decoding to UTF-8 (the templates use the
    platform charset). Never edit the generated code by hand.
 2. **Hand-written core** - `src/main/java/org/wavvon/sdk`:
-   - `Identity` Ed25519 from the JDK (public key derived by feeding the seed to
-     the key pair generator); `Auth` challenge rules and login; `Retry` +
+   - `Identity` the sealed base of what signs in: a bare key (`SeedIdentity`,
+     `Ed25519Key`: Ed25519 from the JDK, public key derived by feeding the seed
+     to the key pair generator) or a `ProgramIdentity` (a control chain whose
+     only device is the program, the `wavvon.identity-keys` v1 key file the
+     JS, Go, Python and .NET SDKs share); `ControlChain` + `ControlRecord` the
+     chain (verify, era, fork, compare); `RecoveryEvidence` + `WebAuthn`
+     recovery evidence, verify only (a peer's chain may hold a recovery);
+     `Wire` the subkey cert, home hub list and device key record bytes;
+     `Devices` home hubs, the device key and its publication, and the pins of
+     peers' chains and device keys (`StateStore`); `Auth` challenge rules and
+     login; `Retry` +
      `RetryOptions` backoff and the transient rule; `WavvonClient` the session,
      capabilities, app registration, polling and the raw `send` escape hatch;
      `SessionHttpClient` the delegating `HttpClient` the generated `ApiClient`
@@ -56,10 +65,10 @@ in the commit message.
      `Dispatch` + reply records (`AppResponse`, `ComponentResponse`, `Embed`,
      `ComponentRow`); `DispatchHandler` the framework-agnostic webhook handler
      with a `com.sun.net.httpserver` adapter.
-   - Voice (sdk-voice.md): `Identity` also derives the X25519 key
-     (SHA-512(seed)[0..32], clamped, JDK XDH); `DhKeys` + `DhPinStore` the
-     signed DH key record, publish, fetch/verify/pin; `VoiceCrypto` key
-     wrap, packet seal and the Opus TOC check; `Voice` the room (keys and
+   - Voice (sdk-voice.md): `X25519` (JDK XDH) for this install's random
+     device key, which `Devices` keeps in the `StateStore`; `VoiceCrypto` key
+     wrap v2 (device to device), packet seal and the Opus TOC check; `Voice`
+     the room (keys and
      rotation, pacing, replay watermark, zones, events as `VoiceEvent`);
      `VoiceLink` its only WebRTC code (webrtc-java, libwebrtc over JNI, an
      optional dependency: `joinVoice` checks it is there first).
@@ -100,7 +109,10 @@ in the commit message.
 - **Never send the seed** or any private key anywhere. Never invent a wire
   format: signed bytes come from wire-format.md and the vectors; a new one is
   a server-side change first. Never model a bot as an account or send
-  `is_bot`. Tier 1 is community-axis only (no DMs E2E, pairing, home hub).
+  `is_bot`. Tier 1 is community-axis only (no DMs E2E, pairing, recovery
+  calls). Home hubs and the device key are published only by an explicit
+  call (or the first voice join after the program named its home hubs),
+  never on their own.
 
 Code is authoritative over docs. When they disagree, follow the hub code and
 report the doc bug to Wavvon-docs.
@@ -123,6 +135,14 @@ report the doc bug to Wavvon-docs.
   is detected. Channel messages too since Wavvon-server#184.
 - Outgoing-webhook HKDF input is the **decoded** secret bytes (the admin sees
   base64url without padding); the HMAC key is the 32 HKDF bytes, not hex.
+- Voice needs a program identity: `voice_join` carries the device record and
+  the control chain (`device_chain`), and voice keys are wrapped to the
+  device key each listener joined with (`voice_key_wrap_v2`). The hub relays
+  `device_record`/`device_chain` on `voice_participant_joined` and on
+  `voice_roster_update` (the only place an invisible joiner's record shows
+  up), and sends `voice_participant_left` to the actor too.
+- `POST /identity/{id}/control` and `/designation` are unauthenticated but
+  answer 403 on a hub that never met the identity: log in there first.
 - `GET /me/events` reads the audit log (Wavvon-server#183): `hub_event`
   envelopes after a `seq` cursor, 410 outside the 72-hour window, no ack.
 - The JDK `WebSocket` may deliver the first frame (`hello`) before
@@ -159,10 +179,12 @@ tree and drops the database. In-process tests have missed every cross-process
 bug this project has had: run it when touching auth, the socket or webhooks.
 
 `src/test/java/org/wavvon/sdk/smoke/VoiceSmoke.java` needs a running hub
-(`WAVVON_SMOKE_HUB`) whose owner is `WAVVON_SMOKE_SEED` (default `5a` x 32):
+(`WAVVON_SMOKE_HUB`) whose owner is the program identity in the key file
+`WAVVON_SMOKE_KEYS` (a missing file is created, and the smoke prints the
+identity id to start the hub with):
 `./mvnw -B -Psmoke verify -Dsmoke.main=org.wavvon.sdk.smoke.VoiceSmoke`. Two
-identities share a room and must open each other's frames byte for byte, then
-a refused 40 ms packet, key rotation after a leave, position coalescing and a
+program identities name the hub as home hub, then share a room and must open
+each other's frames byte for byte, then a refused 40 ms packet, key rotation after a leave, position coalescing and a
 refused position.
 
 ## Git
