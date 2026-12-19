@@ -138,4 +138,53 @@ class RetryTest {
                 RetryOptions.DEFAULTS));
     assertEquals(1, calls.get());
   }
+
+  static <T> HttpResponse<T> runOnce(Retry.Attempt<T> attempt) throws InterruptedException {
+    return Retry.send(attempt, RetryOptions.DEFAULTS, ms -> {}, () -> 1.0, false);
+  }
+
+  @Test
+  void repeatsOnlyIdempotentMethodsAfterALostAnswer() {
+    assertFalse(Retry.repeatsAfterLoss("POST"));
+    assertFalse(Retry.repeatsAfterLoss("PATCH"));
+    for (String m : new String[] {"GET", "HEAD", "PUT", "DELETE", "OPTIONS"}) {
+      assertTrue(Retry.repeatsAfterLoss(m));
+    }
+  }
+
+  @Test
+  void aNonIdempotentRequestIsRetriedAfter429() throws Exception {
+    ArrayDeque<Integer> statuses = new ArrayDeque<>(List.of(429, 201));
+    assertEquals(201, runOnce(t -> new Res(statuses.pop(), "")).statusCode());
+  }
+
+  @Test
+  void aNonIdempotentRequestIsNotRepeatedAfter5xx() {
+    AtomicInteger calls = new AtomicInteger();
+    HubUnavailableException e =
+        assertThrows(
+            HubUnavailableException.class,
+            () ->
+                runOnce(
+                    t -> {
+                      calls.incrementAndGet();
+                      return new Res(502, "");
+                    }));
+    assertEquals(502, e.lastStatus());
+    assertEquals(1, calls.get());
+  }
+
+  @Test
+  void aNonIdempotentRequestIsNotRepeatedAfterANetworkError() {
+    AtomicInteger calls = new AtomicInteger();
+    assertThrows(
+        HubUnavailableException.class,
+        () ->
+            runOnce(
+                t -> {
+                  calls.incrementAndGet();
+                  throw new IOException("connection reset");
+                }));
+    assertEquals(1, calls.get());
+  }
 }
