@@ -124,7 +124,7 @@ public final class Smoke {
     env.put("WAVVON_VOICE_UDP_PORT", String.valueOf(port + 1));
     env.put("WAVVON_PUBLIC_URL", hubUrl);
     env.put("WAVVON_OWNER_PUBKEY", owner.identity().publicKey());
-    env.put("WAVVON_WEB_CLIENT_DIR", "");
+    env.put("WAVVON_WEB_CLIENT", "");
     Process proc = pb.start();
     int code = 1;
     try {
