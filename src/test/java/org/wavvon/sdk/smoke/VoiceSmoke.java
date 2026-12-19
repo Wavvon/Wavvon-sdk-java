@@ -1,13 +1,15 @@
 package org.wavvon.sdk.smoke;
 
 import java.nio.ByteBuffer;
-import java.security.SecureRandom;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.BooleanSupplier;
+import org.wavvon.sdk.ProgramIdentity;
 import org.wavvon.sdk.Voice;
 import org.wavvon.sdk.VoiceEvent;
 import org.wavvon.sdk.VoiceException;
@@ -24,12 +26,16 @@ import org.wavvon.sdk.generated.model.CreateInviteRequest;
  * payload; the hub relays them sealed and never decodes them.
  *
  * <pre>
- * WAVVON_SMOKE_HUB=http://localhost:3400 [WAVVON_SMOKE_SEED=&lt;64 hex&gt;] \
+ * WAVVON_SMOKE_HUB=http://localhost:3400 WAVVON_SMOKE_KEYS=&lt;key file&gt; \
  *   ./mvnw -B -Psmoke verify -Dsmoke.main=org.wavvon.sdk.smoke.VoiceSmoke
  * </pre>
  *
- * The seed identity (default 5a repeated) must be a hub owner, so it can create the channel and
- * mint the invite the second identity joins with.
+ * Voice needs program identities (a control chain and a device key), never a bare key. The key file
+ * ({@code wavvon.identity-keys}, as {@link ProgramIdentity#keyFileJson()} writes it) holds the
+ * owner: its identity id must be the hub's {@code WAVVON_OWNER_PUBKEY}, so it can create the
+ * channel and mint the invite the second identity joins with. Without the file one is created and
+ * the smoke stops after printing the identity id to start the hub with. Each side names this hub as
+ * its home hub before joining, which publishes its device key.
  */
 public final class VoiceSmoke {
   private VoiceSmoke() {}
@@ -44,18 +50,36 @@ public final class VoiceSmoke {
       System.err.println("set WAVVON_SMOKE_HUB");
       System.exit(2);
     }
-    String seed = System.getenv().getOrDefault("WAVVON_SMOKE_SEED", "5a".repeat(32));
-    WavvonClient a = WavvonClient.builder(hub).seed(seed).build();
+    String keys = System.getenv("WAVVON_SMOKE_KEYS");
+    if (keys == null || keys.isEmpty()) {
+      System.err.println("set WAVVON_SMOKE_KEYS to the owner's key file");
+      System.exit(2);
+    }
+    Path keyFile = Path.of(keys);
+    if (!Files.exists(keyFile)) {
+      ProgramIdentity created = ProgramIdentity.create("voice smoke owner");
+      Files.writeString(keyFile, created.keyFileJson());
+      say(
+          "wrote "
+              + keys
+              + ": start the hub with WAVVON_OWNER_PUBKEY="
+              + created.identityId()
+              + " and run again");
+      System.exit(2);
+    }
+    ProgramIdentity aId = ProgramIdentity.load(Files.readString(keyFile));
+    WavvonClient a = WavvonClient.builder(hub).identity(aId).build();
     a.login();
-    byte[] bSeed = new byte[32];
-    new SecureRandom().nextBytes(bSeed);
-    WavvonClient probe = WavvonClient.builder(hub).seed(bSeed).build();
-    String bKey = probe.identity().publicKey();
+    ProgramIdentity bId = ProgramIdentity.create("voice smoke guest");
+    // The roster and the frames name identities, not subkeys.
+    String aKey = aId.identityId();
+    String bKey = bId.identityId();
     String code =
         new InvitesApi(a.api()).createInvite(new CreateInviteRequest().boundPubkey(bKey)).getCode();
-    WavvonClient b = WavvonClient.builder(hub).seed(bSeed).inviteCode(code).build();
+    WavvonClient b = WavvonClient.builder(hub).identity(bId).inviteCode(code).build();
     b.login();
-    String aKey = a.identity().publicKey();
+    a.devices().publishHomeHubs(List.of(hub));
+    b.devices().publishHomeHubs(List.of(hub));
 
     String channelId =
         new ChannelsApi(a.api())
