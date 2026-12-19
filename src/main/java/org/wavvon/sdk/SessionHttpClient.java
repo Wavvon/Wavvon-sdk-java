@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLParameters;
@@ -55,7 +56,10 @@ final class SessionHttpClient extends HttpClient {
           if (request.timeout().isEmpty()) b.timeout(timeout);
           return delegate.send(b.build(), handler);
         },
-        retry);
+        retry,
+        Thread::sleep,
+        () -> ThreadLocalRandom.current().nextDouble(),
+        Retry.repeatsAfterLoss(request.method()));
   }
 
   @Override
