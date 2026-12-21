@@ -111,8 +111,9 @@ in the commit message.
   a server-side change first. Never model a bot as an account or send
   `is_bot`. Tier 1 is community-axis only (no DMs E2E, pairing, recovery
   calls). Home hubs and the device key are published only by an explicit
-  call (or the first voice join after the program named its home hubs),
-  never on their own.
+  call (or a voice join once the program named its home hubs), never on
+  their own. Voice never needs a home hub: the device record travels inline
+  in `voice_join` (`Devices.voiceRecord`).
 
 Code is authoritative over docs. When they disagree, follow the hub code and
 report the doc bug to Wavvon-docs.
@@ -183,7 +184,7 @@ bug this project has had: run it when touching auth, the socket or webhooks.
 `WAVVON_SMOKE_KEYS` (a missing file is created, and the smoke prints the
 identity id to start the hub with):
 `./mvnw -B -Psmoke verify -Dsmoke.main=org.wavvon.sdk.smoke.VoiceSmoke`. Two
-program identities name the hub as home hub, then share a room and must open
+program identities (A names the hub as home hub, B names none) share a room and must open
 each other's frames byte for byte, then a refused 40 ms packet, key rotation after a leave, position coalescing and a
 refused position.
 

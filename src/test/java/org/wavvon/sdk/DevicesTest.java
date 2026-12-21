@@ -91,6 +91,9 @@ class DevicesTest {
     try (IdentityHub hub = new IdentityHub()) {
       WavvonClient client = client(hub, ProgramIdentity.create("bot"));
       assertThrows(NoHomeHubException.class, () -> client.devices().ensurePublished());
+      // Voice needs no home hub: its record is signed and checked, never published.
+      DeviceKeyRecord record = client.devices().voiceRecord();
+      assertTrue(record.identityId().equals(client.devices().ownRecord().identityId()));
       assertTrue(hub.identityCalls().stream().allMatch(r -> r.method().equals("GET")));
     }
   }

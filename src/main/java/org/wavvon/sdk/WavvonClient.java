@@ -485,15 +485,13 @@ public final class WavvonClient {
   /**
    * Joins the channel's voice room on a socket of its own with this device's key record and control
    * chain, and opens the audio session. One room per client: the hub allows one per identity. Voice
-   * keys are wrapped to device keys, so this needs a {@link ProgramIdentity} whose home hub is
-   * named ({@link Devices#publishHomeHubs(List)}); the device key is published here if it was not
-   * yet ({@link Devices#ensurePublished()}). Needs the hub capabilities {@code channels.voice},
-   * {@code voice.webrtc} and {@code voice.devicekeys}.
+   * keys are wrapped to device keys, so this needs a {@link ProgramIdentity}; no home hub is
+   * needed, the record travels inline ({@link Devices#voiceRecord()}). Needs the hub capabilities
+   * {@code channels.voice}, {@code voice.webrtc} and {@code voice.devicekeys}.
    *
    * @param channelId the voice channel
    * @return the joined room
    * @throws NoIdentityControlException the client signs in with a bare key
-   * @throws NoHomeHubException the identity has no home hub yet
    * @throws UnsupportedByHubException the hub lacks one of them
    * @throws VoiceException the hub refused the join, or the audio session did not open
    * @throws IllegalStateException {@code dev.onvoid.webrtc:webrtc-java} is not on the classpath
@@ -507,8 +505,8 @@ public final class WavvonClient {
     // Keys are wrapped to the device that joined.
     requireCapability("voice.devicekeys");
     // Without a record nobody wraps a voice key to this program and it cannot unwrap theirs: it
-    // would be deaf and mute.
-    DeviceKeyRecord record = devices.ensurePublished();
+    // would be deaf and mute. No home hub is needed for it.
+    DeviceKeyRecord record = devices.voiceRecord();
     Voice voice = new Voice(this, record, channelId);
     try {
       voice.start();

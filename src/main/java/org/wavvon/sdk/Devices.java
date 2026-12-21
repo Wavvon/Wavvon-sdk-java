@@ -23,9 +23,9 @@ import java.util.function.Consumer;
  * sequence, head) and never allowed to go back. Get it from {@link WavvonClient#devices()}.
  *
  * <p>Nothing here runs on its own. The program names its home hubs with {@link
- * #publishHomeHubs(List)} and publishes its device key with {@link #publishDeviceKey()} (voice
- * calls {@link #ensurePublished()}, which throws {@link NoHomeHubException} until a home hub is
- * named). Every call blocks the calling thread.
+ * #publishHomeHubs(List)} and publishes its device key with {@link #publishDeviceKey()}, which
+ * throws {@link NoHomeHubException} until a home hub is named. Voice needs no home hub ({@link
+ * #voiceRecord()}). Every call blocks the calling thread.
  */
 public final class Devices {
   private static final SecureRandom RANDOM = new SecureRandom();
@@ -307,6 +307,27 @@ public final class Devices {
    */
   public DeviceKeyRecord publishDeviceKey() {
     return publish(true);
+  }
+
+  /**
+   * The record a voice join carries. Voice needs no home hub: the record travels inline in {@code
+   * voice_join}, and the hub and every peer check it against the chain sent with it. With a home
+   * hub it is also published, as for DMs; without one it is only checked against the own chain.
+   *
+   * @return this device's signed record
+   * @throws NoIdentityControlException the client signs in with a bare key
+   * @throws DeviceDetachedException this device's cert is no longer live, or the hubs say it was
+   *     detached or retired
+   * @throws UnsupportedByHubException the hub lacks {@code identity.control} or {@code dms.devices}
+   */
+  public DeviceKeyRecord voiceRecord() {
+    try {
+      return ensurePublished();
+    } catch (NoHomeHubException e) {
+      ProgramIdentity id = ident();
+      if (!id.chain().certIsLive(id.cert())) throw new DeviceDetachedException(ownKey().deviceId());
+      return ownRecord();
+    }
   }
 
   private static boolean detached(HubException e, boolean orRetired) {

@@ -1,8 +1,8 @@
 package org.wavvon.sdk;
 
 /**
- * The identity has no home hub yet, so its device key cannot be published and voice waits. The
- * program names one with {@link Devices#publishHomeHubs(java.util.List)}; nothing is chosen for it.
+ * The identity has no home hub yet, so its device key cannot be published and DMs wait. The program
+ * names one with {@link Devices#publishHomeHubs(java.util.List)}; nothing is chosen for it.
  */
 public class NoHomeHubException extends WavvonException {
   /** Creates the exception. */
