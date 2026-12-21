@@ -121,7 +121,7 @@ Files.writeString(Path.of("bot.keys.json"), identity.keyFileJson());
 // Later runs: ProgramIdentity.load(Files.readString(Path.of("bot.keys.json")))
 
 WavvonClient client = WavvonClient.builder(hubUrl).identity(identity).build();
-client.devices().publishHomeHubs(List.of(hubUrl));  // once, before voice
+client.devices().publishHomeHubs(List.of(hubUrl));  // once, for DMs (voice needs no home hub)
 ```
 
 The identity a hub sees is `identity.identityId()`; `identity.publicKey()` is
