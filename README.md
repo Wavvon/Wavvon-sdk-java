@@ -99,7 +99,7 @@ A fuller one is [examples/.../EchoBot.java](examples/org/wavvon/sdk/examples/Ech
 | Mini-app host | `EventStream.announceApp`, `dismissApp`, `sendMiniAppMessage` |
 | Voice: E2E Opus in a voice room, proximity zones | `client.joinVoice(channelId)` -> `Voice` |
 | Program identity: a control chain with this program as its only device, saved as a `wavvon.identity-keys` file | `ProgramIdentity.create`, `load`, `keyFileJson` |
-| Home hubs and the device key voice uses, published only when you call | `client.devices().publishHomeHubs`, `publishDeviceKey` |
+| Home hubs and the device key, published only when you call (voice needs neither: its record travels in the join) | `client.devices().publishHomeHubs`, `publishDeviceKey` |
 | Peers' chains and device keys checked and pinned (rollback refused, changes announced) | `client.devices().onChange`, `acceptIdentityHead`, `acceptDeviceKey`, `StateStore` |
 | Identity notices on the socket | `WsEvent.IdentityControlChanged` (`devices().handleEvent` follows it), `IdentityRecoveryRequested`, `RecoveryApprovalRequested` |
 
@@ -192,7 +192,7 @@ Login, REST, the socket and polling need no capability.
 - **The seed stays with you.** No call sends a seed or private key anywhere.
 - **Nothing about your identity is published behind your back.** Home hubs and
   the device key are written only by `publishHomeHubs` and `publishDeviceKey`
-  (or the first `joinVoice` after you named home hubs).
+  (or a `joinVoice` once you named home hubs). Voice needs no home hub.
 
 ## Conformance
 

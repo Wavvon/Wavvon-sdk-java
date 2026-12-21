@@ -79,7 +79,7 @@ public final class VoiceSmoke {
     WavvonClient b = WavvonClient.builder(hub).identity(bId).inviteCode(code).build();
     b.login();
     a.devices().publishHomeHubs(List.of(hub));
-    b.devices().publishHomeHubs(List.of(hub));
+    // B names no home hub: voice needs none.
 
     String channelId =
         new ChannelsApi(a.api())
