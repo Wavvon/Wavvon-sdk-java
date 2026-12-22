@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Refusals  A refused request answers 4xx (or 502/503) with English text, or JSON whose `error` is the text or a code. On a hub advertising the capability `errors.codes`, the response also carries:  - `x-wavvon-error-code`: a fixed code naming the refusal. Codes are   never renamed; translate by code and show the text for a code you do   not know. - `x-wavvon-error-args`: when the refusal names values (a channel name,   a limit), a JSON array of strings, in the order they appear in the   English text, escaped to ASCII.  Browsers may read both headers (`access-control-expose-headers`). A refusal built from another error's own text carries no code.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -18,14 +18,23 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
-import org.wavvon.sdk.generated.model.CreateChannelPollRequest;
+import org.wavvon.sdk.generated.model.CreateAllianceChannelPollRequest;
+import org.wavvon.sdk.generated.model.CreateFederationPollRequest;
 import org.wavvon.sdk.generated.model.Poll;
 import org.wavvon.sdk.generated.model.PollDetail;
 import org.wavvon.sdk.generated.model.PollListItem;
+import org.wavvon.sdk.generated.model.VoteAllianceChannelPollRequest;
+import org.wavvon.sdk.generated.model.VoteFederationPollRequest;
 import org.wavvon.sdk.generated.model.VotePollRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.apache.http.HttpEntity;
+import org.apache.http.NameValuePair;
+import org.apache.http.entity.mime.MultipartEntityBuilder;
+import org.apache.http.message.BasicNameValuePair;
+import org.apache.http.client.entity.UrlEncodedFormEntity;
 
 import java.io.InputStream;
 import java.io.ByteArrayInputStream;
@@ -87,15 +96,118 @@ public class PollsApi {
   }
 
   /**
-   * Create a poll in a channel (send_messages)
-   * Also posts a system card message into the channel. At least 2 options required.
+   * Create a poll in an alliance-shared channel
+   * Hub capability &#x60;alliance.polls&#x60;. For a partner&#39;s channel, needs &#x60;messages.send&#x60; for the visitor on that channel; the owning hub keeps the poll with the caller as its creator and posts its card under the relaying hub.
+   * @param allianceId  (required)
    * @param channelId  (required)
-   * @param createChannelPollRequest  (required)
+   * @param createAllianceChannelPollRequest  (required)
    * @return Poll
    * @throws ApiException if fails to make API call
    */
-  public Poll createChannelPoll(String channelId, CreateChannelPollRequest createChannelPollRequest) throws ApiException {
-    ApiResponse<Poll> localVarResponse = createChannelPollWithHttpInfo(channelId, createChannelPollRequest);
+  public Poll createAllianceChannelPoll(String allianceId, String channelId, CreateAllianceChannelPollRequest createAllianceChannelPollRequest) throws ApiException {
+    ApiResponse<Poll> localVarResponse = createAllianceChannelPollWithHttpInfo(allianceId, channelId, createAllianceChannelPollRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Create a poll in an alliance-shared channel
+   * Hub capability &#x60;alliance.polls&#x60;. For a partner&#39;s channel, needs &#x60;messages.send&#x60; for the visitor on that channel; the owning hub keeps the poll with the caller as its creator and posts its card under the relaying hub.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param createAllianceChannelPollRequest  (required)
+   * @return ApiResponse&lt;Poll&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Poll> createAllianceChannelPollWithHttpInfo(String allianceId, String channelId, CreateAllianceChannelPollRequest createAllianceChannelPollRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createAllianceChannelPollRequestBuilder(allianceId, channelId, createAllianceChannelPollRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createAllianceChannelPoll", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Poll>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Poll>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Poll>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createAllianceChannelPollRequestBuilder(String allianceId, String channelId, CreateAllianceChannelPollRequest createAllianceChannelPollRequest) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling createAllianceChannelPoll");
+    }
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling createAllianceChannelPoll");
+    }
+    // verify the required parameter 'createAllianceChannelPollRequest' is set
+    if (createAllianceChannelPollRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'createAllianceChannelPollRequest' when calling createAllianceChannelPoll");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/channels/{channel_id}/polls"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createAllianceChannelPollRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Create a poll in a channel (send_messages)
+   * Also posts a system card message into the channel. At least 2 options required.
+   * @param channelId  (required)
+   * @param createAllianceChannelPollRequest  (required)
+   * @return Poll
+   * @throws ApiException if fails to make API call
+   */
+  public Poll createChannelPoll(String channelId, CreateAllianceChannelPollRequest createAllianceChannelPollRequest) throws ApiException {
+    ApiResponse<Poll> localVarResponse = createChannelPollWithHttpInfo(channelId, createAllianceChannelPollRequest);
     return localVarResponse.getData();
   }
 
@@ -103,12 +215,12 @@ public class PollsApi {
    * Create a poll in a channel (send_messages)
    * Also posts a system card message into the channel. At least 2 options required.
    * @param channelId  (required)
-   * @param createChannelPollRequest  (required)
+   * @param createAllianceChannelPollRequest  (required)
    * @return ApiResponse&lt;Poll&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Poll> createChannelPollWithHttpInfo(String channelId, CreateChannelPollRequest createChannelPollRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = createChannelPollRequestBuilder(channelId, createChannelPollRequest);
+  public ApiResponse<Poll> createChannelPollWithHttpInfo(String channelId, CreateAllianceChannelPollRequest createAllianceChannelPollRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createChannelPollRequestBuilder(channelId, createAllianceChannelPollRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -147,14 +259,14 @@ public class PollsApi {
     }
   }
 
-  private HttpRequest.Builder createChannelPollRequestBuilder(String channelId, CreateChannelPollRequest createChannelPollRequest) throws ApiException {
+  private HttpRequest.Builder createChannelPollRequestBuilder(String channelId, CreateAllianceChannelPollRequest createAllianceChannelPollRequest) throws ApiException {
     // verify the required parameter 'channelId' is set
     if (channelId == null) {
       throw new ApiException(400, "Missing the required parameter 'channelId' when calling createChannelPoll");
     }
-    // verify the required parameter 'createChannelPollRequest' is set
-    if (createChannelPollRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'createChannelPollRequest' when calling createChannelPoll");
+    // verify the required parameter 'createAllianceChannelPollRequest' is set
+    if (createAllianceChannelPollRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'createAllianceChannelPollRequest' when calling createChannelPoll");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -168,7 +280,103 @@ public class PollsApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createChannelPollRequest);
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createAllianceChannelPollRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * A peer hub creates a poll in a shared channel for its member
+   * Requires &#x60;messages.send&#x60; for the visitor on the channel.
+   * @param channelId  (required)
+   * @param createFederationPollRequest  (required)
+   * @return Poll
+   * @throws ApiException if fails to make API call
+   */
+  public Poll createFederationPoll(String channelId, CreateFederationPollRequest createFederationPollRequest) throws ApiException {
+    ApiResponse<Poll> localVarResponse = createFederationPollWithHttpInfo(channelId, createFederationPollRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * A peer hub creates a poll in a shared channel for its member
+   * Requires &#x60;messages.send&#x60; for the visitor on the channel.
+   * @param channelId  (required)
+   * @param createFederationPollRequest  (required)
+   * @return ApiResponse&lt;Poll&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Poll> createFederationPollWithHttpInfo(String channelId, CreateFederationPollRequest createFederationPollRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createFederationPollRequestBuilder(channelId, createFederationPollRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createFederationPoll", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Poll>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Poll>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Poll>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createFederationPollRequestBuilder(String channelId, CreateFederationPollRequest createFederationPollRequest) throws ApiException {
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling createFederationPoll");
+    }
+    // verify the required parameter 'createFederationPollRequest' is set
+    if (createFederationPollRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'createFederationPollRequest' when calling createFederationPoll");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/polls/channels/{channel_id}"
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createFederationPollRequest);
       localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
@@ -343,6 +551,118 @@ public class PollsApi {
   }
 
   /**
+   * List the polls of an alliance-shared channel
+   * Hub capability &#x60;alliance.polls&#x60;. For a partner&#39;s channel the caller&#39;s hub reads them from the owning hub with the caller vouched for, so &#x60;voted&#x60; is the caller&#39;s own. Needs &#x60;messages.read&#x60; for the visitor on the channel.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param cursor  (optional)
+   * @param limit  (optional)
+   * @return List&lt;PollListItem&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<PollListItem> listAllianceChannelPolls(String allianceId, String channelId, String cursor, Long limit) throws ApiException {
+    ApiResponse<List<PollListItem>> localVarResponse = listAllianceChannelPollsWithHttpInfo(allianceId, channelId, cursor, limit);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * List the polls of an alliance-shared channel
+   * Hub capability &#x60;alliance.polls&#x60;. For a partner&#39;s channel the caller&#39;s hub reads them from the owning hub with the caller vouched for, so &#x60;voted&#x60; is the caller&#39;s own. Needs &#x60;messages.read&#x60; for the visitor on the channel.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param cursor  (optional)
+   * @param limit  (optional)
+   * @return ApiResponse&lt;List&lt;PollListItem&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<PollListItem>> listAllianceChannelPollsWithHttpInfo(String allianceId, String channelId, String cursor, Long limit) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listAllianceChannelPollsRequestBuilder(allianceId, channelId, cursor, limit);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listAllianceChannelPolls", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<PollListItem>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<PollListItem>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<PollListItem>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listAllianceChannelPollsRequestBuilder(String allianceId, String channelId, String cursor, Long limit) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling listAllianceChannelPolls");
+    }
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling listAllianceChannelPolls");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/channels/{channel_id}/polls"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "cursor";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("cursor", cursor));
+    localVarQueryParameterBaseName = "limit";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * List polls in a channel
    * Newest first. Paged only on hubs advertising &#x60;list.cursor.lists&#x60;.
    * @param channelId  (required)
@@ -438,6 +758,196 @@ public class PollsApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Vote in a poll of an alliance-shared channel
+   * Hub capability &#x60;alliance.polls&#x60;. Replaces the caller&#39;s earlier vote.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param pollId  (required)
+   * @param voteAllianceChannelPollRequest  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void voteAllianceChannelPoll(String allianceId, String channelId, String pollId, VoteAllianceChannelPollRequest voteAllianceChannelPollRequest) throws ApiException {
+    voteAllianceChannelPollWithHttpInfo(allianceId, channelId, pollId, voteAllianceChannelPollRequest);
+  }
+
+  /**
+   * Vote in a poll of an alliance-shared channel
+   * Hub capability &#x60;alliance.polls&#x60;. Replaces the caller&#39;s earlier vote.
+   * @param allianceId  (required)
+   * @param channelId  (required)
+   * @param pollId  (required)
+   * @param voteAllianceChannelPollRequest  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> voteAllianceChannelPollWithHttpInfo(String allianceId, String channelId, String pollId, VoteAllianceChannelPollRequest voteAllianceChannelPollRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = voteAllianceChannelPollRequestBuilder(allianceId, channelId, pollId, voteAllianceChannelPollRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("voteAllianceChannelPoll", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder voteAllianceChannelPollRequestBuilder(String allianceId, String channelId, String pollId, VoteAllianceChannelPollRequest voteAllianceChannelPollRequest) throws ApiException {
+    // verify the required parameter 'allianceId' is set
+    if (allianceId == null) {
+      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling voteAllianceChannelPoll");
+    }
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling voteAllianceChannelPoll");
+    }
+    // verify the required parameter 'pollId' is set
+    if (pollId == null) {
+      throw new ApiException(400, "Missing the required parameter 'pollId' when calling voteAllianceChannelPoll");
+    }
+    // verify the required parameter 'voteAllianceChannelPollRequest' is set
+    if (voteAllianceChannelPollRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'voteAllianceChannelPollRequest' when calling voteAllianceChannelPoll");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/alliances/{alliance_id}/channels/{channel_id}/polls/{poll_id}/vote"
+        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
+        .replace("{poll_id}", ApiClient.urlEncode(pollId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(voteAllianceChannelPollRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * A peer hub&#39;s member votes in a poll of a shared channel
+   * Requires &#x60;messages.read&#x60; for the visitor on the poll&#39;s channel.
+   * @param pollId  (required)
+   * @param voteFederationPollRequest  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void voteFederationPoll(String pollId, VoteFederationPollRequest voteFederationPollRequest) throws ApiException {
+    voteFederationPollWithHttpInfo(pollId, voteFederationPollRequest);
+  }
+
+  /**
+   * A peer hub&#39;s member votes in a poll of a shared channel
+   * Requires &#x60;messages.read&#x60; for the visitor on the poll&#39;s channel.
+   * @param pollId  (required)
+   * @param voteFederationPollRequest  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> voteFederationPollWithHttpInfo(String pollId, VoteFederationPollRequest voteFederationPollRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = voteFederationPollRequestBuilder(pollId, voteFederationPollRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("voteFederationPoll", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder voteFederationPollRequestBuilder(String pollId, VoteFederationPollRequest voteFederationPollRequest) throws ApiException {
+    // verify the required parameter 'pollId' is set
+    if (pollId == null) {
+      throw new ApiException(400, "Missing the required parameter 'pollId' when calling voteFederationPoll");
+    }
+    // verify the required parameter 'voteFederationPollRequest' is set
+    if (voteFederationPollRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'voteFederationPollRequest' when calling voteFederationPoll");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/polls/{poll_id}/vote"
+        .replace("{poll_id}", ApiClient.urlEncode(pollId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(voteFederationPollRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }

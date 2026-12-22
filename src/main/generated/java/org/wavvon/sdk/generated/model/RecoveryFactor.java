@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Refusals  A refused request answers 4xx (or 502/503) with English text, or JSON whose `error` is the text or a code. On a hub advertising the capability `errors.codes`, the response also carries:  - `x-wavvon-error-code`: a fixed code naming the refusal. Codes are   never renamed; translate by code and show the text for a code you do   not know. - `x-wavvon-error-args`: when the refusal names values (a channel name,   a limit), a JSON array of strings, in the order they appear in the   English text, escaped to ASCII.  Browsers may read both headers (`access-control-expose-headers`). A refusal built from another error's own text carries no code.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -32,64 +32,23 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * RecoveryPolicyFactorsInner
+ * One guardian of a recovery policy (identity-recovery-guardians.md). &#x60;admin_hub&#x60; is the hub key of the hub whose admin decides, for &#x60;kind: admin&#x60; only.
  */
 @JsonPropertyOrder({
-  RecoveryPolicyFactorsInner.JSON_PROPERTY_FACTOR_ID,
-  RecoveryPolicyFactorsInner.JSON_PROPERTY_KIND,
-  RecoveryPolicyFactorsInner.JSON_PROPERTY_ADMIN_HUB,
-  RecoveryPolicyFactorsInner.JSON_PROPERTY_PUBLIC_DATA
+  RecoveryFactor.JSON_PROPERTY_FACTOR_ID,
+  RecoveryFactor.JSON_PROPERTY_KIND,
+  RecoveryFactor.JSON_PROPERTY_ADMIN_HUB,
+  RecoveryFactor.JSON_PROPERTY_PUBLIC_DATA
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
-public class RecoveryPolicyFactorsInner {
+public class RecoveryFactor {
   public static final String JSON_PROPERTY_FACTOR_ID = "factor_id";
   @jakarta.annotation.Nonnull
   private String factorId;
 
-  /**
-   * Gets or Sets kind
-   */
-  public enum KindEnum {
-    PHRASE(String.valueOf("phrase")),
-    
-    TOTP(String.valueOf("totp")),
-    
-    PASSKEY(String.valueOf("passkey")),
-    
-    FRIEND(String.valueOf("friend")),
-    
-    ADMIN(String.valueOf("admin"));
-
-    private String value;
-
-    KindEnum(String value) {
-      this.value = value;
-    }
-
-    @JsonValue
-    public String getValue() {
-      return value;
-    }
-
-    @Override
-    public String toString() {
-      return String.valueOf(value);
-    }
-
-    @JsonCreator
-    public static KindEnum fromValue(String value) {
-      for (KindEnum b : KindEnum.values()) {
-        if (b.value.equals(value)) {
-          return b;
-        }
-      }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
-    }
-  }
-
   public static final String JSON_PROPERTY_KIND = "kind";
   @jakarta.annotation.Nonnull
-  private KindEnum kind;
+  private String kind;
 
   public static final String JSON_PROPERTY_ADMIN_HUB = "admin_hub";
   @jakarta.annotation.Nullable
@@ -99,10 +58,10 @@ public class RecoveryPolicyFactorsInner {
   @jakarta.annotation.Nullable
   private List<String> publicData = new ArrayList<>();
 
-  public RecoveryPolicyFactorsInner() { 
+  public RecoveryFactor() { 
   }
 
-  public RecoveryPolicyFactorsInner factorId(@jakarta.annotation.Nonnull String factorId) {
+  public RecoveryFactor factorId(@jakarta.annotation.Nonnull String factorId) {
     this.factorId = factorId;
     return this;
   }
@@ -126,31 +85,31 @@ public class RecoveryPolicyFactorsInner {
   }
 
 
-  public RecoveryPolicyFactorsInner kind(@jakarta.annotation.Nonnull KindEnum kind) {
+  public RecoveryFactor kind(@jakarta.annotation.Nonnull String kind) {
     this.kind = kind;
     return this;
   }
 
   /**
-   * Get kind
+   * Known values: &#x60;phrase&#x60;, &#x60;totp&#x60;, &#x60;passkey&#x60;, &#x60;friend&#x60;, &#x60;admin&#x60;. A newer hub may add a value: read an unknown one as a factor this client cannot prove.
    * @return kind
    */
   @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_KIND)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public KindEnum getKind() {
+  public String getKind() {
     return kind;
   }
 
 
   @JsonProperty(JSON_PROPERTY_KIND)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setKind(@jakarta.annotation.Nonnull KindEnum kind) {
+  public void setKind(@jakarta.annotation.Nonnull String kind) {
     this.kind = kind;
   }
 
 
-  public RecoveryPolicyFactorsInner adminHub(@jakarta.annotation.Nullable String adminHub) {
+  public RecoveryFactor adminHub(@jakarta.annotation.Nullable String adminHub) {
     this.adminHub = adminHub;
     return this;
   }
@@ -174,12 +133,12 @@ public class RecoveryPolicyFactorsInner {
   }
 
 
-  public RecoveryPolicyFactorsInner publicData(@jakarta.annotation.Nullable List<String> publicData) {
+  public RecoveryFactor publicData(@jakarta.annotation.Nullable List<String> publicData) {
     this.publicData = publicData;
     return this;
   }
 
-  public RecoveryPolicyFactorsInner addPublicDataItem(String publicDataItem) {
+  public RecoveryFactor addPublicDataItem(String publicDataItem) {
     if (this.publicData == null) {
       this.publicData = new ArrayList<>();
     }
@@ -207,7 +166,7 @@ public class RecoveryPolicyFactorsInner {
 
 
   /**
-   * Return true if this RecoveryPolicy_factors_inner object is equal to o.
+   * Return true if this RecoveryFactor object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -217,11 +176,11 @@ public class RecoveryPolicyFactorsInner {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    RecoveryPolicyFactorsInner recoveryPolicyFactorsInner = (RecoveryPolicyFactorsInner) o;
-    return Objects.equals(this.factorId, recoveryPolicyFactorsInner.factorId) &&
-        Objects.equals(this.kind, recoveryPolicyFactorsInner.kind) &&
-        Objects.equals(this.adminHub, recoveryPolicyFactorsInner.adminHub) &&
-        Objects.equals(this.publicData, recoveryPolicyFactorsInner.publicData);
+    RecoveryFactor recoveryFactor = (RecoveryFactor) o;
+    return Objects.equals(this.factorId, recoveryFactor.factorId) &&
+        Objects.equals(this.kind, recoveryFactor.kind) &&
+        Objects.equals(this.adminHub, recoveryFactor.adminHub) &&
+        Objects.equals(this.publicData, recoveryFactor.publicData);
   }
 
   @Override
@@ -232,7 +191,7 @@ public class RecoveryPolicyFactorsInner {
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class RecoveryPolicyFactorsInner {\n");
+    sb.append("class RecoveryFactor {\n");
     sb.append("    factorId: ").append(toIndentedString(factorId)).append("\n");
     sb.append("    kind: ").append(toIndentedString(kind)).append("\n");
     sb.append("    adminHub: ").append(toIndentedString(adminHub)).append("\n");

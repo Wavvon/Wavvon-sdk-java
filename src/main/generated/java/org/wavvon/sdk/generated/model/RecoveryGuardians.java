@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Refusals  A refused request answers 4xx (or 502/503) with English text, or JSON whose `error` is the text or a code. On a hub advertising the capability `errors.codes`, the response also carries:  - `x-wavvon-error-code`: a fixed code naming the refusal. Codes are   never renamed; translate by code and show the text for a code you do   not know. - `x-wavvon-error-args`: when the refusal names values (a channel name,   a limit), a JSON array of strings, in the order they appear in the   English text, escaped to ASCII.  Browsers may read both headers (`access-control-expose-headers`). A refusal built from another error's own text carries no code.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -27,6 +27,9 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.wavvon.sdk.generated.model.RecoveryFriendRow;
+import org.wavvon.sdk.generated.model.RecoveryPasskeyHere;
+import org.wavvon.sdk.generated.model.RecoveryPolicy;
 import org.wavvon.sdk.generated.model.RecoveryTotpStatus;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
@@ -41,38 +44,43 @@ import org.wavvon.sdk.generated.ApiClient;
   RecoveryGuardians.JSON_PROPERTY_PASSKEYS,
   RecoveryGuardians.JSON_PROPERTY_FRIENDS,
   RecoveryGuardians.JSON_PROPERTY_OFFERS_ADMIN_GUARDIAN,
+  RecoveryGuardians.JSON_PROPERTY_ADMIN_GUARDIAN_TEXT,
   RecoveryGuardians.JSON_PROPERTY_HUB_PUBKEY
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class RecoveryGuardians {
   public static final String JSON_PROPERTY_POLICY = "policy";
   @jakarta.annotation.Nullable
-  private Object policy;
+  private RecoveryPolicy policy;
 
   public static final String JSON_PROPERTY_TOTP = "totp";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private List<RecoveryTotpStatus> totp = new ArrayList<>();
 
   public static final String JSON_PROPERTY_PASSKEYS = "passkeys";
-  @jakarta.annotation.Nullable
-  private List<Object> passkeys = new ArrayList<>();
+  @jakarta.annotation.Nonnull
+  private List<RecoveryPasskeyHere> passkeys = new ArrayList<>();
 
   public static final String JSON_PROPERTY_FRIENDS = "friends";
-  @jakarta.annotation.Nullable
-  private List<Object> friends = new ArrayList<>();
+  @jakarta.annotation.Nonnull
+  private List<RecoveryFriendRow> friends = new ArrayList<>();
 
   public static final String JSON_PROPERTY_OFFERS_ADMIN_GUARDIAN = "offers_admin_guardian";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Boolean offersAdminGuardian;
 
-  public static final String JSON_PROPERTY_HUB_PUBKEY = "hub_pubkey";
+  public static final String JSON_PROPERTY_ADMIN_GUARDIAN_TEXT = "admin_guardian_text";
   @jakarta.annotation.Nullable
+  private String adminGuardianText;
+
+  public static final String JSON_PROPERTY_HUB_PUBKEY = "hub_pubkey";
+  @jakarta.annotation.Nonnull
   private String hubPubkey;
 
   public RecoveryGuardians() { 
   }
 
-  public RecoveryGuardians policy(@jakarta.annotation.Nullable Object policy) {
+  public RecoveryGuardians policy(@jakarta.annotation.Nullable RecoveryPolicy policy) {
     this.policy = policy;
     return this;
   }
@@ -83,20 +91,20 @@ public class RecoveryGuardians {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_POLICY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Object getPolicy() {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public RecoveryPolicy getPolicy() {
     return policy;
   }
 
 
   @JsonProperty(JSON_PROPERTY_POLICY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setPolicy(@jakarta.annotation.Nullable Object policy) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setPolicy(@jakarta.annotation.Nullable RecoveryPolicy policy) {
     this.policy = policy;
   }
 
 
-  public RecoveryGuardians totp(@jakarta.annotation.Nullable List<RecoveryTotpStatus> totp) {
+  public RecoveryGuardians totp(@jakarta.annotation.Nonnull List<RecoveryTotpStatus> totp) {
     this.totp = totp;
     return this;
   }
@@ -113,27 +121,27 @@ public class RecoveryGuardians {
    * Get totp
    * @return totp
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_TOTP)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<RecoveryTotpStatus> getTotp() {
     return totp;
   }
 
 
   @JsonProperty(JSON_PROPERTY_TOTP)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setTotp(@jakarta.annotation.Nullable List<RecoveryTotpStatus> totp) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setTotp(@jakarta.annotation.Nonnull List<RecoveryTotpStatus> totp) {
     this.totp = totp;
   }
 
 
-  public RecoveryGuardians passkeys(@jakarta.annotation.Nullable List<Object> passkeys) {
+  public RecoveryGuardians passkeys(@jakarta.annotation.Nonnull List<RecoveryPasskeyHere> passkeys) {
     this.passkeys = passkeys;
     return this;
   }
 
-  public RecoveryGuardians addPasskeysItem(Object passkeysItem) {
+  public RecoveryGuardians addPasskeysItem(RecoveryPasskeyHere passkeysItem) {
     if (this.passkeys == null) {
       this.passkeys = new ArrayList<>();
     }
@@ -145,27 +153,27 @@ public class RecoveryGuardians {
    * Get passkeys
    * @return passkeys
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_PASSKEYS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public List<Object> getPasskeys() {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public List<RecoveryPasskeyHere> getPasskeys() {
     return passkeys;
   }
 
 
   @JsonProperty(JSON_PROPERTY_PASSKEYS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setPasskeys(@jakarta.annotation.Nullable List<Object> passkeys) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setPasskeys(@jakarta.annotation.Nonnull List<RecoveryPasskeyHere> passkeys) {
     this.passkeys = passkeys;
   }
 
 
-  public RecoveryGuardians friends(@jakarta.annotation.Nullable List<Object> friends) {
+  public RecoveryGuardians friends(@jakarta.annotation.Nonnull List<RecoveryFriendRow> friends) {
     this.friends = friends;
     return this;
   }
 
-  public RecoveryGuardians addFriendsItem(Object friendsItem) {
+  public RecoveryGuardians addFriendsItem(RecoveryFriendRow friendsItem) {
     if (this.friends == null) {
       this.friends = new ArrayList<>();
     }
@@ -177,46 +185,70 @@ public class RecoveryGuardians {
    * Get friends
    * @return friends
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_FRIENDS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public List<Object> getFriends() {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public List<RecoveryFriendRow> getFriends() {
     return friends;
   }
 
 
   @JsonProperty(JSON_PROPERTY_FRIENDS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setFriends(@jakarta.annotation.Nullable List<Object> friends) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setFriends(@jakarta.annotation.Nonnull List<RecoveryFriendRow> friends) {
     this.friends = friends;
   }
 
 
-  public RecoveryGuardians offersAdminGuardian(@jakarta.annotation.Nullable Boolean offersAdminGuardian) {
+  public RecoveryGuardians offersAdminGuardian(@jakarta.annotation.Nonnull Boolean offersAdminGuardian) {
     this.offersAdminGuardian = offersAdminGuardian;
     return this;
   }
 
   /**
-   * Get offersAdminGuardian
+   * This hub offers the admin guardian (capability &#x60;recovery.admin.guardian&#x60;).
    * @return offersAdminGuardian
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_OFFERS_ADMIN_GUARDIAN)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Boolean getOffersAdminGuardian() {
     return offersAdminGuardian;
   }
 
 
   @JsonProperty(JSON_PROPERTY_OFFERS_ADMIN_GUARDIAN)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setOffersAdminGuardian(@jakarta.annotation.Nullable Boolean offersAdminGuardian) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setOffersAdminGuardian(@jakarta.annotation.Nonnull Boolean offersAdminGuardian) {
     this.offersAdminGuardian = offersAdminGuardian;
   }
 
 
-  public RecoveryGuardians hubPubkey(@jakarta.annotation.Nullable String hubPubkey) {
+  public RecoveryGuardians adminGuardianText(@jakarta.annotation.Nullable String adminGuardianText) {
+    this.adminGuardianText = adminGuardianText;
+    return this;
+  }
+
+  /**
+   * The admins&#39; own words on how they decide as a guardian (&#x60;recovery_admin_text&#x60;); null when unset. Capability &#x60;recovery.admin.guardiantext&#x60;.
+   * @return adminGuardianText
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ADMIN_GUARDIAN_TEXT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getAdminGuardianText() {
+    return adminGuardianText;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ADMIN_GUARDIAN_TEXT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setAdminGuardianText(@jakarta.annotation.Nullable String adminGuardianText) {
+    this.adminGuardianText = adminGuardianText;
+  }
+
+
+  public RecoveryGuardians hubPubkey(@jakarta.annotation.Nonnull String hubPubkey) {
     this.hubPubkey = hubPubkey;
     return this;
   }
@@ -225,17 +257,17 @@ public class RecoveryGuardians {
    * Get hubPubkey
    * @return hubPubkey
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_HUB_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getHubPubkey() {
     return hubPubkey;
   }
 
 
   @JsonProperty(JSON_PROPERTY_HUB_PUBKEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setHubPubkey(@jakarta.annotation.Nullable String hubPubkey) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setHubPubkey(@jakarta.annotation.Nonnull String hubPubkey) {
     this.hubPubkey = hubPubkey;
   }
 
@@ -257,12 +289,13 @@ public class RecoveryGuardians {
         Objects.equals(this.passkeys, recoveryGuardians.passkeys) &&
         Objects.equals(this.friends, recoveryGuardians.friends) &&
         Objects.equals(this.offersAdminGuardian, recoveryGuardians.offersAdminGuardian) &&
+        Objects.equals(this.adminGuardianText, recoveryGuardians.adminGuardianText) &&
         Objects.equals(this.hubPubkey, recoveryGuardians.hubPubkey);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(policy, totp, passkeys, friends, offersAdminGuardian, hubPubkey);
+    return Objects.hash(policy, totp, passkeys, friends, offersAdminGuardian, adminGuardianText, hubPubkey);
   }
 
   @Override
@@ -274,6 +307,7 @@ public class RecoveryGuardians {
     sb.append("    passkeys: ").append(toIndentedString(passkeys)).append("\n");
     sb.append("    friends: ").append(toIndentedString(friends)).append("\n");
     sb.append("    offersAdminGuardian: ").append(toIndentedString(offersAdminGuardian)).append("\n");
+    sb.append("    adminGuardianText: ").append(toIndentedString(adminGuardianText)).append("\n");
     sb.append("    hubPubkey: ").append(toIndentedString(hubPubkey)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -324,7 +358,7 @@ public class RecoveryGuardians {
 
     // add `policy` to the URL query string
     if (getPolicy() != null) {
-      joiner.add(String.format("%spolicy%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPolicy()))));
+      joiner.add(getPolicy().toUrlQueryString(prefix + "policy" + suffix));
     }
 
     // add `totp` to the URL query string
@@ -340,24 +374,31 @@ public class RecoveryGuardians {
     // add `passkeys` to the URL query string
     if (getPasskeys() != null) {
       for (int i = 0; i < getPasskeys().size(); i++) {
-        joiner.add(String.format("%spasskeys%s%s=%s", prefix, suffix,
-            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
-            ApiClient.urlEncode(ApiClient.valueToString(getPasskeys().get(i)))));
+        if (getPasskeys().get(i) != null) {
+          joiner.add(getPasskeys().get(i).toUrlQueryString(String.format("%spasskeys%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix))));
+        }
       }
     }
 
     // add `friends` to the URL query string
     if (getFriends() != null) {
       for (int i = 0; i < getFriends().size(); i++) {
-        joiner.add(String.format("%sfriends%s%s=%s", prefix, suffix,
-            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
-            ApiClient.urlEncode(ApiClient.valueToString(getFriends().get(i)))));
+        if (getFriends().get(i) != null) {
+          joiner.add(getFriends().get(i).toUrlQueryString(String.format("%sfriends%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix))));
+        }
       }
     }
 
     // add `offers_admin_guardian` to the URL query string
     if (getOffersAdminGuardian() != null) {
       joiner.add(String.format("%soffers_admin_guardian%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getOffersAdminGuardian()))));
+    }
+
+    // add `admin_guardian_text` to the URL query string
+    if (getAdminGuardianText() != null) {
+      joiner.add(String.format("%sadmin_guardian_text%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAdminGuardianText()))));
     }
 
     // add `hub_pubkey` to the URL query string

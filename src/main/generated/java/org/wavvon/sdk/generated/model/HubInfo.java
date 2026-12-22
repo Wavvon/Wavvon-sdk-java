@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Refusals  A refused request answers 4xx (or 502/503) with English text, or JSON whose `error` is the text or a code. On a hub advertising the capability `errors.codes`, the response also carries:  - `x-wavvon-error-code`: a fixed code naming the refusal. Codes are   never renamed; translate by code and show the text for a code you do   not know. - `x-wavvon-error-args`: when the refusal names values (a channel name,   a limit), a JSON array of strings, in the order they appear in the   English text, escaped to ASCII.  Browsers may read both headers (`access-control-expose-headers`). A refusal built from another error's own text carries no code.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -41,7 +41,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * &#x60;GET /info&#x60;. Additive by rule: ignore fields you do not recognise. 
+ * &#x60;GET /info&#x60;. Additive by rule: ignore fields you do not recognise. A field is &#x60;required&#x60; only if every published hub release sends it (v0.2.0 on): &#x60;capabilities&#x60; and &#x60;birthdays_enabled&#x60; arrived in v0.5.0, &#x60;emoji_count&#x60; in v0.2.1, &#x60;lan_mode&#x60; in v0.3.0, &#x60;max_attachment_bytes&#x60; in v0.6.0, so a client reads their absence as empty, false or unknown. 
  */
 @JsonPropertyOrder({
   HubInfo.JSON_PROPERTY_NAME,
@@ -75,6 +75,7 @@ import org.wavvon.sdk.generated.ApiClient;
   HubInfo.JSON_PROPERTY_TIMEZONE,
   HubInfo.JSON_PROPERTY_BIRTHDAYS_ENABLED,
   HubInfo.JSON_PROPERTY_MAX_ATTACHMENT_BYTES,
+  HubInfo.JSON_PROPERTY_MAX_UPLOAD_BYTES,
   HubInfo.JSON_PROPERTY_STREAM_LIMITS
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
@@ -100,7 +101,7 @@ public class HubInfo {
   private String version;
 
   public static final String JSON_PROPERTY_CAPABILITIES = "capabilities";
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   private List<String> capabilities = new ArrayList<>();
 
   public static final String JSON_PROPERTY_CANONICAL_URL = "canonical_url";
@@ -131,48 +132,9 @@ public class HubInfo {
   @jakarta.annotation.Nonnull
   private Integer minSecurityLevel;
 
-  /**
-   * Gets or Sets challengeMode
-   */
-  public enum ChallengeModeEnum {
-    OFF(String.valueOf("off")),
-    
-    CLICK(String.valueOf("click")),
-    
-    PUZZLE(String.valueOf("puzzle")),
-    
-    BOTH(String.valueOf("both"));
-
-    private String value;
-
-    ChallengeModeEnum(String value) {
-      this.value = value;
-    }
-
-    @JsonValue
-    public String getValue() {
-      return value;
-    }
-
-    @Override
-    public String toString() {
-      return String.valueOf(value);
-    }
-
-    @JsonCreator
-    public static ChallengeModeEnum fromValue(String value) {
-      for (ChallengeModeEnum b : ChallengeModeEnum.values()) {
-        if (b.value.equals(value)) {
-          return b;
-        }
-      }
-      throw new IllegalArgumentException("Unexpected value '" + value + "'");
-    }
-  }
-
   public static final String JSON_PROPERTY_CHALLENGE_MODE = "challenge_mode";
   @jakarta.annotation.Nonnull
-  private ChallengeModeEnum challengeMode;
+  private String challengeMode;
 
   public static final String JSON_PROPERTY_FARM_URL = "farm_url";
   @jakarta.annotation.Nullable
@@ -207,7 +169,7 @@ public class HubInfo {
   private String sfuUrl;
 
   public static final String JSON_PROPERTY_EMOJI_COUNT = "emoji_count";
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   private Long emojiCount;
 
   public static final String JSON_PROPERTY_ROTATION = "rotation";
@@ -215,7 +177,7 @@ public class HubInfo {
   private Object rotation;
 
   public static final String JSON_PROPERTY_LAN_MODE = "lan_mode";
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   private Boolean lanMode;
 
   public static final String JSON_PROPERTY_LAN_TLS = "lan_tls";
@@ -235,12 +197,16 @@ public class HubInfo {
   private String timezone;
 
   public static final String JSON_PROPERTY_BIRTHDAYS_ENABLED = "birthdays_enabled";
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   private Boolean birthdaysEnabled;
 
   public static final String JSON_PROPERTY_MAX_ATTACHMENT_BYTES = "max_attachment_bytes";
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   private Long maxAttachmentBytes;
+
+  public static final String JSON_PROPERTY_MAX_UPLOAD_BYTES = "max_upload_bytes";
+  @jakarta.annotation.Nullable
+  private Long maxUploadBytes;
 
   public static final String JSON_PROPERTY_STREAM_LIMITS = "stream_limits";
   @jakarta.annotation.Nullable
@@ -369,7 +335,7 @@ public class HubInfo {
   }
 
 
-  public HubInfo capabilities(@jakarta.annotation.Nonnull List<String> capabilities) {
+  public HubInfo capabilities(@jakarta.annotation.Nullable List<String> capabilities) {
     this.capabilities = capabilities;
     return this;
   }
@@ -386,17 +352,17 @@ public class HubInfo {
    * What this hub can do, e.g. &#x60;voice.alliance&#x60;, &#x60;list.cursor&#x60;. Test membership to decide what to offer; absent or empty means a hub predating capability advertising, which reads correctly as \&quot;knows nothing\&quot;. The list only ever grows — a string never changes spelling or meaning once published. 
    * @return capabilities
    */
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_CAPABILITIES)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public List<String> getCapabilities() {
     return capabilities;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CAPABILITIES)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setCapabilities(@jakarta.annotation.Nonnull List<String> capabilities) {
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setCapabilities(@jakarta.annotation.Nullable List<String> capabilities) {
     this.capabilities = capabilities;
   }
 
@@ -577,26 +543,26 @@ public class HubInfo {
   }
 
 
-  public HubInfo challengeMode(@jakarta.annotation.Nonnull ChallengeModeEnum challengeMode) {
+  public HubInfo challengeMode(@jakarta.annotation.Nonnull String challengeMode) {
     this.challengeMode = challengeMode;
     return this;
   }
 
   /**
-   * Get challengeMode
+   * Known values: &#x60;off&#x60;, &#x60;click&#x60;, &#x60;puzzle&#x60;, &#x60;both&#x60;. Open: a newer hub may add one; treat an unknown value as a challenge you cannot answer.
    * @return challengeMode
    */
   @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CHALLENGE_MODE)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public ChallengeModeEnum getChallengeMode() {
+  public String getChallengeMode() {
     return challengeMode;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CHALLENGE_MODE)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setChallengeMode(@jakarta.annotation.Nonnull ChallengeModeEnum challengeMode) {
+  public void setChallengeMode(@jakarta.annotation.Nonnull String challengeMode) {
     this.challengeMode = challengeMode;
   }
 
@@ -825,7 +791,7 @@ public class HubInfo {
   }
 
 
-  public HubInfo emojiCount(@jakarta.annotation.Nonnull Long emojiCount) {
+  public HubInfo emojiCount(@jakarta.annotation.Nullable Long emojiCount) {
     this.emojiCount = emojiCount;
     return this;
   }
@@ -834,17 +800,17 @@ public class HubInfo {
    * Get emojiCount
    * @return emojiCount
    */
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_EMOJI_COUNT)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public Long getEmojiCount() {
     return emojiCount;
   }
 
 
   @JsonProperty(JSON_PROPERTY_EMOJI_COUNT)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setEmojiCount(@jakarta.annotation.Nonnull Long emojiCount) {
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setEmojiCount(@jakarta.annotation.Nullable Long emojiCount) {
     this.emojiCount = emojiCount;
   }
 
@@ -873,7 +839,7 @@ public class HubInfo {
   }
 
 
-  public HubInfo lanMode(@jakarta.annotation.Nonnull Boolean lanMode) {
+  public HubInfo lanMode(@jakarta.annotation.Nullable Boolean lanMode) {
     this.lanMode = lanMode;
     return this;
   }
@@ -882,17 +848,17 @@ public class HubInfo {
    * Get lanMode
    * @return lanMode
    */
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_LAN_MODE)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public Boolean getLanMode() {
     return lanMode;
   }
 
 
   @JsonProperty(JSON_PROPERTY_LAN_MODE)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setLanMode(@jakarta.annotation.Nonnull Boolean lanMode) {
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setLanMode(@jakarta.annotation.Nullable Boolean lanMode) {
     this.lanMode = lanMode;
   }
 
@@ -993,7 +959,7 @@ public class HubInfo {
   }
 
 
-  public HubInfo birthdaysEnabled(@jakarta.annotation.Nonnull Boolean birthdaysEnabled) {
+  public HubInfo birthdaysEnabled(@jakarta.annotation.Nullable Boolean birthdaysEnabled) {
     this.birthdaysEnabled = birthdaysEnabled;
     return this;
   }
@@ -1002,22 +968,22 @@ public class HubInfo {
    * Get birthdaysEnabled
    * @return birthdaysEnabled
    */
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_BIRTHDAYS_ENABLED)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public Boolean getBirthdaysEnabled() {
     return birthdaysEnabled;
   }
 
 
   @JsonProperty(JSON_PROPERTY_BIRTHDAYS_ENABLED)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setBirthdaysEnabled(@jakarta.annotation.Nonnull Boolean birthdaysEnabled) {
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setBirthdaysEnabled(@jakarta.annotation.Nullable Boolean birthdaysEnabled) {
     this.birthdaysEnabled = birthdaysEnabled;
   }
 
 
-  public HubInfo maxAttachmentBytes(@jakarta.annotation.Nonnull Long maxAttachmentBytes) {
+  public HubInfo maxAttachmentBytes(@jakarta.annotation.Nullable Long maxAttachmentBytes) {
     this.maxAttachmentBytes = maxAttachmentBytes;
     return this;
   }
@@ -1026,18 +992,42 @@ public class HubInfo {
    * Get maxAttachmentBytes
    * @return maxAttachmentBytes
    */
-  @jakarta.annotation.Nonnull
+  @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_MAX_ATTACHMENT_BYTES)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public Long getMaxAttachmentBytes() {
     return maxAttachmentBytes;
   }
 
 
   @JsonProperty(JSON_PROPERTY_MAX_ATTACHMENT_BYTES)
-  @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setMaxAttachmentBytes(@jakarta.annotation.Nonnull Long maxAttachmentBytes) {
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setMaxAttachmentBytes(@jakarta.annotation.Nullable Long maxAttachmentBytes) {
     this.maxAttachmentBytes = maxAttachmentBytes;
+  }
+
+
+  public HubInfo maxUploadBytes(@jakarta.annotation.Nullable Long maxUploadBytes) {
+    this.maxUploadBytes = maxUploadBytes;
+    return this;
+  }
+
+  /**
+   * The most one upload to a channel may carry (banners excepted). A file past it is refused while it is still uploading, which a browser may report as an aborted connection, so a client checks it first. Absent from older hubs.
+   * @return maxUploadBytes
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_MAX_UPLOAD_BYTES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Long getMaxUploadBytes() {
+    return maxUploadBytes;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_MAX_UPLOAD_BYTES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setMaxUploadBytes(@jakarta.annotation.Nullable Long maxUploadBytes) {
+    this.maxUploadBytes = maxUploadBytes;
   }
 
 
@@ -1108,12 +1098,13 @@ public class HubInfo {
         Objects.equals(this.timezone, hubInfo.timezone) &&
         Objects.equals(this.birthdaysEnabled, hubInfo.birthdaysEnabled) &&
         Objects.equals(this.maxAttachmentBytes, hubInfo.maxAttachmentBytes) &&
+        Objects.equals(this.maxUploadBytes, hubInfo.maxUploadBytes) &&
         Objects.equals(this.streamLimits, hubInfo.streamLimits);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, description, icon, publicKey, version, capabilities, canonicalUrl, landing, theme, languages, messageDisclosures, inviteOnly, minSecurityLevel, challengeMode, farmUrl, selfTags, selfTagEmoji, spokenLanguages, nsfw, badges, certRequirement, sfuUrl, emojiCount, rotation, lanMode, lanTls, lanFingerprint, createdAt, timezone, birthdaysEnabled, maxAttachmentBytes, streamLimits);
+    return Objects.hash(name, description, icon, publicKey, version, capabilities, canonicalUrl, landing, theme, languages, messageDisclosures, inviteOnly, minSecurityLevel, challengeMode, farmUrl, selfTags, selfTagEmoji, spokenLanguages, nsfw, badges, certRequirement, sfuUrl, emojiCount, rotation, lanMode, lanTls, lanFingerprint, createdAt, timezone, birthdaysEnabled, maxAttachmentBytes, maxUploadBytes, streamLimits);
   }
 
   @Override
@@ -1151,6 +1142,7 @@ public class HubInfo {
     sb.append("    timezone: ").append(toIndentedString(timezone)).append("\n");
     sb.append("    birthdaysEnabled: ").append(toIndentedString(birthdaysEnabled)).append("\n");
     sb.append("    maxAttachmentBytes: ").append(toIndentedString(maxAttachmentBytes)).append("\n");
+    sb.append("    maxUploadBytes: ").append(toIndentedString(maxUploadBytes)).append("\n");
     sb.append("    streamLimits: ").append(toIndentedString(streamLimits)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -1378,6 +1370,11 @@ public class HubInfo {
     // add `max_attachment_bytes` to the URL query string
     if (getMaxAttachmentBytes() != null) {
       joiner.add(String.format("%smax_attachment_bytes%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMaxAttachmentBytes()))));
+    }
+
+    // add `max_upload_bytes` to the URL query string
+    if (getMaxUploadBytes() != null) {
+      joiner.add(String.format("%smax_upload_bytes%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMaxUploadBytes()))));
     }
 
     // add `stream_limits` to the URL query string
