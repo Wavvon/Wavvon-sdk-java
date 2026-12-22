@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Refusals  A refused request answers 4xx (or 502/503) with English text, or JSON whose `error` is the text or a code. On a hub advertising the capability `errors.codes`, the response also carries:  - `x-wavvon-error-code`: a fixed code naming the refusal. Codes are   never renamed; translate by code and show the text for a code you do   not know. - `x-wavvon-error-args`: when the refusal names values (a channel name,   a limit), a JSON array of strings, in the order they appear in the   English text, escaped to ASCII.  Browsers may read both headers (`access-control-expose-headers`). A refusal built from another error's own text carries no code.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -65,6 +65,7 @@ import org.wavvon.sdk.generated.ApiClient;
   UpdateHubRequest.JSON_PROPERTY_STICKERS_COPIES_CAP_BYTES,
   UpdateHubRequest.JSON_PROPERTY_STICKERS_PER_PACK,
   UpdateHubRequest.JSON_PROPERTY_STICKER_PACKS_PER_HUB,
+  UpdateHubRequest.JSON_PROPERTY_RECOVERY_ADMIN_TEXT,
   UpdateHubRequest.JSON_PROPERTY_STICKERS_ORPHAN_GC_DAYS,
   UpdateHubRequest.JSON_PROPERTY_STICKERS_EXPORT
 })
@@ -185,6 +186,10 @@ public class UpdateHubRequest {
   public static final String JSON_PROPERTY_STICKER_PACKS_PER_HUB = "sticker_packs_per_hub";
   @jakarta.annotation.Nullable
   private Integer stickerPacksPerHub;
+
+  public static final String JSON_PROPERTY_RECOVERY_ADMIN_TEXT = "recovery_admin_text";
+  @jakarta.annotation.Nullable
+  private String recoveryAdminText;
 
   public static final String JSON_PROPERTY_STICKERS_ORPHAN_GC_DAYS = "stickers_orphan_gc_days";
   @jakarta.annotation.Nullable
@@ -909,6 +914,30 @@ public class UpdateHubRequest {
   }
 
 
+  public UpdateHubRequest recoveryAdminText(@jakarta.annotation.Nullable String recoveryAdminText) {
+    this.recoveryAdminText = recoveryAdminText;
+    return this;
+  }
+
+  /**
+   * How the admins decide as a recovery guardian, at most 1000 characters; empty clears it. Capability &#x60;recovery.admin.guardiantext&#x60;.
+   * @return recoveryAdminText
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_RECOVERY_ADMIN_TEXT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getRecoveryAdminText() {
+    return recoveryAdminText;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_RECOVERY_ADMIN_TEXT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setRecoveryAdminText(@jakarta.annotation.Nullable String recoveryAdminText) {
+    this.recoveryAdminText = recoveryAdminText;
+  }
+
+
   public UpdateHubRequest stickersOrphanGcDays(@jakarta.annotation.Nullable Integer stickersOrphanGcDays) {
     this.stickersOrphanGcDays = stickersOrphanGcDays;
     return this;
@@ -998,13 +1027,14 @@ public class UpdateHubRequest {
         Objects.equals(this.stickersCopiesCapBytes, updateHubRequest.stickersCopiesCapBytes) &&
         Objects.equals(this.stickersPerPack, updateHubRequest.stickersPerPack) &&
         Objects.equals(this.stickerPacksPerHub, updateHubRequest.stickerPacksPerHub) &&
+        Objects.equals(this.recoveryAdminText, updateHubRequest.recoveryAdminText) &&
         Objects.equals(this.stickersOrphanGcDays, updateHubRequest.stickersOrphanGcDays) &&
         Objects.equals(this.stickersExport, updateHubRequest.stickersExport);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, description, icon, requireApproval, minSecurityLevel, maxChannelDepth, spokenLanguages, defaultInviteRoleId, timezone, birthdaysEnabled, afkChannelId, afkTimeoutSecs, maxAttachmentBytes, maxUploadBytes, streamLimits, landingImage, landingColors, maxAttachmentsPerMessage, attachmentsCapBytes, attachmentsWarnPercent, attachmentsRetentionDays, maxPreviewImageBytes, nameColorMode, stickersMaxFileBytes, stickersPacksCapBytes, stickersPacksWarnPercent, stickersCopiesCapBytes, stickersPerPack, stickerPacksPerHub, stickersOrphanGcDays, stickersExport);
+    return Objects.hash(name, description, icon, requireApproval, minSecurityLevel, maxChannelDepth, spokenLanguages, defaultInviteRoleId, timezone, birthdaysEnabled, afkChannelId, afkTimeoutSecs, maxAttachmentBytes, maxUploadBytes, streamLimits, landingImage, landingColors, maxAttachmentsPerMessage, attachmentsCapBytes, attachmentsWarnPercent, attachmentsRetentionDays, maxPreviewImageBytes, nameColorMode, stickersMaxFileBytes, stickersPacksCapBytes, stickersPacksWarnPercent, stickersCopiesCapBytes, stickersPerPack, stickerPacksPerHub, recoveryAdminText, stickersOrphanGcDays, stickersExport);
   }
 
   @Override
@@ -1040,6 +1070,7 @@ public class UpdateHubRequest {
     sb.append("    stickersCopiesCapBytes: ").append(toIndentedString(stickersCopiesCapBytes)).append("\n");
     sb.append("    stickersPerPack: ").append(toIndentedString(stickersPerPack)).append("\n");
     sb.append("    stickerPacksPerHub: ").append(toIndentedString(stickerPacksPerHub)).append("\n");
+    sb.append("    recoveryAdminText: ").append(toIndentedString(recoveryAdminText)).append("\n");
     sb.append("    stickersOrphanGcDays: ").append(toIndentedString(stickersOrphanGcDays)).append("\n");
     sb.append("    stickersExport: ").append(toIndentedString(stickersExport)).append("\n");
     sb.append("}");
@@ -1240,6 +1271,11 @@ public class UpdateHubRequest {
     // add `sticker_packs_per_hub` to the URL query string
     if (getStickerPacksPerHub() != null) {
       joiner.add(String.format("%ssticker_packs_per_hub%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getStickerPacksPerHub()))));
+    }
+
+    // add `recovery_admin_text` to the URL query string
+    if (getRecoveryAdminText() != null) {
+      joiner.add(String.format("%srecovery_admin_text%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getRecoveryAdminText()))));
     }
 
     // add `stickers_orphan_gc_days` to the URL query string

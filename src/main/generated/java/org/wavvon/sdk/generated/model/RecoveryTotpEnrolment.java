@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Refusals  A refused request answers 4xx (or 502/503) with English text, or JSON whose `error` is the text or a code. On a hub advertising the capability `errors.codes`, the response also carries:  - `x-wavvon-error-code`: a fixed code naming the refusal. Codes are   never renamed; translate by code and show the text for a code you do   not know. - `x-wavvon-error-args`: when the refusal names values (a channel name,   a limit), a JSON array of strings, in the order they appear in the   English text, escaped to ASCII.  Browsers may read both headers (`access-control-expose-headers`). A refusal built from another error's own text carries no code.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -44,29 +44,29 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class RecoveryTotpEnrolment {
   public static final String JSON_PROPERTY_FACTOR_ID = "factor_id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String factorId;
 
   public static final String JSON_PROPERTY_SECRET_BASE32 = "secret_base32";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String secretBase32;
 
   public static final String JSON_PROPERTY_OTPAUTH_URI = "otpauth_uri";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String otpauthUri;
 
   public static final String JSON_PROPERTY_SHARED_WITH_EVERY_HOME_HUB = "shared_with_every_home_hub";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Boolean sharedWithEveryHomeHub;
 
   public static final String JSON_PROPERTY_HOME_HUBS = "home_hubs";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private List<String> homeHubs = new ArrayList<>();
 
   public RecoveryTotpEnrolment() { 
   }
 
-  public RecoveryTotpEnrolment factorId(@jakarta.annotation.Nullable String factorId) {
+  public RecoveryTotpEnrolment factorId(@jakarta.annotation.Nonnull String factorId) {
     this.factorId = factorId;
     return this;
   }
@@ -75,22 +75,22 @@ public class RecoveryTotpEnrolment {
    * Get factorId
    * @return factorId
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_FACTOR_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getFactorId() {
     return factorId;
   }
 
 
   @JsonProperty(JSON_PROPERTY_FACTOR_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setFactorId(@jakarta.annotation.Nullable String factorId) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setFactorId(@jakarta.annotation.Nonnull String factorId) {
     this.factorId = factorId;
   }
 
 
-  public RecoveryTotpEnrolment secretBase32(@jakarta.annotation.Nullable String secretBase32) {
+  public RecoveryTotpEnrolment secretBase32(@jakarta.annotation.Nonnull String secretBase32) {
     this.secretBase32 = secretBase32;
     return this;
   }
@@ -99,22 +99,22 @@ public class RecoveryTotpEnrolment {
    * Shown once.
    * @return secretBase32
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_SECRET_BASE32)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getSecretBase32() {
     return secretBase32;
   }
 
 
   @JsonProperty(JSON_PROPERTY_SECRET_BASE32)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSecretBase32(@jakarta.annotation.Nullable String secretBase32) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setSecretBase32(@jakarta.annotation.Nonnull String secretBase32) {
     this.secretBase32 = secretBase32;
   }
 
 
-  public RecoveryTotpEnrolment otpauthUri(@jakarta.annotation.Nullable String otpauthUri) {
+  public RecoveryTotpEnrolment otpauthUri(@jakarta.annotation.Nonnull String otpauthUri) {
     this.otpauthUri = otpauthUri;
     return this;
   }
@@ -123,22 +123,22 @@ public class RecoveryTotpEnrolment {
    * Get otpauthUri
    * @return otpauthUri
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_OTPAUTH_URI)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getOtpauthUri() {
     return otpauthUri;
   }
 
 
   @JsonProperty(JSON_PROPERTY_OTPAUTH_URI)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setOtpauthUri(@jakarta.annotation.Nullable String otpauthUri) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setOtpauthUri(@jakarta.annotation.Nonnull String otpauthUri) {
     this.otpauthUri = otpauthUri;
   }
 
 
-  public RecoveryTotpEnrolment sharedWithEveryHomeHub(@jakarta.annotation.Nullable Boolean sharedWithEveryHomeHub) {
+  public RecoveryTotpEnrolment sharedWithEveryHomeHub(@jakarta.annotation.Nonnull Boolean sharedWithEveryHomeHub) {
     this.sharedWithEveryHomeHub = sharedWithEveryHomeHub;
     return this;
   }
@@ -147,22 +147,22 @@ public class RecoveryTotpEnrolment {
    * Get sharedWithEveryHomeHub
    * @return sharedWithEveryHomeHub
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_SHARED_WITH_EVERY_HOME_HUB)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Boolean getSharedWithEveryHomeHub() {
     return sharedWithEveryHomeHub;
   }
 
 
   @JsonProperty(JSON_PROPERTY_SHARED_WITH_EVERY_HOME_HUB)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSharedWithEveryHomeHub(@jakarta.annotation.Nullable Boolean sharedWithEveryHomeHub) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setSharedWithEveryHomeHub(@jakarta.annotation.Nonnull Boolean sharedWithEveryHomeHub) {
     this.sharedWithEveryHomeHub = sharedWithEveryHomeHub;
   }
 
 
-  public RecoveryTotpEnrolment homeHubs(@jakarta.annotation.Nullable List<String> homeHubs) {
+  public RecoveryTotpEnrolment homeHubs(@jakarta.annotation.Nonnull List<String> homeHubs) {
     this.homeHubs = homeHubs;
     return this;
   }
@@ -179,17 +179,17 @@ public class RecoveryTotpEnrolment {
    * Get homeHubs
    * @return homeHubs
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_HOME_HUBS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public List<String> getHomeHubs() {
     return homeHubs;
   }
 
 
   @JsonProperty(JSON_PROPERTY_HOME_HUBS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setHomeHubs(@jakarta.annotation.Nullable List<String> homeHubs) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setHomeHubs(@jakarta.annotation.Nonnull List<String> homeHubs) {
     this.homeHubs = homeHubs;
   }
 

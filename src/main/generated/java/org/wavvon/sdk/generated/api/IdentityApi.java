@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Refusals  A refused request answers 4xx (or 502/503) with English text, or JSON whose `error` is the text or a code. On a hub advertising the capability `errors.codes`, the response also carries:  - `x-wavvon-error-code`: a fixed code naming the refusal. Codes are   never renamed; translate by code and show the text for a code you do   not know. - `x-wavvon-error-args`: when the refusal names values (a channel name,   a limit), a JSON array of strings, in the order they appear in the   English text, escaped to ASCII.  Browsers may read both headers (`access-control-expose-headers`). A refusal built from another error's own text carries no code.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -32,6 +32,7 @@ import org.wavvon.sdk.generated.model.DeviceKeyRetirement;
 import org.wavvon.sdk.generated.model.DeviceKeys;
 import org.wavvon.sdk.generated.model.FactorProof;
 import java.io.File;
+import org.wavvon.sdk.generated.model.FinishRecoveryPasskeyLookupRequest;
 import org.wavvon.sdk.generated.model.HomeHubList;
 import org.wavvon.sdk.generated.model.ListIdentityDmBlocks200Response;
 import org.wavvon.sdk.generated.model.PairingStatus;
@@ -40,6 +41,11 @@ import org.wavvon.sdk.generated.model.RecoveryCancelAnswer;
 import org.wavvon.sdk.generated.model.RecoveryFriendsBody;
 import org.wavvon.sdk.generated.model.RecoveryGuardians;
 import org.wavvon.sdk.generated.model.RecoveryLookupHit;
+import org.wavvon.sdk.generated.model.RecoveryPasskeyHere;
+import org.wavvon.sdk.generated.model.RecoveryPasskeyLookup;
+import org.wavvon.sdk.generated.model.RecoveryPasskeyLookupStart;
+import org.wavvon.sdk.generated.model.RecoveryPasskeyOptions;
+import org.wavvon.sdk.generated.model.RecoveryPasskeyRegistrationStart;
 import org.wavvon.sdk.generated.model.RecoveryPolicy;
 import org.wavvon.sdk.generated.model.RecoveryRequest;
 import org.wavvon.sdk.generated.model.RecoveryRequestView;
@@ -54,6 +60,12 @@ import org.wavvon.sdk.generated.model.SubmitRecoveryTotpCodeRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.apache.http.HttpEntity;
+import org.apache.http.NameValuePair;
+import org.apache.http.entity.mime.MultipartEntityBuilder;
+import org.apache.http.message.BasicNameValuePair;
+import org.apache.http.client.entity.UrlEncodedFormEntity;
 
 import java.io.InputStream;
 import java.io.ByteArrayInputStream;
@@ -1173,6 +1185,102 @@ public class IdentityApi {
   }
 
   /**
+   * Report the passkey assertion
+   * The page reports the assertion over the lookup&#39;s challenge. Every identity that registered this credential at this hub counts only when the assertion verifies under the public key it registered. An assertion that names nobody answers an empty list and leaves the lookup open (the browser may have offered the wrong passkey first); one that names an identity is kept, and a later report is **409**.
+   * @param token  (required)
+   * @param finishRecoveryPasskeyLookupRequest  (required)
+   * @return RecoveryPasskeyLookup
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryPasskeyLookup finishRecoveryPasskeyLookup(String token, FinishRecoveryPasskeyLookupRequest finishRecoveryPasskeyLookupRequest) throws ApiException {
+    ApiResponse<RecoveryPasskeyLookup> localVarResponse = finishRecoveryPasskeyLookupWithHttpInfo(token, finishRecoveryPasskeyLookupRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Report the passkey assertion
+   * The page reports the assertion over the lookup&#39;s challenge. Every identity that registered this credential at this hub counts only when the assertion verifies under the public key it registered. An assertion that names nobody answers an empty list and leaves the lookup open (the browser may have offered the wrong passkey first); one that names an identity is kept, and a later report is **409**.
+   * @param token  (required)
+   * @param finishRecoveryPasskeyLookupRequest  (required)
+   * @return ApiResponse&lt;RecoveryPasskeyLookup&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryPasskeyLookup> finishRecoveryPasskeyLookupWithHttpInfo(String token, FinishRecoveryPasskeyLookupRequest finishRecoveryPasskeyLookupRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = finishRecoveryPasskeyLookupRequestBuilder(token, finishRecoveryPasskeyLookupRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("finishRecoveryPasskeyLookup", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryPasskeyLookup>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryPasskeyLookup>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryPasskeyLookup>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder finishRecoveryPasskeyLookupRequestBuilder(String token, FinishRecoveryPasskeyLookupRequest finishRecoveryPasskeyLookupRequest) throws ApiException {
+    // verify the required parameter 'token' is set
+    if (token == null) {
+      throw new ApiException(400, "Missing the required parameter 'token' when calling finishRecoveryPasskeyLookup");
+    }
+    // verify the required parameter 'finishRecoveryPasskeyLookupRequest' is set
+    if (finishRecoveryPasskeyLookupRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'finishRecoveryPasskeyLookupRequest' when calling finishRecoveryPasskeyLookup");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/recovery/passkey/lookups/{token}"
+        .replace("{token}", ApiClient.urlEncode(token.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(finishRecoveryPasskeyLookupRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Report a created passkey
    * The page reports the credential, the create clientDataJSON and an assertion over the same challenge, which proves the key is held. One use. **400** when the ceremony was not run for this registration.
    * @param token  (required)
@@ -1874,15 +1982,99 @@ public class IdentityApi {
   }
 
   /**
+   * The lookup&#39;s ceremony options and, once run, what it found
+   * The token is the credential. &#x60;identity_ids&#x60; is null until the page has reported.
+   * @param token  (required)
+   * @return RecoveryPasskeyLookup
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryPasskeyLookup getRecoveryPasskeyLookup(String token) throws ApiException {
+    ApiResponse<RecoveryPasskeyLookup> localVarResponse = getRecoveryPasskeyLookupWithHttpInfo(token);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The lookup&#39;s ceremony options and, once run, what it found
+   * The token is the credential. &#x60;identity_ids&#x60; is null until the page has reported.
+   * @param token  (required)
+   * @return ApiResponse&lt;RecoveryPasskeyLookup&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryPasskeyLookup> getRecoveryPasskeyLookupWithHttpInfo(String token) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getRecoveryPasskeyLookupRequestBuilder(token);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getRecoveryPasskeyLookup", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryPasskeyLookup>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryPasskeyLookup>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryPasskeyLookup>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getRecoveryPasskeyLookupRequestBuilder(String token) throws ApiException {
+    // verify the required parameter 'token' is set
+    if (token == null) {
+      throw new ApiException(400, "Missing the required parameter 'token' when calling getRecoveryPasskeyLookup");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/recovery/passkey/lookups/{token}"
+        .replace("{token}", ApiClient.urlEncode(token.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * What the browser needs to prove a passkey for a request
    * The credentials the policy registers at this hub and the request&#39;s challenge (base64url).
    * @param pubkey  (required)
    * @param requestId  (required)
-   * @return Object
+   * @return RecoveryPasskeyOptions
    * @throws ApiException if fails to make API call
    */
-  public Object getRecoveryPasskeyOptions(String pubkey, String requestId) throws ApiException {
-    ApiResponse<Object> localVarResponse = getRecoveryPasskeyOptionsWithHttpInfo(pubkey, requestId);
+  public RecoveryPasskeyOptions getRecoveryPasskeyOptions(String pubkey, String requestId) throws ApiException {
+    ApiResponse<RecoveryPasskeyOptions> localVarResponse = getRecoveryPasskeyOptionsWithHttpInfo(pubkey, requestId);
     return localVarResponse.getData();
   }
 
@@ -1891,10 +2083,10 @@ public class IdentityApi {
    * The credentials the policy registers at this hub and the request&#39;s challenge (base64url).
    * @param pubkey  (required)
    * @param requestId  (required)
-   * @return ApiResponse&lt;Object&gt;
+   * @return ApiResponse&lt;RecoveryPasskeyOptions&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Object> getRecoveryPasskeyOptionsWithHttpInfo(String pubkey, String requestId) throws ApiException {
+  public ApiResponse<RecoveryPasskeyOptions> getRecoveryPasskeyOptionsWithHttpInfo(String pubkey, String requestId) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getRecoveryPasskeyOptionsRequestBuilder(pubkey, requestId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1908,7 +2100,7 @@ public class IdentityApi {
           throw getApiException("getRecoveryPasskeyOptions", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<Object>(
+          return new ApiResponse<RecoveryPasskeyOptions>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -1918,10 +2110,10 @@ public class IdentityApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<Object>(
+        return new ApiResponse<RecoveryPasskeyOptions>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Object>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryPasskeyOptions>() {})
         );
       } finally {
       }
@@ -2710,11 +2902,11 @@ public class IdentityApi {
    * Passkey credentials registered at this hub
    * Master device only.
    * @param pubkey  (required)
-   * @return List&lt;Object&gt;
+   * @return List&lt;RecoveryPasskeyHere&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<Object> listRecoveryPasskeys(String pubkey) throws ApiException {
-    ApiResponse<List<Object>> localVarResponse = listRecoveryPasskeysWithHttpInfo(pubkey);
+  public List<RecoveryPasskeyHere> listRecoveryPasskeys(String pubkey) throws ApiException {
+    ApiResponse<List<RecoveryPasskeyHere>> localVarResponse = listRecoveryPasskeysWithHttpInfo(pubkey);
     return localVarResponse.getData();
   }
 
@@ -2722,10 +2914,10 @@ public class IdentityApi {
    * Passkey credentials registered at this hub
    * Master device only.
    * @param pubkey  (required)
-   * @return ApiResponse&lt;List&lt;Object&gt;&gt;
+   * @return ApiResponse&lt;List&lt;RecoveryPasskeyHere&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<Object>> listRecoveryPasskeysWithHttpInfo(String pubkey) throws ApiException {
+  public ApiResponse<List<RecoveryPasskeyHere>> listRecoveryPasskeysWithHttpInfo(String pubkey) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listRecoveryPasskeysRequestBuilder(pubkey);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -2739,7 +2931,7 @@ public class IdentityApi {
           throw getApiException("listRecoveryPasskeys", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<Object>>(
+          return new ApiResponse<List<RecoveryPasskeyHere>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -2749,10 +2941,10 @@ public class IdentityApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<Object>>(
+        return new ApiResponse<List<RecoveryPasskeyHere>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Object>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<RecoveryPasskeyHere>>() {})
         );
       } finally {
       }
@@ -3057,7 +3249,7 @@ public class IdentityApi {
 
   /**
    * Open a recovery request; this hub becomes the running hub
-   * Called by the recovering device, which has no session: the request is signed by its new controller key. The hub announces the request to the other home hubs before it starts its clock. **404** without a policy, **409** when the request was made against another head, policy or home hub list, **400** for a bad signature, a clock more than ten minutes off, a controller key the identity already used, or &#x60;running_hub&#x60; not this hub, **429** at three open requests. A cancel that arrived first makes the request &#x60;cancelled&#x60; from the start.
+   * Called by the recovering device, which has no session: the request is signed by its new controller key. The hub announces the request to the other home hubs before it starts its clock. **404** without a policy, **409** when the request was made against another head, policy or home hub list, **400** for a bad signature, a clock more than ten minutes off, a controller key the identity already used, or &#x60;running_hub&#x60; not this hub, **409** when three requests that passed a proof are open (unproven requests hold no place), **429** from the per-IP limiter. A cancel that arrived first makes the request &#x60;cancelled&#x60; from the start.
    * @param pubkey  (required)
    * @param recoveryRequest  (required)
    * @return RecoveryRequestView
@@ -3070,7 +3262,7 @@ public class IdentityApi {
 
   /**
    * Open a recovery request; this hub becomes the running hub
-   * Called by the recovering device, which has no session: the request is signed by its new controller key. The hub announces the request to the other home hubs before it starts its clock. **404** without a policy, **409** when the request was made against another head, policy or home hub list, **400** for a bad signature, a clock more than ten minutes off, a controller key the identity already used, or &#x60;running_hub&#x60; not this hub, **429** at three open requests. A cancel that arrived first makes the request &#x60;cancelled&#x60; from the start.
+   * Called by the recovering device, which has no session: the request is signed by its new controller key. The hub announces the request to the other home hubs before it starts its clock. **404** without a policy, **409** when the request was made against another head, policy or home hub list, **400** for a bad signature, a clock more than ten minutes off, a controller key the identity already used, or &#x60;running_hub&#x60; not this hub, **409** when three requests that passed a proof are open (unproven requests hold no place), **429** from the per-IP limiter. A cancel that arrived first makes the request &#x60;cancelled&#x60; from the start.
    * @param pubkey  (required)
    * @param recoveryRequest  (required)
    * @return ApiResponse&lt;RecoveryRequestView&gt;
@@ -3866,14 +4058,91 @@ public class IdentityApi {
   }
 
   /**
+   * Start finding an identity by its passkey
+   * For the recover screen (identity-recovery-flow.md §1): no session, since whoever recovers has none. Open &#x60;page_url&#x60; in a browser; the hub&#39;s page runs a discoverable-credential ceremony and reports it. Read the result with &#x60;GET&#x60; on the lookup. Capability &#x60;recovery.passkey.lookup&#x60;.
+   * @return RecoveryPasskeyLookupStart
+   * @throws ApiException if fails to make API call
+   */
+  public RecoveryPasskeyLookupStart startRecoveryPasskeyLookup() throws ApiException {
+    ApiResponse<RecoveryPasskeyLookupStart> localVarResponse = startRecoveryPasskeyLookupWithHttpInfo();
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Start finding an identity by its passkey
+   * For the recover screen (identity-recovery-flow.md §1): no session, since whoever recovers has none. Open &#x60;page_url&#x60; in a browser; the hub&#39;s page runs a discoverable-credential ceremony and reports it. Read the result with &#x60;GET&#x60; on the lookup. Capability &#x60;recovery.passkey.lookup&#x60;.
+   * @return ApiResponse&lt;RecoveryPasskeyLookupStart&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<RecoveryPasskeyLookupStart> startRecoveryPasskeyLookupWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = startRecoveryPasskeyLookupRequestBuilder();
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("startRecoveryPasskeyLookup", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<RecoveryPasskeyLookupStart>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<RecoveryPasskeyLookupStart>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryPasskeyLookupStart>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder startRecoveryPasskeyLookupRequestBuilder() throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/recovery/passkey/lookups";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Begin a passkey registration
    * Master device only. Returns a token and the page of this hub to open in a browser (&#x60;/recovery/passkey?registration&#x3D;&lt;token&gt;&#x60;), valid ten minutes. The relying party id is the host of the hub&#39;s public address.
    * @param pubkey  (required)
-   * @return Object
+   * @return RecoveryPasskeyRegistrationStart
    * @throws ApiException if fails to make API call
    */
-  public Object startRecoveryPasskeyRegistration(String pubkey) throws ApiException {
-    ApiResponse<Object> localVarResponse = startRecoveryPasskeyRegistrationWithHttpInfo(pubkey);
+  public RecoveryPasskeyRegistrationStart startRecoveryPasskeyRegistration(String pubkey) throws ApiException {
+    ApiResponse<RecoveryPasskeyRegistrationStart> localVarResponse = startRecoveryPasskeyRegistrationWithHttpInfo(pubkey);
     return localVarResponse.getData();
   }
 
@@ -3881,10 +4150,10 @@ public class IdentityApi {
    * Begin a passkey registration
    * Master device only. Returns a token and the page of this hub to open in a browser (&#x60;/recovery/passkey?registration&#x3D;&lt;token&gt;&#x60;), valid ten minutes. The relying party id is the host of the hub&#39;s public address.
    * @param pubkey  (required)
-   * @return ApiResponse&lt;Object&gt;
+   * @return ApiResponse&lt;RecoveryPasskeyRegistrationStart&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Object> startRecoveryPasskeyRegistrationWithHttpInfo(String pubkey) throws ApiException {
+  public ApiResponse<RecoveryPasskeyRegistrationStart> startRecoveryPasskeyRegistrationWithHttpInfo(String pubkey) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = startRecoveryPasskeyRegistrationRequestBuilder(pubkey);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -3898,7 +4167,7 @@ public class IdentityApi {
           throw getApiException("startRecoveryPasskeyRegistration", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<Object>(
+          return new ApiResponse<RecoveryPasskeyRegistrationStart>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -3908,10 +4177,10 @@ public class IdentityApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<Object>(
+        return new ApiResponse<RecoveryPasskeyRegistrationStart>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Object>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RecoveryPasskeyRegistrationStart>() {})
         );
       } finally {
       }
