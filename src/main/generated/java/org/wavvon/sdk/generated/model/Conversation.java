@@ -26,7 +26,9 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -38,6 +40,7 @@ import org.wavvon.sdk.generated.ApiClient;
   Conversation.JSON_PROPERTY_ID,
   Conversation.JSON_PROPERTY_CONV_TYPE,
   Conversation.JSON_PROPERTY_MEMBERS,
+  Conversation.JSON_PROPERTY_MEMBER_NAMES,
   Conversation.JSON_PROPERTY_CREATED_AT,
   Conversation.JSON_PROPERTY_LAST_ACTIVITY_AT
 })
@@ -54,6 +57,10 @@ public class Conversation {
   public static final String JSON_PROPERTY_MEMBERS = "members";
   @jakarta.annotation.Nonnull
   private List<String> members = new ArrayList<>();
+
+  public static final String JSON_PROPERTY_MEMBER_NAMES = "member_names";
+  @jakarta.annotation.Nullable
+  private Map<String, String> memberNames = new HashMap<>();
 
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
   @jakarta.annotation.Nonnull
@@ -146,6 +153,38 @@ public class Conversation {
   }
 
 
+  public Conversation memberNames(@jakarta.annotation.Nullable Map<String, String> memberNames) {
+    this.memberNames = memberNames;
+    return this;
+  }
+
+  public Conversation putMemberNamesItem(String key, String memberNamesItem) {
+    if (this.memberNames == null) {
+      this.memberNames = new HashMap<>();
+    }
+    this.memberNames.put(key, memberNamesItem);
+    return this;
+  }
+
+  /**
+   * Name of each member this hub knows one for, by key: their name here, else the one their own hub delivered with a message. Absent on older hubs.
+   * @return memberNames
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_MEMBER_NAMES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Map<String, String> getMemberNames() {
+    return memberNames;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_MEMBER_NAMES)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setMemberNames(@jakarta.annotation.Nullable Map<String, String> memberNames) {
+    this.memberNames = memberNames;
+  }
+
+
   public Conversation createdAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
     return this;
@@ -209,13 +248,14 @@ public class Conversation {
     return Objects.equals(this.id, conversation.id) &&
         Objects.equals(this.convType, conversation.convType) &&
         Objects.equals(this.members, conversation.members) &&
+        Objects.equals(this.memberNames, conversation.memberNames) &&
         Objects.equals(this.createdAt, conversation.createdAt) &&
         Objects.equals(this.lastActivityAt, conversation.lastActivityAt);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, convType, members, createdAt, lastActivityAt);
+    return Objects.hash(id, convType, members, memberNames, createdAt, lastActivityAt);
   }
 
   @Override
@@ -225,6 +265,7 @@ public class Conversation {
     sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    convType: ").append(toIndentedString(convType)).append("\n");
     sb.append("    members: ").append(toIndentedString(members)).append("\n");
+    sb.append("    memberNames: ").append(toIndentedString(memberNames)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
     sb.append("    lastActivityAt: ").append(toIndentedString(lastActivityAt)).append("\n");
     sb.append("}");
@@ -290,6 +331,15 @@ public class Conversation {
         joiner.add(String.format("%smembers%s%s=%s", prefix, suffix,
             "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
             ApiClient.urlEncode(ApiClient.valueToString(getMembers().get(i)))));
+      }
+    }
+
+    // add `member_names` to the URL query string
+    if (getMemberNames() != null) {
+      for (String _key : getMemberNames().keySet()) {
+        joiner.add(String.format("%smember_names%s%s=%s", prefix, suffix,
+            "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, _key, containerSuffix),
+            getMemberNames().get(_key), ApiClient.urlEncode(ApiClient.valueToString(getMemberNames().get(_key)))));
       }
     }
 

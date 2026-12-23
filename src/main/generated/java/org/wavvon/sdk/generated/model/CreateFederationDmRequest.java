@@ -42,6 +42,7 @@ import org.wavvon.sdk.generated.ApiClient;
   CreateFederationDmRequest.JSON_PROPERTY_CONVERSATION_ID,
   CreateFederationDmRequest.JSON_PROPERTY_CONV_TYPE,
   CreateFederationDmRequest.JSON_PROPERTY_SENDER,
+  CreateFederationDmRequest.JSON_PROPERTY_SENDER_NAME,
   CreateFederationDmRequest.JSON_PROPERTY_MEMBERS,
   CreateFederationDmRequest.JSON_PROPERTY_CONTENT,
   CreateFederationDmRequest.JSON_PROPERTY_ATTACHMENTS,
@@ -69,6 +70,10 @@ public class CreateFederationDmRequest {
   public static final String JSON_PROPERTY_SENDER = "sender";
   @jakarta.annotation.Nonnull
   private String sender;
+
+  public static final String JSON_PROPERTY_SENDER_NAME = "sender_name";
+  @jakarta.annotation.Nullable
+  private String senderName;
 
   public static final String JSON_PROPERTY_MEMBERS = "members";
   @jakarta.annotation.Nonnull
@@ -202,6 +207,30 @@ public class CreateFederationDmRequest {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setSender(@jakarta.annotation.Nonnull String sender) {
     this.sender = sender;
+  }
+
+
+  public CreateFederationDmRequest senderName(@jakarta.annotation.Nullable String senderName) {
+    this.senderName = senderName;
+    return this;
+  }
+
+  /**
+   * The sender&#39;s name on the sending hub, shown where the sender has none on the receiving one. A claim of the sending hub, not signed by the sender.
+   * @return senderName
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_SENDER_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getSenderName() {
+    return senderName;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_SENDER_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setSenderName(@jakarta.annotation.Nullable String senderName) {
+    this.senderName = senderName;
   }
 
 
@@ -453,6 +482,7 @@ public class CreateFederationDmRequest {
         Objects.equals(this.conversationId, createFederationDmRequest.conversationId) &&
         Objects.equals(this.convType, createFederationDmRequest.convType) &&
         Objects.equals(this.sender, createFederationDmRequest.sender) &&
+        Objects.equals(this.senderName, createFederationDmRequest.senderName) &&
         Objects.equals(this.members, createFederationDmRequest.members) &&
         Objects.equals(this.content, createFederationDmRequest.content) &&
         Objects.equals(this.attachments, createFederationDmRequest.attachments) &&
@@ -466,7 +496,7 @@ public class CreateFederationDmRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(messageId, conversationId, convType, sender, members, content, attachments, signature, createdAt, encryptedEnvelope, senderHubUrl, signerCert, mirror);
+    return Objects.hash(messageId, conversationId, convType, sender, senderName, members, content, attachments, signature, createdAt, encryptedEnvelope, senderHubUrl, signerCert, mirror);
   }
 
   @Override
@@ -477,6 +507,7 @@ public class CreateFederationDmRequest {
     sb.append("    conversationId: ").append(toIndentedString(conversationId)).append("\n");
     sb.append("    convType: ").append(toIndentedString(convType)).append("\n");
     sb.append("    sender: ").append(toIndentedString(sender)).append("\n");
+    sb.append("    senderName: ").append(toIndentedString(senderName)).append("\n");
     sb.append("    members: ").append(toIndentedString(members)).append("\n");
     sb.append("    content: ").append(toIndentedString(content)).append("\n");
     sb.append("    attachments: ").append(toIndentedString(attachments)).append("\n");
@@ -551,6 +582,11 @@ public class CreateFederationDmRequest {
     // add `sender` to the URL query string
     if (getSender() != null) {
       joiner.add(String.format("%ssender%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSender()))));
+    }
+
+    // add `sender_name` to the URL query string
+    if (getSenderName() != null) {
+      joiner.add(String.format("%ssender_name%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSenderName()))));
     }
 
     // add `members` to the URL query string

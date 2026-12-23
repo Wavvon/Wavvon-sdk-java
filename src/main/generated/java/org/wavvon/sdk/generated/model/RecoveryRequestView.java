@@ -42,6 +42,7 @@ import org.wavvon.sdk.generated.ApiClient;
   RecoveryRequestView.JSON_PROPERTY_REQUEST_HASH,
   RecoveryRequestView.JSON_PROPERTY_STATE,
   RecoveryRequestView.JSON_PROPERTY_LOCKED,
+  RecoveryRequestView.JSON_PROPERTY_EARLIER,
   RecoveryRequestView.JSON_PROPERTY_THRESHOLD,
   RecoveryRequestView.JSON_PROPERTY_FACTOR_COUNT,
   RecoveryRequestView.JSON_PROPERTY_WAIT_SECONDS,
@@ -70,6 +71,10 @@ public class RecoveryRequestView {
   public static final String JSON_PROPERTY_LOCKED = "locked";
   @jakarta.annotation.Nonnull
   private Boolean locked;
+
+  public static final String JSON_PROPERTY_EARLIER = "earlier";
+  @jakarta.annotation.Nullable
+  private Boolean earlier;
 
   public static final String JSON_PROPERTY_THRESHOLD = "threshold";
   @jakarta.annotation.Nonnull
@@ -210,13 +215,37 @@ public class RecoveryRequestView {
   }
 
 
+  public RecoveryRequestView earlier(@jakarta.annotation.Nullable Boolean earlier) {
+    this.earlier = earlier;
+    return this;
+  }
+
+  /**
+   * The request starts from a policy that was replaced since (capability &#x60;recovery.anchored&#x60;): every guardian is needed. Absent on older hubs.
+   * @return earlier
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_EARLIER)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getEarlier() {
+    return earlier;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_EARLIER)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setEarlier(@jakarta.annotation.Nullable Boolean earlier) {
+    this.earlier = earlier;
+  }
+
+
   public RecoveryRequestView threshold(@jakarta.annotation.Nonnull Integer threshold) {
     this.threshold = threshold;
     return this;
   }
 
   /**
-   * Get threshold
+   * How many guardians this request needs: the policy&#39;s K, or all of them when &#x60;earlier&#x60;.
    * @return threshold
    */
   @jakarta.annotation.Nonnull
@@ -482,6 +511,7 @@ public class RecoveryRequestView {
         Objects.equals(this.requestHash, recoveryRequestView.requestHash) &&
         Objects.equals(this.state, recoveryRequestView.state) &&
         Objects.equals(this.locked, recoveryRequestView.locked) &&
+        Objects.equals(this.earlier, recoveryRequestView.earlier) &&
         Objects.equals(this.threshold, recoveryRequestView.threshold) &&
         Objects.equals(this.factorCount, recoveryRequestView.factorCount) &&
         Objects.equals(this.waitSeconds, recoveryRequestView.waitSeconds) &&
@@ -496,7 +526,7 @@ public class RecoveryRequestView {
 
   @Override
   public int hashCode() {
-    return Objects.hash(request, requestHash, state, locked, threshold, factorCount, waitSeconds, clockStartedAt, waitEndsAt, expiresAt, provenFactorIds, webauthnChallenge, vouch, proofs);
+    return Objects.hash(request, requestHash, state, locked, earlier, threshold, factorCount, waitSeconds, clockStartedAt, waitEndsAt, expiresAt, provenFactorIds, webauthnChallenge, vouch, proofs);
   }
 
   @Override
@@ -507,6 +537,7 @@ public class RecoveryRequestView {
     sb.append("    requestHash: ").append(toIndentedString(requestHash)).append("\n");
     sb.append("    state: ").append(toIndentedString(state)).append("\n");
     sb.append("    locked: ").append(toIndentedString(locked)).append("\n");
+    sb.append("    earlier: ").append(toIndentedString(earlier)).append("\n");
     sb.append("    threshold: ").append(toIndentedString(threshold)).append("\n");
     sb.append("    factorCount: ").append(toIndentedString(factorCount)).append("\n");
     sb.append("    waitSeconds: ").append(toIndentedString(waitSeconds)).append("\n");
@@ -582,6 +613,11 @@ public class RecoveryRequestView {
     // add `locked` to the URL query string
     if (getLocked() != null) {
       joiner.add(String.format("%slocked%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getLocked()))));
+    }
+
+    // add `earlier` to the URL query string
+    if (getEarlier() != null) {
+      joiner.add(String.format("%searlier%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getEarlier()))));
     }
 
     // add `threshold` to the URL query string

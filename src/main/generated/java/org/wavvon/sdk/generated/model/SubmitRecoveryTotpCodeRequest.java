@@ -34,7 +34,8 @@ import org.wavvon.sdk.generated.ApiClient;
  */
 @JsonPropertyOrder({
   SubmitRecoveryTotpCodeRequest.JSON_PROPERTY_FACTOR_ID,
-  SubmitRecoveryTotpCodeRequest.JSON_PROPERTY_CODE
+  SubmitRecoveryTotpCodeRequest.JSON_PROPERTY_CODE,
+  SubmitRecoveryTotpCodeRequest.JSON_PROPERTY_SIGNATURE
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class SubmitRecoveryTotpCodeRequest {
@@ -45,6 +46,10 @@ public class SubmitRecoveryTotpCodeRequest {
   public static final String JSON_PROPERTY_CODE = "code";
   @jakarta.annotation.Nonnull
   private String code;
+
+  public static final String JSON_PROPERTY_SIGNATURE = "signature";
+  @jakarta.annotation.Nonnull
+  private String signature;
 
   public SubmitRecoveryTotpCodeRequest() { 
   }
@@ -97,6 +102,30 @@ public class SubmitRecoveryTotpCodeRequest {
   }
 
 
+  public SubmitRecoveryTotpCodeRequest signature(@jakarta.annotation.Nonnull String signature) {
+    this.signature = signature;
+    return this;
+  }
+
+  /**
+   * Hex Ed25519 signature by the request&#39;s new controller key.
+   * @return signature
+   */
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_SIGNATURE)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public String getSignature() {
+    return signature;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_SIGNATURE)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setSignature(@jakarta.annotation.Nonnull String signature) {
+    this.signature = signature;
+  }
+
+
   /**
    * Return true if this submitRecoveryTotpCode_request object is equal to o.
    */
@@ -110,12 +139,13 @@ public class SubmitRecoveryTotpCodeRequest {
     }
     SubmitRecoveryTotpCodeRequest submitRecoveryTotpCodeRequest = (SubmitRecoveryTotpCodeRequest) o;
     return Objects.equals(this.factorId, submitRecoveryTotpCodeRequest.factorId) &&
-        Objects.equals(this.code, submitRecoveryTotpCodeRequest.code);
+        Objects.equals(this.code, submitRecoveryTotpCodeRequest.code) &&
+        Objects.equals(this.signature, submitRecoveryTotpCodeRequest.signature);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(factorId, code);
+    return Objects.hash(factorId, code, signature);
   }
 
   @Override
@@ -124,6 +154,7 @@ public class SubmitRecoveryTotpCodeRequest {
     sb.append("class SubmitRecoveryTotpCodeRequest {\n");
     sb.append("    factorId: ").append(toIndentedString(factorId)).append("\n");
     sb.append("    code: ").append(toIndentedString(code)).append("\n");
+    sb.append("    signature: ").append(toIndentedString(signature)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -179,6 +210,11 @@ public class SubmitRecoveryTotpCodeRequest {
     // add `code` to the URL query string
     if (getCode() != null) {
       joiner.add(String.format("%scode%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCode()))));
+    }
+
+    // add `signature` to the URL query string
+    if (getSignature() != null) {
+      joiner.add(String.format("%ssignature%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSignature()))));
     }
 
     return joiner.toString();
