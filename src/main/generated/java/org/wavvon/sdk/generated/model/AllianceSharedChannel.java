@@ -39,7 +39,8 @@ import org.wavvon.sdk.generated.ApiClient;
   AllianceSharedChannel.JSON_PROPERTY_HUB_NAME,
   AllianceSharedChannel.JSON_PROPERTY_CHANNEL_TYPE,
   AllianceSharedChannel.JSON_PROPERTY_PARENT_ID,
-  AllianceSharedChannel.JSON_PROPERTY_IS_CATEGORY
+  AllianceSharedChannel.JSON_PROPERTY_IS_CATEGORY,
+  AllianceSharedChannel.JSON_PROPERTY_UNREACHABLE
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class AllianceSharedChannel {
@@ -70,6 +71,10 @@ public class AllianceSharedChannel {
   public static final String JSON_PROPERTY_IS_CATEGORY = "is_category";
   @jakarta.annotation.Nonnull
   private Boolean isCategory;
+
+  public static final String JSON_PROPERTY_UNREACHABLE = "unreachable";
+  @jakarta.annotation.Nullable
+  private Boolean unreachable;
 
   public AllianceSharedChannel() { 
   }
@@ -242,6 +247,30 @@ public class AllianceSharedChannel {
   }
 
 
+  public AllianceSharedChannel unreachable(@jakarta.annotation.Nullable Boolean unreachable) {
+    this.unreachable = unreachable;
+    return this;
+  }
+
+  /**
+   * True when the owning hub did not answer: the entry is the last list it gave, and the channel cannot be used until it answers again (a relayed call for it answers 502 &#x60;alliance_owner_unreachable&#x60;). Absent means false; hubs before 0.13 never send it (Wavvon-server#729).
+   * @return unreachable
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_UNREACHABLE)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getUnreachable() {
+    return unreachable;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_UNREACHABLE)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setUnreachable(@jakarta.annotation.Nullable Boolean unreachable) {
+    this.unreachable = unreachable;
+  }
+
+
   /**
    * Return true if this AllianceSharedChannel object is equal to o.
    */
@@ -260,12 +289,13 @@ public class AllianceSharedChannel {
         Objects.equals(this.hubName, allianceSharedChannel.hubName) &&
         Objects.equals(this.channelType, allianceSharedChannel.channelType) &&
         Objects.equals(this.parentId, allianceSharedChannel.parentId) &&
-        Objects.equals(this.isCategory, allianceSharedChannel.isCategory);
+        Objects.equals(this.isCategory, allianceSharedChannel.isCategory) &&
+        Objects.equals(this.unreachable, allianceSharedChannel.unreachable);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(channelId, channelName, hubPublicKey, hubName, channelType, parentId, isCategory);
+    return Objects.hash(channelId, channelName, hubPublicKey, hubName, channelType, parentId, isCategory, unreachable);
   }
 
   @Override
@@ -279,6 +309,7 @@ public class AllianceSharedChannel {
     sb.append("    channelType: ").append(toIndentedString(channelType)).append("\n");
     sb.append("    parentId: ").append(toIndentedString(parentId)).append("\n");
     sb.append("    isCategory: ").append(toIndentedString(isCategory)).append("\n");
+    sb.append("    unreachable: ").append(toIndentedString(unreachable)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -359,6 +390,11 @@ public class AllianceSharedChannel {
     // add `is_category` to the URL query string
     if (getIsCategory() != null) {
       joiner.add(String.format("%sis_category%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIsCategory()))));
+    }
+
+    // add `unreachable` to the URL query string
+    if (getUnreachable() != null) {
+      joiner.add(String.format("%sunreachable%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUnreachable()))));
     }
 
     return joiner.toString();
