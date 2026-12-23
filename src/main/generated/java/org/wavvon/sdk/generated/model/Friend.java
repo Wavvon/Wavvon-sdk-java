@@ -113,7 +113,7 @@ public class Friend {
   }
 
   /**
-   * Get hubUrl
+   * Where the person can be reached, when known: for a request received from another hub, the home hub it came from.
    * @return hubUrl
    */
   @jakarta.annotation.Nullable

@@ -167,7 +167,7 @@ public class FriendsApi {
 
   /**
    * Send a friend request
-   * 
+   * Stored here as pending and queued to the home hubs of both people (&#x60;POST /federation/friends&#x60;): the recipient sees it on their own home hubs. Asking someone whose request to you is pending accepts it. When this hub holds no home hub list for the person and no &#x60;hub_url&#x60; is given, the request stays on this hub. Asking again refreshes the stored &#x60;hub_url&#x60; and name. Hubs before 0.13 record a request with a &#x60;hub_url&#x60; as accepted at once, on the sender&#39;s side only (Wavvon-server#733).
    * @param createFriendRequest  (required)
    * @throws ApiException if fails to make API call
    */
@@ -177,7 +177,7 @@ public class FriendsApi {
 
   /**
    * Send a friend request
-   * 
+   * Stored here as pending and queued to the home hubs of both people (&#x60;POST /federation/friends&#x60;): the recipient sees it on their own home hubs. Asking someone whose request to you is pending accepts it. When this hub holds no home hub list for the person and no &#x60;hub_url&#x60; is given, the request stays on this hub. Asking again refreshes the stored &#x60;hub_url&#x60; and name. Hubs before 0.13 record a request with a &#x60;hub_url&#x60; as accepted at once, on the sender&#39;s side only (Wavvon-server#733).
    * @param createFriendRequest  (required)
    * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call

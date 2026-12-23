@@ -84,7 +84,7 @@ public class CreateFriendRequest {
   }
 
   /**
-   * Required for federated (cross-hub) friends
+   * A hub where the person was met: their home hub list is read from it when this hub does not hold it, and it is kept as their address.
    * @return hubUrl
    */
   @jakarta.annotation.Nullable

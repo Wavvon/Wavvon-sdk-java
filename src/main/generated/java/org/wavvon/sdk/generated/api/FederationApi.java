@@ -34,6 +34,7 @@ import org.wavvon.sdk.generated.model.CreateFederationEventRequest;
 import org.wavvon.sdk.generated.model.CreateFederationForumChannelPostReactionRequest;
 import org.wavvon.sdk.generated.model.CreateFederationForumChannelPostReplyRequest;
 import org.wavvon.sdk.generated.model.CreateFederationForumChannelPostRequest;
+import org.wavvon.sdk.generated.model.CreateFederationFriendOpRequest;
 import org.wavvon.sdk.generated.model.CreateFederationPollRequest;
 import org.wavvon.sdk.generated.model.DeleteAdminBanlistSourcesRequest;
 import org.wavvon.sdk.generated.model.DeleteFederationAllianceMemberRequest;
@@ -1116,6 +1117,87 @@ public class FederationApi {
 
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createFederationForumChannelPostReactionRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Receive a friend operation from a peer hub
+   * Called hub-to-hub with a peer token. &#x60;kind&#x60; is &#x60;request&#x60; (the requester asked the target), &#x60;accept&#x60; (the target accepted) or &#x60;remove&#x60; (the requester removed the friendship). Applied only when this hub holds the home hub list of one of the two people (404 otherwise), and only when &#x60;actor_hub_url&#x60; is on the acting person&#39;s signed home hub list and is the calling hub (403 otherwise; 502 when that hub cannot be reached to check). The sending hub queues it until it gets an answer (Wavvon-server#733).
+   * @param createFederationFriendOpRequest  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void createFederationFriendOp(CreateFederationFriendOpRequest createFederationFriendOpRequest) throws ApiException {
+    createFederationFriendOpWithHttpInfo(createFederationFriendOpRequest);
+  }
+
+  /**
+   * Receive a friend operation from a peer hub
+   * Called hub-to-hub with a peer token. &#x60;kind&#x60; is &#x60;request&#x60; (the requester asked the target), &#x60;accept&#x60; (the target accepted) or &#x60;remove&#x60; (the requester removed the friendship). Applied only when this hub holds the home hub list of one of the two people (404 otherwise), and only when &#x60;actor_hub_url&#x60; is on the acting person&#39;s signed home hub list and is the calling hub (403 otherwise; 502 when that hub cannot be reached to check). The sending hub queues it until it gets an answer (Wavvon-server#733).
+   * @param createFederationFriendOpRequest  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> createFederationFriendOpWithHttpInfo(CreateFederationFriendOpRequest createFederationFriendOpRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createFederationFriendOpRequestBuilder(createFederationFriendOpRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createFederationFriendOp", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createFederationFriendOpRequestBuilder(CreateFederationFriendOpRequest createFederationFriendOpRequest) throws ApiException {
+    // verify the required parameter 'createFederationFriendOpRequest' is set
+    if (createFederationFriendOpRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'createFederationFriendOpRequest' when calling createFederationFriendOp");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/friends";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createFederationFriendOpRequest);
       localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
