@@ -424,6 +424,9 @@ record RecoveryEvidence(
           "a recovery carries exactly the home hub list and the policy it used");
     }
     validatePolicy(policy);
+    if (!prev.anchorsPolicy(policyHash)) {
+      throw new ControlChainException("the record it extends does not carry that policy");
+    }
     if (!prev.signedRecordIsLive(
         policy.controlSeq(), policySigningBytes(policy), policy.signature())) {
       throw new ControlChainException("the recovery policy is not live in the previous era");

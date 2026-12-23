@@ -151,6 +151,11 @@ public final class ControlChain {
     return controlSeq == sequence() || head().carriedSubkeys().contains(subkey);
   }
 
+  /** Whether the head carries this policy: only then can a recovery that extends it use it. */
+  boolean anchorsPolicy(String policyHash) {
+    return head().carriedRecords().contains(policyHash);
+  }
+
   /** A record signed by the controller of {@code controlSeq} that is live at the head. */
   boolean signedRecordIsLive(long controlSeq, byte[] signingBytes, String signatureHex) {
     if (signatureHex == null || !controllerSigned(controlSeq, signingBytes, signatureHex)) {
@@ -328,8 +333,9 @@ public final class ControlChain {
   record Comparison(Verdict verdict, long at) {}
 
   /**
-   * The fork rule (identity-control.md §6): when either record is a recovery the lower record hash
-   * wins everywhere; two transfers are an identity conflict. Both must extend the same head.
+   * The fork rule (identity-control.md §6): a recovery wins over a transfer, the lower record hash
+   * decides between two recoveries, and two transfers are an identity conflict. Both must extend
+   * the same head.
    */
   static ForkOutcome forkWinner(ControlRecord a, ControlRecord b) {
     if (!Objects.equals(a.identityId(), b.identityId())
@@ -342,6 +348,11 @@ public final class ControlChain {
     if (ha.equals(hb)) return ForkOutcome.SAME;
     if (!ControlKind.RECOVERY.equals(a.kind()) && !ControlKind.RECOVERY.equals(b.kind())) {
       return ForkOutcome.CONFLICT;
+    }
+    if (!Objects.equals(a.kind(), b.kind())) {
+      return ControlKind.RECOVERY.equals(a.kind())
+          ? ForkOutcome.KEEP_FIRST
+          : ForkOutcome.KEEP_SECOND;
     }
     return ha.compareTo(hb) < 0 ? ForkOutcome.KEEP_FIRST : ForkOutcome.KEEP_SECOND;
   }

@@ -104,7 +104,7 @@ public class CreateConversationRequest {
   }
 
   /**
-   * Get memberHubs
+   * Member key to the URL of the hub where they were met. For a conversation that already exists it only fills in a missing address.
    * @return memberHubs
    */
   @jakarta.annotation.Nullable

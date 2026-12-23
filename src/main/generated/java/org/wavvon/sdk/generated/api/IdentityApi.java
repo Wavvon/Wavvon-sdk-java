@@ -38,6 +38,7 @@ import org.wavvon.sdk.generated.model.ListIdentityDmBlocks200Response;
 import org.wavvon.sdk.generated.model.PairingStatus;
 import org.wavvon.sdk.generated.model.RecoveryCancel;
 import org.wavvon.sdk.generated.model.RecoveryCancelAnswer;
+import org.wavvon.sdk.generated.model.RecoveryEarlier;
 import org.wavvon.sdk.generated.model.RecoveryFriendsBody;
 import org.wavvon.sdk.generated.model.RecoveryGuardians;
 import org.wavvon.sdk.generated.model.RecoveryLookupHit;
@@ -128,7 +129,7 @@ public class IdentityApi {
 
   /**
    * The master stops a recovery request
-   * Signed by the head&#39;s controller key: only the master cancels. Any home hub takes it and forwards it to the others, the running hub included. A cancel for a request this hub has not heard of yet is kept, so the request is born cancelled. **409** when the request is locked (every guardian proven): \&quot;This recovery used all your guardians and cannot be cancelled.\&quot;
+   * Signed by the head&#39;s controller key: only the master cancels. Any home hub takes it and forwards it to the others, the running hub included. A cancel for a request this hub has not heard of yet is kept, so the request is born cancelled. **409** when the request is locked (every guardian proven): \&quot;This recovery used all your guardians and cannot be cancelled.\&quot; Also **409** for a request that starts from a policy replaced since, which needs every guardian.
    * @param pubkey  (required)
    * @param recoveryCancel  (required)
    * @return RecoveryCancelAnswer
@@ -141,7 +142,7 @@ public class IdentityApi {
 
   /**
    * The master stops a recovery request
-   * Signed by the head&#39;s controller key: only the master cancels. Any home hub takes it and forwards it to the others, the running hub included. A cancel for a request this hub has not heard of yet is kept, so the request is born cancelled. **409** when the request is locked (every guardian proven): \&quot;This recovery used all your guardians and cannot be cancelled.\&quot;
+   * Signed by the head&#39;s controller key: only the master cancels. Any home hub takes it and forwards it to the others, the running hub included. A cancel for a request this hub has not heard of yet is kept, so the request is born cancelled. **409** when the request is locked (every guardian proven): \&quot;This recovery used all your guardians and cannot be cancelled.\&quot; Also **409** for a request that starts from a policy replaced since, which needs every guardian.
    * @param pubkey  (required)
    * @param recoveryCancel  (required)
    * @return ApiResponse&lt;RecoveryCancelAnswer&gt;
@@ -673,7 +674,7 @@ public class IdentityApi {
 
   /**
    * Publish a controller-signed home-hub list
-   * Unauthenticated on purpose: a client publishes the same designation to every hub in the list it just signed, and holds a session with at most one of them. The signature is what makes it safe — you can only write your own designation, one row per identity, and only forward (&#x60;sequence&#x60; must exceed the stored one). It is verified against the control chain this hub holds (**409** when it holds none). A hub never lists itself: every entry is the user&#39;s own choice.  **403** when this hub has never met the identity: no member carries it. Such a row could never be read — the lookup starts from a member — so it was only ever a way for a stranger to leave rows behind.
+   * Unauthenticated on purpose: a client publishes the same designation to every hub in the list it just signed, and holds a session with at most one of them. The list has at most 16 hubs. The signature is what makes it safe — you can only write your own designation, one row per identity, and only forward (&#x60;sequence&#x60; must exceed the stored one). It is verified against the control chain this hub holds (**409** when it holds none). A hub never lists itself: every entry is the user&#39;s own choice.  **403** when this hub has never met the identity: no member carries it. Such a row could never be read — the lookup starts from a member — so it was only ever a way for a stranger to leave rows behind.
    * @param pubkey  (required)
    * @param createIdentityDesignationRequest  (required)
    * @throws ApiException if fails to make API call
@@ -684,7 +685,7 @@ public class IdentityApi {
 
   /**
    * Publish a controller-signed home-hub list
-   * Unauthenticated on purpose: a client publishes the same designation to every hub in the list it just signed, and holds a session with at most one of them. The signature is what makes it safe — you can only write your own designation, one row per identity, and only forward (&#x60;sequence&#x60; must exceed the stored one). It is verified against the control chain this hub holds (**409** when it holds none). A hub never lists itself: every entry is the user&#39;s own choice.  **403** when this hub has never met the identity: no member carries it. Such a row could never be read — the lookup starts from a member — so it was only ever a way for a stranger to leave rows behind.
+   * Unauthenticated on purpose: a client publishes the same designation to every hub in the list it just signed, and holds a session with at most one of them. The list has at most 16 hubs. The signature is what makes it safe — you can only write your own designation, one row per identity, and only forward (&#x60;sequence&#x60; must exceed the stored one). It is verified against the control chain this hub holds (**409** when it holds none). A hub never lists itself: every entry is the user&#39;s own choice.  **403** when this hub has never met the identity: no member carries it. Such a row could never be read — the lookup starts from a member — so it was only ever a way for a stranger to leave rows behind.
    * @param pubkey  (required)
    * @param createIdentityDesignationRequest  (required)
    * @return ApiResponse&lt;Void&gt;
@@ -2654,6 +2655,90 @@ public class IdentityApi {
   }
 
   /**
+   * Policies a recovery may still start from after a change
+   * For 30 days after a transfer, a new policy, a new home hub list or the end of the membership, a recovery can start from what was set before it, with **every** guardian of that policy proven (identity-recovery-flow.md §4). Newest first, empty when there is none. Public like the policy itself. Capability &#x60;recovery.anchored&#x60;.
+   * @param pubkey  (required)
+   * @return List&lt;RecoveryEarlier&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<RecoveryEarlier> listEarlierRecoveryPolicies(String pubkey) throws ApiException {
+    ApiResponse<List<RecoveryEarlier>> localVarResponse = listEarlierRecoveryPoliciesWithHttpInfo(pubkey);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Policies a recovery may still start from after a change
+   * For 30 days after a transfer, a new policy, a new home hub list or the end of the membership, a recovery can start from what was set before it, with **every** guardian of that policy proven (identity-recovery-flow.md §4). Newest first, empty when there is none. Public like the policy itself. Capability &#x60;recovery.anchored&#x60;.
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;List&lt;RecoveryEarlier&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<RecoveryEarlier>> listEarlierRecoveryPoliciesWithHttpInfo(String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listEarlierRecoveryPoliciesRequestBuilder(pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listEarlierRecoveryPolicies", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<RecoveryEarlier>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<RecoveryEarlier>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<RecoveryEarlier>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listEarlierRecoveryPoliciesRequestBuilder(String pubkey) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling listEarlierRecoveryPolicies");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/earlier"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * List devices linked to an identity
    * 
    * @param pubkey  (required)
@@ -3068,7 +3153,7 @@ public class IdentityApi {
 
   /**
    * Find identities by the public key of their recovery phrase
-   * For a device that holds only the words (identity-recovery-flow.md §1, step 1). The policy is public already. Capability &#x60;recovery.guardians&#x60;.
+   * For a device that holds only the words (identity-recovery-flow.md §1, step 1). The policy is public already. It also finds an identity by a policy a recovery may still start from (&#x60;GET /identity/{pubkey}/recovery/earlier&#x60;). Capability &#x60;recovery.guardians&#x60;.
    * @param phrasePubkey 64 hex characters, the Ed25519 half of the phrase key. (required)
    * @return List&lt;RecoveryLookupHit&gt;
    * @throws ApiException if fails to make API call
@@ -3080,7 +3165,7 @@ public class IdentityApi {
 
   /**
    * Find identities by the public key of their recovery phrase
-   * For a device that holds only the words (identity-recovery-flow.md §1, step 1). The policy is public already. Capability &#x60;recovery.guardians&#x60;.
+   * For a device that holds only the words (identity-recovery-flow.md §1, step 1). The policy is public already. It also finds an identity by a policy a recovery may still start from (&#x60;GET /identity/{pubkey}/recovery/earlier&#x60;). Capability &#x60;recovery.guardians&#x60;.
    * @param phrasePubkey 64 hex characters, the Ed25519 half of the phrase key. (required)
    * @return ApiResponse&lt;List&lt;RecoveryLookupHit&gt;&gt;
    * @throws ApiException if fails to make API call
@@ -3249,7 +3334,7 @@ public class IdentityApi {
 
   /**
    * Open a recovery request; this hub becomes the running hub
-   * Called by the recovering device, which has no session: the request is signed by its new controller key. The hub announces the request to the other home hubs before it starts its clock. **404** without a policy, **409** when the request was made against another head, policy or home hub list, **400** for a bad signature, a clock more than ten minutes off, a controller key the identity already used, or &#x60;running_hub&#x60; not this hub, **409** when three requests that passed a proof are open (unproven requests hold no place), **429** from the per-IP limiter. A cancel that arrived first makes the request &#x60;cancelled&#x60; from the start.
+   * Called by the recovering device, which has no session: the request is signed by its new controller key. The hub announces the request to the other home hubs before it starts its clock. It names the live policy, or one from &#x60;GET /identity/{pubkey}/recovery/earlier&#x60;. **404** without a policy, **409** when the request was made against another head, policy or home hub list, **400** for a bad signature, a clock more than ten minutes off, a controller key the identity already used, or &#x60;running_hub&#x60; not this hub, **409** when three requests that passed a proof are open (unproven requests hold no place), **429** from the per-IP limiter. A cancel that arrived first makes the request &#x60;cancelled&#x60; from the start.
    * @param pubkey  (required)
    * @param recoveryRequest  (required)
    * @return RecoveryRequestView
@@ -3262,7 +3347,7 @@ public class IdentityApi {
 
   /**
    * Open a recovery request; this hub becomes the running hub
-   * Called by the recovering device, which has no session: the request is signed by its new controller key. The hub announces the request to the other home hubs before it starts its clock. **404** without a policy, **409** when the request was made against another head, policy or home hub list, **400** for a bad signature, a clock more than ten minutes off, a controller key the identity already used, or &#x60;running_hub&#x60; not this hub, **409** when three requests that passed a proof are open (unproven requests hold no place), **429** from the per-IP limiter. A cancel that arrived first makes the request &#x60;cancelled&#x60; from the start.
+   * Called by the recovering device, which has no session: the request is signed by its new controller key. The hub announces the request to the other home hubs before it starts its clock. It names the live policy, or one from &#x60;GET /identity/{pubkey}/recovery/earlier&#x60;. **404** without a policy, **409** when the request was made against another head, policy or home hub list, **400** for a bad signature, a clock more than ten minutes off, a controller key the identity already used, or &#x60;running_hub&#x60; not this hub, **409** when three requests that passed a proof are open (unproven requests hold no place), **429** from the per-IP limiter. A cancel that arrived first makes the request &#x60;cancelled&#x60; from the start.
    * @param pubkey  (required)
    * @param recoveryRequest  (required)
    * @return ApiResponse&lt;RecoveryRequestView&gt;
@@ -3433,7 +3518,7 @@ public class IdentityApi {
 
   /**
    * Store a controller-signed recovery policy
-   * Unauthenticated like every personal-axis write: the signature is the proof. A higher &#x60;sequence&#x60; replaces the stored policy and voids every open request. **422** when the policy breaks the rules (fewer than 2 guardians, K outside 2..guardians, a wait under a day, or a single home hub able to reach K alone). **400** when the signature is not a live controller&#39;s. **409** when the home hubs are not the stored home hub list, the sequence does not exceed the stored one, or a locked request is running. **403** when this hub is not a home hub in the policy.
+   * Unauthenticated like every personal-axis write: the signature is the proof. The head of the control chain must carry the policy&#39;s hash (capability &#x60;recovery.anchored&#x60;), so a client first posts a transfer to a new controller key that carries it. A higher &#x60;sequence&#x60; replaces the stored policy; open requests go on against the policy they name and then need every guardian. **422** when the policy breaks the rules (fewer than 2 guardians, K outside 2..guardians, a wait under a day or over 90, or a single home hub able to reach K alone) or the chain does not carry it. **400** when the signature is not a live controller&#39;s. **409** when the home hubs are not the stored home hub list, the sequence does not exceed the stored one, or a locked request is running. **403** when this hub is not a home hub in the policy.
    * @param pubkey  (required)
    * @param recoveryPolicy  (required)
    * @throws ApiException if fails to make API call
@@ -3444,7 +3529,7 @@ public class IdentityApi {
 
   /**
    * Store a controller-signed recovery policy
-   * Unauthenticated like every personal-axis write: the signature is the proof. A higher &#x60;sequence&#x60; replaces the stored policy and voids every open request. **422** when the policy breaks the rules (fewer than 2 guardians, K outside 2..guardians, a wait under a day, or a single home hub able to reach K alone). **400** when the signature is not a live controller&#39;s. **409** when the home hubs are not the stored home hub list, the sequence does not exceed the stored one, or a locked request is running. **403** when this hub is not a home hub in the policy.
+   * Unauthenticated like every personal-axis write: the signature is the proof. The head of the control chain must carry the policy&#39;s hash (capability &#x60;recovery.anchored&#x60;), so a client first posts a transfer to a new controller key that carries it. A higher &#x60;sequence&#x60; replaces the stored policy; open requests go on against the policy they name and then need every guardian. **422** when the policy breaks the rules (fewer than 2 guardians, K outside 2..guardians, a wait under a day or over 90, or a single home hub able to reach K alone) or the chain does not carry it. **400** when the signature is not a live controller&#39;s. **409** when the home hubs are not the stored home hub list, the sequence does not exceed the stored one, or a locked request is running. **403** when this hub is not a home hub in the policy.
    * @param pubkey  (required)
    * @param recoveryPolicy  (required)
    * @return ApiResponse&lt;Void&gt;
@@ -4323,7 +4408,7 @@ public class IdentityApi {
 
   /**
    * Prove an authenticator factor with a code
-   * Sent to the hub running the request. A good code becomes an attestation signed with the hub key, stored and forwarded like any proof. A time step that was used is refused; five wrong codes for one request and factor close it (**429**).
+   * Sent to the hub running the request, signed by the request&#39;s new controller key (wire-format.md, \&quot;Authenticator code\&quot;). A good code becomes an attestation signed with the hub key, stored and forwarded like any proof. A time step that was used is refused; five wrong codes for one request and factor close it (**429**).
    * @param pubkey  (required)
    * @param requestId  (required)
    * @param submitRecoveryTotpCodeRequest  (required)
@@ -4337,7 +4422,7 @@ public class IdentityApi {
 
   /**
    * Prove an authenticator factor with a code
-   * Sent to the hub running the request. A good code becomes an attestation signed with the hub key, stored and forwarded like any proof. A time step that was used is refused; five wrong codes for one request and factor close it (**429**).
+   * Sent to the hub running the request, signed by the request&#39;s new controller key (wire-format.md, \&quot;Authenticator code\&quot;). A good code becomes an attestation signed with the hub key, stored and forwarded like any proof. A time step that was used is refused; five wrong codes for one request and factor close it (**429**).
    * @param pubkey  (required)
    * @param requestId  (required)
    * @param submitRecoveryTotpCodeRequest  (required)
