@@ -239,7 +239,13 @@ class ControlConformanceTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"control_genesis", "control_transfer", "control_recovery"})
+  @ValueSource(
+      strings = {
+        "control_genesis",
+        "control_transfer",
+        "control_transfer_fork",
+        "control_recovery"
+      })
   void controlRecordSigningBytesSignatureAndHash(String name) throws Exception {
     JsonNode v = vector(name);
     ControlRecord r = record(name);
@@ -424,6 +430,61 @@ class ControlConformanceTest {
     assertEquals(
         ControlChain.ForkOutcome.CONFLICT,
         ControlChain.forkWinner(chains.get(1).records().get(1), other));
+  }
+
+  @Test
+  void aRecoveryWinsOverATransferWithALowerHash() throws Exception {
+    List<ControlChain> chains = chains();
+    ControlChain full = chains.get(2);
+    ControlRecord fork = record("control_transfer_fork");
+    assertTrue(ControlChain.recordHash(fork).compareTo(full.headHash()) < 0);
+    assertEquals("control_recovery", s(vector("control_transfer_fork"), "winner"));
+    assertEquals(ControlChain.ForkOutcome.KEEP_FIRST, ControlChain.forkWinner(full.head(), fork));
+    assertEquals(ControlChain.ForkOutcome.KEEP_SECOND, ControlChain.forkWinner(fork, full.head()));
+    List<ControlRecord> records = new ArrayList<>(chains.get(1).records());
+    records.add(fork);
+    ControlChain transferred = ControlChain.verify(full.identityId(), records);
+    assertEquals(
+        ControlChain.Verdict.REPLACED, ControlChain.compare(transferred, full, "").verdict());
+    assertEquals(ControlChain.Verdict.LOSES, ControlChain.compare(full, transferred, "").verdict());
+  }
+
+  private static ControlRecord resigned(
+      ControlRecord r, String prevHash, List<String> carried, String key) throws Exception {
+    ControlRecord out =
+        new ControlRecord(
+            r.identityId(),
+            r.sequence(),
+            prevHash,
+            r.kind(),
+            r.controllerPubkey(),
+            r.controllerSubkey(),
+            r.carriedSubkeys(),
+            carried,
+            r.issuedAt(),
+            r.evidenceHash(),
+            "",
+            r.evidence());
+    Identity signer = Identity.fromSeed(s(vector(key), "inputs.seed"));
+    return out.withSignature(Bytes.toHex(signer.sign(ControlChain.signingBytes(out))));
+  }
+
+  @Test
+  void aRecoveryNeedsAPolicyTheChainCarries() throws Exception {
+    List<ControlRecord> records = chains().get(2).records();
+    ControlRecord bare =
+        resigned(records.get(1), records.get(1).prevHash(), List.of(), "controller_pubkey");
+    ControlRecord recovery =
+        resigned(
+            records.get(2),
+            ControlChain.recordHash(bare),
+            records.get(2).carriedRecords(),
+            "new_key_pubkey");
+    ControlChainException e =
+        assertThrows(
+            ControlChainException.class,
+            () -> ControlChain.verify(bare.identityId(), List.of(records.get(0), bare, recovery)));
+    assertTrue(e.getMessage().contains("does not carry that policy"), e.getMessage());
   }
 
   @Test
