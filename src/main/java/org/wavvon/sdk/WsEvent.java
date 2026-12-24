@@ -22,6 +22,7 @@ public sealed interface WsEvent
         WsEvent.ReactionsUpdated,
         WsEvent.Typing,
         WsEvent.Dm,
+        WsEvent.DmDeliveryFailed,
         WsEvent.HubEvent,
         WsEvent.ReplayComplete,
         WsEvent.ReplayUnavailable,
@@ -135,9 +136,25 @@ public sealed interface WsEvent
    * @param senderName may be null
    * @param content the content as the hub sent it
    * @param timestamp when
+   * @param messageId the message; null from a hub before 0.13
    */
-  record Dm(String conversationId, String sender, String senderName, String content, long timestamp)
+  record Dm(
+      String conversationId,
+      String sender,
+      String senderName,
+      String content,
+      long timestamp,
+      String messageId)
       implements WsEvent {}
+
+  /**
+   * {@code dm_delivery_failed}: no home hub of the recipient took a direct message of yours, after
+   * about 35 minutes of tries.
+   *
+   * @param conversationId the conversation
+   * @param messageId the message that did not arrive
+   */
+  record DmDeliveryFailed(String conversationId, String messageId) implements WsEvent {}
 
   /**
    * {@code hub_event}: one envelope for live push, replay and outgoing webhooks (apps.md §5).
@@ -309,6 +326,7 @@ public sealed interface WsEvent
           Map.entry("reactions_updated", ReactionsUpdated.class),
           Map.entry("typing", Typing.class),
           Map.entry("dm", Dm.class),
+          Map.entry("dm_delivery_failed", DmDeliveryFailed.class),
           Map.entry("hub_event", HubEvent.class),
           Map.entry("replay_complete", ReplayComplete.class),
           Map.entry("replay_unavailable", ReplayUnavailable.class),
