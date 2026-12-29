@@ -32,6 +32,21 @@ class EventStreamTest {
   }
 
   @Test
+  void aDmNamesItsMessageWhenTheHubDoes() {
+    String tail = "\"sender\":\"s\",\"sender_name\":null,\"content\":\"hi\",\"timestamp\":4}";
+    assertEquals(
+        new WsEvent.Dm("c", "s", null, "hi", 4, "m"),
+        WsEvent.parse("{\"type\":\"dm\",\"conversation_id\":\"c\",\"message_id\":\"m\"," + tail));
+    assertEquals(
+        new WsEvent.Dm("c", "s", null, "hi", 4, null),
+        WsEvent.parse("{\"type\":\"dm\",\"conversation_id\":\"c\"," + tail));
+    assertEquals(
+        new WsEvent.DmDeliveryFailed("c", "m"),
+        WsEvent.parse(
+            "{\"type\":\"dm_delivery_failed\",\"conversation_id\":\"c\",\"message_id\":\"m\"}"));
+  }
+
+  @Test
   void deliversUnknownTypesWithTheRawPayload() {
     WsEvent.Unknown u =
         assertInstanceOf(

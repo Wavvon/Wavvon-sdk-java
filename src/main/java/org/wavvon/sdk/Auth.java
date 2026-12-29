@@ -67,7 +67,8 @@ public final class Auth {
    *
    * @param http the HTTP client to use
    * @param hubUrl the hub's base URL
-   * @param identity who logs in
+   * @param identity who logs in. A {@link ProgramIdentity} also presents its device cert and
+   *     control chain, so the hub seats its identity id.
    * @param inviteCode admits the identity once on an invite_only hub; may be null
    * @param certifications certificates to present, from issuers the hub trusts, for its fast lane
    *     past the lobby and approval; the hub confirms each one with its issuer. May be null
@@ -119,6 +120,12 @@ public final class Auth {
               if (inviteCode != null) verify.put("invite_code", inviteCode);
               if (certifications != null && !certifications.isEmpty())
                 verify.put("certifications", certifications);
+              // The hub seats the identity id only with the cert and the chain.
+              if (identity instanceof ProgramIdentity program) {
+                ProgramIdentity.LoginProof proof = program.loginProof();
+                verify.put("subkey_cert", proof.cert());
+                verify.put("control_chain", proof.chain());
+              }
               return post(http, base + "/auth/verify", verify, timeout);
             },
             retry);
@@ -129,7 +136,9 @@ public final class Auth {
       return new Session(
           body.path("token").asText(),
           body.path("scope").asText("member"),
-          canonical.isEmpty() ? identity.publicKey() : canonical);
+          !canonical.isEmpty()
+              ? canonical
+              : identity instanceof ProgramIdentity p ? p.identityId() : identity.publicKey());
     } catch (IOException e) {
       throw new HubException(res.statusCode(), "unreadable /auth/verify answer: " + res.body());
     }

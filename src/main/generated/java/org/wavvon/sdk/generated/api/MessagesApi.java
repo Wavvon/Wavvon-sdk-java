@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Refusals  A refused request answers 4xx (or 502/503) with English text, or JSON whose `error` is the text or a code. On a hub advertising the capability `errors.codes`, the response also carries:  - `x-wavvon-error-code`: a fixed code naming the refusal. Codes are   never renamed; translate by code and show the text for a code you do   not know. - `x-wavvon-error-args`: when the refusal names values (a channel name,   a limit), a JSON array of strings, in the order they appear in the   English text, escaped to ASCII.  Browsers may read both headers (`access-control-expose-headers`). A refusal built from another error's own text carries no code.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -21,9 +21,9 @@ import org.wavvon.sdk.generated.Pair;
 import org.wavvon.sdk.generated.model.CreateChannelMessageReactionRequest;
 import org.wavvon.sdk.generated.model.CreateChannelMessageRequest;
 import java.io.File;
-import org.wavvon.sdk.generated.model.GetPreview200Response;
-import org.wavvon.sdk.generated.model.ListChannelPins200ResponseInner;
+import org.wavvon.sdk.generated.model.LinkPreview;
 import org.wavvon.sdk.generated.model.Message;
+import org.wavvon.sdk.generated.model.PinnedMessage;
 import org.wavvon.sdk.generated.model.UpdateChannelMessageRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -453,14 +453,105 @@ public class MessagesApi {
   }
 
   /**
+   * One message
+   * Behind &#x60;alliance.channels&#x60;; older hubs answer 405.
+   * @param channelId  (required)
+   * @param messageId  (required)
+   * @return Message
+   * @throws ApiException if fails to make API call
+   */
+  public Message getChannelMessage(String channelId, String messageId) throws ApiException {
+    ApiResponse<Message> localVarResponse = getChannelMessageWithHttpInfo(channelId, messageId);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * One message
+   * Behind &#x60;alliance.channels&#x60;; older hubs answer 405.
+   * @param channelId  (required)
+   * @param messageId  (required)
+   * @return ApiResponse&lt;Message&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Message> getChannelMessageWithHttpInfo(String channelId, String messageId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getChannelMessageRequestBuilder(channelId, messageId);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getChannelMessage", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Message>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Message>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Message>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getChannelMessageRequestBuilder(String channelId, String messageId) throws ApiException {
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling getChannelMessage");
+    }
+    // verify the required parameter 'messageId' is set
+    if (messageId == null) {
+      throw new ApiException(400, "Missing the required parameter 'messageId' when calling getChannelMessage");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/channels/{channel_id}/messages/{message_id}"
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
+        .replace("{message_id}", ApiClient.urlEncode(messageId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Fetch a link preview (title/description/image) for a URL
    * Server-side fetch with SSRF protection (private/loopback/link-local targets rejected, DNS result pinned for the fetch). Responses are cached per URL. Rate-limited to 10 requests per 60 seconds per user; excess returns 429.
    * @param url  (required)
-   * @return GetPreview200Response
+   * @return LinkPreview
    * @throws ApiException if fails to make API call
    */
-  public GetPreview200Response getPreview(String url) throws ApiException {
-    ApiResponse<GetPreview200Response> localVarResponse = getPreviewWithHttpInfo(url);
+  public LinkPreview getPreview(String url) throws ApiException {
+    ApiResponse<LinkPreview> localVarResponse = getPreviewWithHttpInfo(url);
     return localVarResponse.getData();
   }
 
@@ -468,10 +559,10 @@ public class MessagesApi {
    * Fetch a link preview (title/description/image) for a URL
    * Server-side fetch with SSRF protection (private/loopback/link-local targets rejected, DNS result pinned for the fetch). Responses are cached per URL. Rate-limited to 10 requests per 60 seconds per user; excess returns 429.
    * @param url  (required)
-   * @return ApiResponse&lt;GetPreview200Response&gt;
+   * @return ApiResponse&lt;LinkPreview&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<GetPreview200Response> getPreviewWithHttpInfo(String url) throws ApiException {
+  public ApiResponse<LinkPreview> getPreviewWithHttpInfo(String url) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getPreviewRequestBuilder(url);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -485,7 +576,7 @@ public class MessagesApi {
           throw getApiException("getPreview", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<GetPreview200Response>(
+          return new ApiResponse<LinkPreview>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -495,10 +586,10 @@ public class MessagesApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<GetPreview200Response>(
+        return new ApiResponse<LinkPreview>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetPreview200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<LinkPreview>() {})
         );
       } finally {
       }
@@ -753,11 +844,11 @@ public class MessagesApi {
    * @param channelId  (required)
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;message_id&#x60; of the previous page&#39;s last row. (optional)
-   * @return List&lt;ListChannelPins200ResponseInner&gt;
+   * @return List&lt;PinnedMessage&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListChannelPins200ResponseInner> listChannelPins(String channelId, Long limit, String cursor) throws ApiException {
-    ApiResponse<List<ListChannelPins200ResponseInner>> localVarResponse = listChannelPinsWithHttpInfo(channelId, limit, cursor);
+  public List<PinnedMessage> listChannelPins(String channelId, Long limit, String cursor) throws ApiException {
+    ApiResponse<List<PinnedMessage>> localVarResponse = listChannelPinsWithHttpInfo(channelId, limit, cursor);
     return localVarResponse.getData();
   }
 
@@ -767,10 +858,10 @@ public class MessagesApi {
    * @param channelId  (required)
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;message_id&#x60; of the previous page&#39;s last row. (optional)
-   * @return ApiResponse&lt;List&lt;ListChannelPins200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;PinnedMessage&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListChannelPins200ResponseInner>> listChannelPinsWithHttpInfo(String channelId, Long limit, String cursor) throws ApiException {
+  public ApiResponse<List<PinnedMessage>> listChannelPinsWithHttpInfo(String channelId, Long limit, String cursor) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listChannelPinsRequestBuilder(channelId, limit, cursor);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -784,7 +875,7 @@ public class MessagesApi {
           throw getApiException("listChannelPins", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListChannelPins200ResponseInner>>(
+          return new ApiResponse<List<PinnedMessage>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -794,10 +885,10 @@ public class MessagesApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListChannelPins200ResponseInner>>(
+        return new ApiResponse<List<PinnedMessage>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListChannelPins200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<PinnedMessage>>() {})
         );
       } finally {
       }

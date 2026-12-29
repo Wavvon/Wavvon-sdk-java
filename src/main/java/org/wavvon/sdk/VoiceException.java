@@ -19,7 +19,12 @@ public class VoiceException extends WavvonException {
     /** The room has no zone with that id. */
     UNKNOWN_ZONE,
     /** The position has the wrong number of coordinates for its zone. */
-    BAD_POSITION
+    BAD_POSITION,
+    /**
+     * A peer's device key cannot be used: it changed since it was pinned, or it names another
+     * device than the one that joined.
+     */
+    PEER_KEY_REFUSED
   }
 
   private final Kind kind;

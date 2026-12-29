@@ -1,5 +1,6 @@
 package org.wavvon.sdk;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.NullNode;
 import java.nio.ByteBuffer;
@@ -23,12 +24,13 @@ import java.util.concurrent.TimeUnit;
 /**
  * A joined voice room ({@link WavvonClient#joinVoice(String)}), sdk-voice.md. It does what the
  * desktop and web clients do: signalling rides a WebSocket of the room's own, the audio a WebRTC
- * data channel, and every packet is sealed with a per-sender key wrapped to each listener's DH key.
+ * data channel, and every packet is sealed with a per-sender key wrapped to the device key each
+ * listener joined with.
  *
  * <p>The SDK owns the mechanisms (key distribution and rotation, 20 ms pacing, the replay
  * watermark, the proximity rate limit). It decides nothing for the program: mute, deafen, AFK moves
- * and a changed DH key are events and calls. Read events with {@link #next()} from one thread; send
- * from any.
+ * and a changed device key are events and calls. Read events with {@link #next()} from one thread;
+ * send from any.
  */
 public final class Voice implements AutoCloseable {
   private static final double FRAME_MS = 20;
@@ -40,20 +42,27 @@ public final class Voice implements AutoCloseable {
   private static final double SPEAKING_IDLE_MS = 200;
   private static final long STEP_TIMEOUT_MS = 15_000;
   private static final SecureRandom RANDOM = new SecureRandom();
+  // Items kept per peer while its record has not arrived.
+  private static final int MAX_WAITING = 8;
 
   private final WavvonClient client;
-  private final DhPinStore pins;
+  private final DeviceKeyRecord record;
   private final String me;
   private final LinkedBlockingQueue<WsEvent> inbox = new LinkedBlockingQueue<>();
   private final LinkedBlockingQueue<VoiceEvent> out = new LinkedBlockingQueue<>();
   // Socket sends, in order, off the caller's thread and out of the lock.
   private final ExecutorService io = Executors.newSingleThreadExecutor(daemon("wavvon-voice-io"));
-  // DH lookups are HTTP calls with retries: never on the socket or WebRTC threads.
+  // Device checks and key wraps: never on the socket or WebRTC threads.
   private final ExecutorService work =
       Executors.newSingleThreadExecutor(daemon("wavvon-voice-keys"));
   private final ScheduledExecutorService tick =
       Executors.newSingleThreadScheduledExecutor(daemon("wavvon-voice-tick"));
-  private final Map<String, byte[]> dhCache = new HashMap<>();
+  // The record each participant joined with and the chain presented beside it, by pubkey.
+  private Map<String, Presented> records = new HashMap<>();
+  // Each checked record, by pubkey/device_id: the device's key, or why the peer is skipped.
+  private Map<String, Check> checked = new HashMap<>();
+  // Bundles (and key requests, null) that came before the record they need.
+  private Map<String, List<JsonNode>> waiting = new HashMap<>();
   private final Object gate = new Object();
   private final long t0 = System.nanoTime();
 
@@ -102,10 +111,17 @@ public final class Voice implements AutoCloseable {
     }
   }
 
-  Voice(WavvonClient client, DhPinStore pins, String channelId) {
+  private record Presented(DeviceKeyRecord record, List<ControlRecord> chain) {}
+
+  private record Check(byte[] key, Exception skip) {}
+
+  private record Lookup(String deviceId, Check check) {}
+
+  Voice(WavvonClient client, DeviceKeyRecord record, String channelId) {
     this.client = client;
-    this.pins = pins;
-    this.me = client.identity().publicKey();
+    this.record = record;
+    // How the roster names this program: its identity id.
+    this.me = record.identityId();
     this.channelId = channelId;
   }
 
@@ -526,7 +542,16 @@ public final class Voice implements AutoCloseable {
   /** {@code voice_join} on an open socket: joined, audio connected, key offered. */
   private void establish() {
     String requested = channelId();
-    post(frame("voice_join", "channel_id", requested));
+    List<ControlRecord> ownChain = ((ProgramIdentity) client.identity()).chain().records();
+    post(
+        frame(
+            "voice_join",
+            "channel_id",
+            requested,
+            "device_record",
+            record,
+            "device_chain",
+            ownChain));
     JsonNode joined;
     while (true) {
       WsEvent ev = nextEvent();
@@ -586,6 +611,10 @@ public final class Voice implements AutoCloseable {
       maySpeak = !joined.path("may_speak").isBoolean() || joined.path("may_speak").asBoolean();
       roster = new HashMap<>();
       for (VoiceEvent.Participant p : participants) roster.put(p.senderId(), p);
+      records = new HashMap<>();
+      checked = new HashMap<>();
+      waiting = new HashMap<>();
+      for (JsonNode x : joined.path("participants")) takeRecordLocked(x);
       remote.clear();
       marks.clear();
       pacingNext = null;
@@ -618,30 +647,90 @@ public final class Voice implements AutoCloseable {
   }
 
   /**
-   * A peer's DH key, looked up once per room: it is pinned, so a second answer would be the same or
-   * a refusal.
+   * Keeps the device record (and the chain beside it) of a roster entry, under the lock, and
+   * replays what waited for it.
    */
-  private byte[] dhFor(String pubkey) {
-    synchronized (gate) {
-      byte[] cached = dhCache.get(pubkey);
-      if (cached != null) return cached;
+  private void takeRecordLocked(JsonNode participant) {
+    String pub = optStr(participant, "public_key");
+    DeviceKeyRecord r = readRecord(participant);
+    if (pub == null || r == null) return;
+    List<ControlRecord> chain = readChain(participant);
+    Presented had = records.get(pub);
+    if (had != null && had.record().equals(r) && chain == null) return;
+    records.put(pub, new Presented(r, chain));
+    List<JsonNode> items = waiting.remove(pub);
+    if (items == null) return;
+    for (JsonNode item : items) {
+      if (item != null) {
+        unwrap(item);
+      } else {
+        offerTo(List.of(pub));
+      }
     }
-    byte[] k = DhKeys.peer(client, pins, pubkey);
-    synchronized (gate) {
-      dhCache.put(pubkey, k);
-    }
-    return k;
   }
 
-  private static boolean perPeer(Exception e) {
-    return e instanceof RecipientHasNoKeyException
-        || e instanceof DhKeyChangedException
-        || e instanceof DhKeyUnsignedException;
+  private void waitLocked(String pub, JsonNode item) {
+    List<JsonNode> q = waiting.computeIfAbsent(pub, k -> new ArrayList<>());
+    q.add(item);
+    while (q.size() > MAX_WAITING) q.remove(0);
   }
 
   /**
-   * Wraps the current sender key to each peer and sends one offer. A peer without a usable DH key
-   * is skipped and reported.
+   * The key of the device {@code pub} joined with, after its record is checked against the control
+   * chain it presented (itself checked against the pin of {@code pub}) and the key pinned for that
+   * device; with why the peer is skipped, if it is. Null when it joined without a record (or its
+   * join is not seen yet). {@code deviceId}, when set, must be the device that joined. Runs on the
+   * work thread, which is the only one that checks.
+   */
+  private Lookup deviceKey(String pub, String deviceId) {
+    Presented p;
+    String tag;
+    synchronized (gate) {
+      p = records.get(pub);
+      if (p == null) return null;
+      String joinedWith = p.record().deviceId();
+      if (!deviceId.isEmpty() && !deviceId.equals(joinedWith)) {
+        return new Lookup(
+            joinedWith,
+            new Check(
+                null,
+                new VoiceException(
+                    VoiceException.Kind.PEER_KEY_REFUSED,
+                    "the bundle names another device than the one that joined")));
+      }
+      tag = pub + "/" + joinedWith;
+      Check cached = checked.get(tag);
+      if (cached != null) return new Lookup(joinedWith, cached);
+    }
+    Check c = checkDevice(pub, p.record(), p.chain());
+    synchronized (gate) {
+      checked.putIfAbsent(tag, c);
+    }
+    return new Lookup(p.record().deviceId(), c);
+  }
+
+  private Check checkDevice(String pub, DeviceKeyRecord r, List<ControlRecord> chain) {
+    try {
+      if (!pub.equals(r.identityId())) throw new InvalidDeviceRecordException(pub);
+      return client.devices().checkPresented(r, chain)
+          ? new Check(Bytes.fromHex(r.dhPubkeyHex()), null)
+          : new Check(
+              null,
+              new VoiceException(
+                  VoiceException.Kind.PEER_KEY_REFUSED,
+                  "the device's key changed since it was pinned"));
+    } catch (InvalidDeviceRecordException
+        | IdentityConflictException
+        | ControlRollbackException
+        | ControlChainException
+        | RecipientHasNoDevicesException e) {
+      return new Check(null, e);
+    }
+  }
+
+  /**
+   * Wraps the current sender key to the device each peer joined with and sends one offer. A peer
+   * whose record is refused is skipped and reported; a keyless one gets nothing.
    */
   private void offerTo(List<String> to) {
     if (to.isEmpty()) return;
@@ -657,31 +746,31 @@ public final class Voice implements AutoCloseable {
             List<Map<String, Object>> bundles = new ArrayList<>();
             for (String pubkey : to) {
               try {
+                Lookup lookup = deviceKey(pubkey, "");
+                if (lookup == null) continue;
+                Exception skip = lookup.check().skip();
+                if (skip != null) {
+                  emit(new VoiceEvent.KeySkipped(pubkey, skip.getMessage(), skip));
+                  continue;
+                }
+                byte[] wrapKey =
+                    client
+                        .devices()
+                        .derive(lookup.check().key(), Bytes.utf8(channel), VoiceCrypto.WRAP_INFO);
                 byte[] nonce = new byte[12];
                 RANDOM.nextBytes(nonce);
-                byte[] ct =
-                    VoiceCrypto.keyWrap(
-                        client.identity(),
-                        dhFor(pubkey),
-                        channel,
-                        key.key,
-                        key.salt,
-                        key.keyId,
-                        nonce);
+                byte[] ct = VoiceCrypto.keyWrap(wrapKey, key.key, key.salt, key.keyId, nonce);
                 Map<String, Object> b = new LinkedHashMap<>();
                 b.put("recipient_pubkey", pubkey);
+                b.put("recipient_device_id", lookup.deviceId());
                 b.put("ciphertext_hex", Bytes.toHex(ct));
                 b.put("nonce_hex", Bytes.toHex(nonce));
                 bundles.add(b);
               } catch (GeneralSecurityException e) {
-                emit(new VoiceEvent.KeySkipped(pubkey, e.getMessage()));
+                emit(new VoiceEvent.KeySkipped(pubkey, e.getMessage(), e));
               } catch (RuntimeException e) {
-                if (perPeer(e)) {
-                  emit(new VoiceEvent.KeySkipped(pubkey, e.getMessage()));
-                } else {
-                  if (!stopped) fail(e);
-                  return;
-                }
+                if (!stopped) fail(e);
+                return;
               }
             }
             if (!bundles.isEmpty()) {
@@ -694,7 +783,10 @@ public final class Voice implements AutoCloseable {
   }
 
   private void unwrap(JsonNode raw) {
+    // A bundle wrapped to another device of this identity is not this program's.
+    if (!str(raw, "recipient_device_id").equals(record.deviceId())) return;
     String from = str(raw, "from_pubkey");
+    String senderDevice = str(raw, "sender_device_id");
     byte[] ct;
     byte[] nonce;
     try {
@@ -707,23 +799,33 @@ public final class Voice implements AutoCloseable {
     try {
       work.execute(
           () -> {
-            String channel = channelId();
-            byte[] dh;
-            try {
-              dh = dhFor(from);
-            } catch (RuntimeException e) {
-              if (perPeer(e)) {
-                emit(new VoiceEvent.KeySkipped(from, e.getMessage()));
-              } else if (!stopped) {
-                fail(e);
+            String channel;
+            synchronized (gate) {
+              channel = channelId;
+              if (!records.containsKey(from)) {
+                waitLocked(from, raw);
+                return;
               }
-              return;
             }
             VoiceCrypto.Unwrapped k;
             try {
-              k = VoiceCrypto.keyUnwrap(client.identity(), dh, channel, ct, nonce);
+              Lookup lookup = deviceKey(from, senderDevice);
+              if (lookup == null) return;
+              Exception skip = lookup.check().skip();
+              if (skip != null) {
+                emit(new VoiceEvent.KeySkipped(from, skip.getMessage(), skip));
+                return;
+              }
+              byte[] wrapKey =
+                  client
+                      .devices()
+                      .derive(lookup.check().key(), Bytes.utf8(channel), VoiceCrypto.WRAP_INFO);
+              k = VoiceCrypto.keyUnwrap(wrapKey, ct, nonce);
             } catch (GeneralSecurityException e) {
               // A bundle that does not open is dropped: there is no key to use.
+              return;
+            } catch (RuntimeException e) {
+              if (!stopped) fail(e);
               return;
             }
             synchronized (gate) {
@@ -764,12 +866,17 @@ public final class Voice implements AutoCloseable {
         case "voice_participant_joined" -> {
           VoiceEvent.Participant p = participant(raw.path("participant"));
           if (p != null) {
+            takeRecordLocked(raw.path("participant"));
             roster.put(p.senderId(), p);
             emit(new VoiceEvent.Roster(rosterLocked()));
           }
         }
         case "voice_participant_left" -> {
           String left = str(raw, "public_key");
+          // The hub tells the actor too: this program's own leave changes nothing here.
+          if (left.equals(me)) return;
+          records.remove(left);
+          waiting.remove(left);
           roster
               .values()
               .removeIf(
@@ -789,10 +896,19 @@ public final class Voice implements AutoCloseable {
           offerTo(rest);
         }
         case "voice_roster_update" -> {
+          Map<Integer, VoiceEvent.Participant> old = roster;
           roster = new HashMap<>();
           for (VoiceEvent.Participant p : participants(raw.path("participants"))) {
+            VoiceEvent.Participant o = old.get(p.senderId());
+            if (p.deviceId().isEmpty() && o != null && o.publicKey().equals(p.publicKey())) {
+              p =
+                  new VoiceEvent.Participant(
+                      p.publicKey(), p.senderId(), p.displayName(), o.deviceId());
+            }
             roster.put(p.senderId(), p);
           }
+          // An invisible joiner is announced to no one: the roster is where its record arrives.
+          for (JsonNode entry : raw.path("participants")) takeRecordLocked(entry);
           emit(new VoiceEvent.Roster(rosterLocked()));
         }
         case "voice_participant_speaking" ->
@@ -801,16 +917,27 @@ public final class Voice implements AutoCloseable {
                     str(raw, "public_key"), raw.path("speaking").asBoolean(false)));
         case "voice_key_request" -> {
           String newcomer = str(raw, "new_pubkey");
+          String newDevice = str(raw, "new_device_id");
           Integer nid = u16(raw, "new_sender_id");
           if (nid != null && !roster.containsKey(nid)) {
-            roster.put(nid, new VoiceEvent.Participant(newcomer, nid, null));
+            roster.put(nid, new VoiceEvent.Participant(newcomer, nid, null, newDevice));
           }
-          if (!newcomer.equals(me)) offerTo(List.of(newcomer));
+          if (!newcomer.isEmpty() && !newcomer.equals(me) && !newDevice.isEmpty()) {
+            Presented joinedWith = records.get(newcomer);
+            if (joinedWith != null && joinedWith.record().deviceId().equals(newDevice)) {
+              offerTo(List.of(newcomer));
+            } else {
+              waitLocked(newcomer, null);
+            }
+          }
         }
         case "voice_key_received" -> {
           Integer fid = u16(raw, "from_sender_id");
           if (fid != null && !roster.containsKey(fid)) {
-            roster.put(fid, new VoiceEvent.Participant(str(raw, "from_pubkey"), fid, null));
+            roster.put(
+                fid,
+                new VoiceEvent.Participant(
+                    str(raw, "from_pubkey"), fid, null, str(raw, "sender_device_id")));
           }
           unwrap(raw);
         }
@@ -960,9 +1087,37 @@ public final class Voice implements AutoCloseable {
   private static VoiceEvent.Participant participant(JsonNode e) {
     String key = optStr(e, "public_key");
     Integer id = u16(e, "sender_id");
-    return key != null && id != null
-        ? new VoiceEvent.Participant(key, id, optStr(e, "display_name"))
-        : null;
+    if (key == null || id == null) return null;
+    DeviceKeyRecord r = readRecord(e);
+    return new VoiceEvent.Participant(
+        key, id, optStr(e, "display_name"), r == null ? "" : r.deviceId());
+  }
+
+  /** The device record a participant joined with, as the hub relays it; null when absent or bad. */
+  private static DeviceKeyRecord readRecord(JsonNode e) {
+    JsonNode r = e.get("device_record");
+    if (r == null || !r.isObject()) return null;
+    try {
+      DeviceKeyRecord record = Json.MAPPER.treeToValue(r, DeviceKeyRecord.class);
+      return record != null && record.deviceId() != null && !record.deviceId().isEmpty()
+          ? record
+          : null;
+    } catch (JsonProcessingException | IllegalArgumentException | NullPointerException x) {
+      return null;
+    }
+  }
+
+  /** The control chain a participant joined with; null when absent or malformed. */
+  private static List<ControlRecord> readChain(JsonNode e) {
+    JsonNode c = e.get("device_chain");
+    if (c == null || !c.isArray()) return null;
+    try {
+      List<ControlRecord> out = new ArrayList<>();
+      for (JsonNode x : c) out.add(Json.MAPPER.treeToValue(x, ControlRecord.class));
+      return out;
+    } catch (JsonProcessingException | IllegalArgumentException | NullPointerException x) {
+      return null;
+    }
   }
 
   private static List<VoiceEvent.Participant> participants(JsonNode a) {

@@ -284,6 +284,8 @@
                   <generateModelTests>false</generateModelTests>
                   <generateApiDocumentation>false</generateApiDocumentation>
                   <generateModelDocumentation>false</generateModelDocumentation>
+                  <!-- openapi-generator writes List<PollOption>.class for a oneOf of a list and a string, which does not compile: PollOptions is hand-written. -->
+                  <schemaMappings>PollOptions=org.wavvon.sdk.PollOptions</schemaMappings>
                   <configOptions>
                     <serializationLibrary>jackson</serializationLibrary>
                     <openApiNullable>false</openApiNullable>

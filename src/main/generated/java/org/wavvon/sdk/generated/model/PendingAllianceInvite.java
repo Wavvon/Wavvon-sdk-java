@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Refusals  A refused request answers 4xx (or 502/503) with English text, or JSON whose `error` is the text or a code. On a hub advertising the capability `errors.codes`, the response also carries:  - `x-wavvon-error-code`: a fixed code naming the refusal. Codes are   never renamed; translate by code and show the text for a code you do   not know. - `x-wavvon-error-args`: when the refusal names values (a channel name,   a limit), a JSON array of strings, in the order they appear in the   English text, escaped to ASCII.  Browsers may read both headers (`access-control-expose-headers`). A refusal built from another error's own text carries no code.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -50,35 +50,35 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class PendingAllianceInvite {
   public static final String JSON_PROPERTY_ID = "id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String id;
 
   public static final String JSON_PROPERTY_ALLIANCE_ID = "alliance_id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String allianceId;
 
   public static final String JSON_PROPERTY_ALLIANCE_NAME = "alliance_name";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String allianceName;
 
   public static final String JSON_PROPERTY_FROM_HUB_URL = "from_hub_url";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String fromHubUrl;
 
   public static final String JSON_PROPERTY_FROM_HUB_NAME = "from_hub_name";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String fromHubName;
 
   public static final String JSON_PROPERTY_FROM_HUB_PUBLIC_KEY = "from_hub_public_key";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String fromHubPublicKey;
 
   public static final String JSON_PROPERTY_INVITE_TOKEN = "invite_token";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String inviteToken;
 
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long createdAt;
 
   public static final String JSON_PROPERTY_MESSAGE = "message";
@@ -96,7 +96,7 @@ public class PendingAllianceInvite {
   public PendingAllianceInvite() { 
   }
 
-  public PendingAllianceInvite id(@jakarta.annotation.Nullable String id) {
+  public PendingAllianceInvite id(@jakarta.annotation.Nonnull String id) {
     this.id = id;
     return this;
   }
@@ -105,22 +105,22 @@ public class PendingAllianceInvite {
    * Get id
    * @return id
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getId() {
     return id;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setId(@jakarta.annotation.Nullable String id) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(@jakarta.annotation.Nonnull String id) {
     this.id = id;
   }
 
 
-  public PendingAllianceInvite allianceId(@jakarta.annotation.Nullable String allianceId) {
+  public PendingAllianceInvite allianceId(@jakarta.annotation.Nonnull String allianceId) {
     this.allianceId = allianceId;
     return this;
   }
@@ -129,22 +129,22 @@ public class PendingAllianceInvite {
    * Get allianceId
    * @return allianceId
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ALLIANCE_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getAllianceId() {
     return allianceId;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ALLIANCE_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setAllianceId(@jakarta.annotation.Nullable String allianceId) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setAllianceId(@jakarta.annotation.Nonnull String allianceId) {
     this.allianceId = allianceId;
   }
 
 
-  public PendingAllianceInvite allianceName(@jakarta.annotation.Nullable String allianceName) {
+  public PendingAllianceInvite allianceName(@jakarta.annotation.Nonnull String allianceName) {
     this.allianceName = allianceName;
     return this;
   }
@@ -153,22 +153,22 @@ public class PendingAllianceInvite {
    * Get allianceName
    * @return allianceName
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ALLIANCE_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getAllianceName() {
     return allianceName;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ALLIANCE_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setAllianceName(@jakarta.annotation.Nullable String allianceName) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setAllianceName(@jakarta.annotation.Nonnull String allianceName) {
     this.allianceName = allianceName;
   }
 
 
-  public PendingAllianceInvite fromHubUrl(@jakarta.annotation.Nullable String fromHubUrl) {
+  public PendingAllianceInvite fromHubUrl(@jakarta.annotation.Nonnull String fromHubUrl) {
     this.fromHubUrl = fromHubUrl;
     return this;
   }
@@ -177,22 +177,22 @@ public class PendingAllianceInvite {
    * Get fromHubUrl
    * @return fromHubUrl
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_FROM_HUB_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getFromHubUrl() {
     return fromHubUrl;
   }
 
 
   @JsonProperty(JSON_PROPERTY_FROM_HUB_URL)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setFromHubUrl(@jakarta.annotation.Nullable String fromHubUrl) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setFromHubUrl(@jakarta.annotation.Nonnull String fromHubUrl) {
     this.fromHubUrl = fromHubUrl;
   }
 
 
-  public PendingAllianceInvite fromHubName(@jakarta.annotation.Nullable String fromHubName) {
+  public PendingAllianceInvite fromHubName(@jakarta.annotation.Nonnull String fromHubName) {
     this.fromHubName = fromHubName;
     return this;
   }
@@ -201,22 +201,22 @@ public class PendingAllianceInvite {
    * Get fromHubName
    * @return fromHubName
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_FROM_HUB_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getFromHubName() {
     return fromHubName;
   }
 
 
   @JsonProperty(JSON_PROPERTY_FROM_HUB_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setFromHubName(@jakarta.annotation.Nullable String fromHubName) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setFromHubName(@jakarta.annotation.Nonnull String fromHubName) {
     this.fromHubName = fromHubName;
   }
 
 
-  public PendingAllianceInvite fromHubPublicKey(@jakarta.annotation.Nullable String fromHubPublicKey) {
+  public PendingAllianceInvite fromHubPublicKey(@jakarta.annotation.Nonnull String fromHubPublicKey) {
     this.fromHubPublicKey = fromHubPublicKey;
     return this;
   }
@@ -225,22 +225,22 @@ public class PendingAllianceInvite {
    * Get fromHubPublicKey
    * @return fromHubPublicKey
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_FROM_HUB_PUBLIC_KEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getFromHubPublicKey() {
     return fromHubPublicKey;
   }
 
 
   @JsonProperty(JSON_PROPERTY_FROM_HUB_PUBLIC_KEY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setFromHubPublicKey(@jakarta.annotation.Nullable String fromHubPublicKey) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setFromHubPublicKey(@jakarta.annotation.Nonnull String fromHubPublicKey) {
     this.fromHubPublicKey = fromHubPublicKey;
   }
 
 
-  public PendingAllianceInvite inviteToken(@jakarta.annotation.Nullable String inviteToken) {
+  public PendingAllianceInvite inviteToken(@jakarta.annotation.Nonnull String inviteToken) {
     this.inviteToken = inviteToken;
     return this;
   }
@@ -249,22 +249,22 @@ public class PendingAllianceInvite {
    * Get inviteToken
    * @return inviteToken
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_INVITE_TOKEN)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getInviteToken() {
     return inviteToken;
   }
 
 
   @JsonProperty(JSON_PROPERTY_INVITE_TOKEN)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setInviteToken(@jakarta.annotation.Nullable String inviteToken) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setInviteToken(@jakarta.annotation.Nonnull String inviteToken) {
     this.inviteToken = inviteToken;
   }
 
 
-  public PendingAllianceInvite createdAt(@jakarta.annotation.Nullable Long createdAt) {
+  public PendingAllianceInvite createdAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
     return this;
   }
@@ -273,17 +273,17 @@ public class PendingAllianceInvite {
    * Get createdAt
    * @return createdAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getCreatedAt() {
     return createdAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedAt(@jakarta.annotation.Nullable Long createdAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
   }
 
@@ -299,14 +299,14 @@ public class PendingAllianceInvite {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_MESSAGE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getMessage() {
     return message;
   }
 
 
   @JsonProperty(JSON_PROPERTY_MESSAGE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setMessage(@jakarta.annotation.Nullable String message) {
     this.message = message;
   }

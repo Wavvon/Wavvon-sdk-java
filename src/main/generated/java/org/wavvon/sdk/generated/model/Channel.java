@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Refusals  A refused request answers 4xx (or 502/503) with English text, or JSON whose `error` is the text or a code. On a hub advertising the capability `errors.codes`, the response also carries:  - `x-wavvon-error-code`: a fixed code naming the refusal. Codes are   never renamed; translate by code and show the text for a code you do   not know. - `x-wavvon-error-args`: when the refusal names values (a channel name,   a limit), a JSON array of strings, in the order they appear in the   English text, escaped to ASCII.  Browsers may read both headers (`access-control-expose-headers`). A refusal built from another error's own text carries no code.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -61,15 +61,15 @@ import org.wavvon.sdk.generated.ApiClient;
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class Channel {
   public static final String JSON_PROPERTY_ID = "id";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String id;
 
   public static final String JSON_PROPERTY_NAME = "name";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String name;
 
   public static final String JSON_PROPERTY_CREATED_BY = "created_by";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String createdBy;
 
   public static final String JSON_PROPERTY_PARENT_ID = "parent_id";
@@ -77,11 +77,11 @@ public class Channel {
   private String parentId;
 
   public static final String JSON_PROPERTY_IS_CATEGORY = "is_category";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Boolean isCategory;
 
   public static final String JSON_PROPERTY_DISPLAY_ORDER = "display_order";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long displayOrder;
 
   public static final String JSON_PROPERTY_DESCRIPTION = "description";
@@ -101,11 +101,11 @@ public class Channel {
   private String customIconSvg;
 
   public static final String JSON_PROPERTY_CREATED_AT = "created_at";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Long createdAt;
 
   public static final String JSON_PROPERTY_CHANNEL_TYPE = "channel_type";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private String channelType;
 
   public static final String JSON_PROPERTY_BANNER_URL = "banner_url";
@@ -117,7 +117,7 @@ public class Channel {
   private String bannerFileId;
 
   public static final String JSON_PROPERTY_IS_TEMPORARY = "is_temporary";
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   private Boolean isTemporary;
 
   public static final String JSON_PROPERTY_OWNER_PUBKEY = "owner_pubkey";
@@ -159,7 +159,7 @@ public class Channel {
   public Channel() { 
   }
 
-  public Channel id(@jakarta.annotation.Nullable String id) {
+  public Channel id(@jakarta.annotation.Nonnull String id) {
     this.id = id;
     return this;
   }
@@ -168,22 +168,22 @@ public class Channel {
    * Get id
    * @return id
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getId() {
     return id;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setId(@jakarta.annotation.Nullable String id) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setId(@jakarta.annotation.Nonnull String id) {
     this.id = id;
   }
 
 
-  public Channel name(@jakarta.annotation.Nullable String name) {
+  public Channel name(@jakarta.annotation.Nonnull String name) {
     this.name = name;
     return this;
   }
@@ -192,22 +192,22 @@ public class Channel {
    * Get name
    * @return name
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getName() {
     return name;
   }
 
 
   @JsonProperty(JSON_PROPERTY_NAME)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setName(@jakarta.annotation.Nullable String name) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setName(@jakarta.annotation.Nonnull String name) {
     this.name = name;
   }
 
 
-  public Channel createdBy(@jakarta.annotation.Nullable String createdBy) {
+  public Channel createdBy(@jakarta.annotation.Nonnull String createdBy) {
     this.createdBy = createdBy;
     return this;
   }
@@ -216,17 +216,17 @@ public class Channel {
    * Get createdBy
    * @return createdBy
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_BY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getCreatedBy() {
     return createdBy;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_BY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedBy(@jakarta.annotation.Nullable String createdBy) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedBy(@jakarta.annotation.Nonnull String createdBy) {
     this.createdBy = createdBy;
   }
 
@@ -242,20 +242,20 @@ public class Channel {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_PARENT_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getParentId() {
     return parentId;
   }
 
 
   @JsonProperty(JSON_PROPERTY_PARENT_ID)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setParentId(@jakarta.annotation.Nullable String parentId) {
     this.parentId = parentId;
   }
 
 
-  public Channel isCategory(@jakarta.annotation.Nullable Boolean isCategory) {
+  public Channel isCategory(@jakarta.annotation.Nonnull Boolean isCategory) {
     this.isCategory = isCategory;
     return this;
   }
@@ -264,22 +264,22 @@ public class Channel {
    * Get isCategory
    * @return isCategory
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_IS_CATEGORY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Boolean getIsCategory() {
     return isCategory;
   }
 
 
   @JsonProperty(JSON_PROPERTY_IS_CATEGORY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setIsCategory(@jakarta.annotation.Nullable Boolean isCategory) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setIsCategory(@jakarta.annotation.Nonnull Boolean isCategory) {
     this.isCategory = isCategory;
   }
 
 
-  public Channel displayOrder(@jakarta.annotation.Nullable Long displayOrder) {
+  public Channel displayOrder(@jakarta.annotation.Nonnull Long displayOrder) {
     this.displayOrder = displayOrder;
     return this;
   }
@@ -288,17 +288,17 @@ public class Channel {
    * Get displayOrder
    * @return displayOrder
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_DISPLAY_ORDER)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getDisplayOrder() {
     return displayOrder;
   }
 
 
   @JsonProperty(JSON_PROPERTY_DISPLAY_ORDER)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setDisplayOrder(@jakarta.annotation.Nullable Long displayOrder) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setDisplayOrder(@jakarta.annotation.Nonnull Long displayOrder) {
     this.displayOrder = displayOrder;
   }
 
@@ -314,14 +314,14 @@ public class Channel {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_DESCRIPTION)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getDescription() {
     return description;
   }
 
 
   @JsonProperty(JSON_PROPERTY_DESCRIPTION)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setDescription(@jakarta.annotation.Nullable String description) {
     this.description = description;
   }
@@ -338,14 +338,14 @@ public class Channel {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_ICON)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getIcon() {
     return icon;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ICON)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setIcon(@jakarta.annotation.Nullable String icon) {
     this.icon = icon;
   }
@@ -362,14 +362,14 @@ public class Channel {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_COLOR)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getColor() {
     return color;
   }
 
 
   @JsonProperty(JSON_PROPERTY_COLOR)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setColor(@jakarta.annotation.Nullable String color) {
     this.color = color;
   }
@@ -386,20 +386,20 @@ public class Channel {
    */
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_CUSTOM_ICON_SVG)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getCustomIconSvg() {
     return customIconSvg;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CUSTOM_ICON_SVG)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setCustomIconSvg(@jakarta.annotation.Nullable String customIconSvg) {
     this.customIconSvg = customIconSvg;
   }
 
 
-  public Channel createdAt(@jakarta.annotation.Nullable Long createdAt) {
+  public Channel createdAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
     return this;
   }
@@ -408,22 +408,22 @@ public class Channel {
    * Unix timestamp
    * @return createdAt
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Long getCreatedAt() {
     return createdAt;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CREATED_AT)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCreatedAt(@jakarta.annotation.Nullable Long createdAt) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setCreatedAt(@jakarta.annotation.Nonnull Long createdAt) {
     this.createdAt = createdAt;
   }
 
 
-  public Channel channelType(@jakarta.annotation.Nullable String channelType) {
+  public Channel channelType(@jakarta.annotation.Nonnull String channelType) {
     this.channelType = channelType;
     return this;
   }
@@ -432,17 +432,17 @@ public class Channel {
    * &#x60;text&#x60;, &#x60;voice&#x60;, &#x60;forum&#x60;, &#x60;banner&#x60; or &#x60;spawner&#x60;. Always &#x60;text&#x60; for categories. On hubs with the &#x60;channels.voice&#x60; capability only a &#x60;voice&#x60; channel can be joined for voice; it has a chat as well, and a spawner&#39;s rooms are &#x60;voice&#x60;.
    * @return channelType
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_CHANNEL_TYPE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public String getChannelType() {
     return channelType;
   }
 
 
   @JsonProperty(JSON_PROPERTY_CHANNEL_TYPE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setChannelType(@jakarta.annotation.Nullable String channelType) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setChannelType(@jakarta.annotation.Nonnull String channelType) {
     this.channelType = channelType;
   }
 
@@ -495,7 +495,7 @@ public class Channel {
   }
 
 
-  public Channel isTemporary(@jakarta.annotation.Nullable Boolean isTemporary) {
+  public Channel isTemporary(@jakarta.annotation.Nonnull Boolean isTemporary) {
     this.isTemporary = isTemporary;
     return this;
   }
@@ -504,17 +504,17 @@ public class Channel {
    * True for a join-to-create room spawned from a spawner channel.
    * @return isTemporary
    */
-  @jakarta.annotation.Nullable
+  @jakarta.annotation.Nonnull
   @JsonProperty(JSON_PROPERTY_IS_TEMPORARY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public Boolean getIsTemporary() {
     return isTemporary;
   }
 
 
   @JsonProperty(JSON_PROPERTY_IS_TEMPORARY)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setIsTemporary(@jakarta.annotation.Nullable Boolean isTemporary) {
+  @JsonInclude(value = JsonInclude.Include.ALWAYS)
+  public void setIsTemporary(@jakarta.annotation.Nonnull Boolean isTemporary) {
     this.isTemporary = isTemporary;
   }
 

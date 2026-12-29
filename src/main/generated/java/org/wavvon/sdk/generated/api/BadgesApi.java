@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Refusals  A refused request answers 4xx (or 502/503) with English text, or JSON whose `error` is the text or a code. On a hub advertising the capability `errors.codes`, the response also carries:  - `x-wavvon-error-code`: a fixed code naming the refusal. Codes are   never renamed; translate by code and show the text for a code you do   not know. - `x-wavvon-error-args`: when the refusal names values (a channel name,   a limit), a JSON array of strings, in the order they appear in the   English text, escaped to ASCII.  Browsers may read both headers (`access-control-expose-headers`). A refusal built from another error's own text carries no code.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -18,18 +18,18 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
+import org.wavvon.sdk.generated.model.BadgeAward;
 import org.wavvon.sdk.generated.model.BadgeDef;
 import org.wavvon.sdk.generated.model.BadgeDefRequest;
 import org.wavvon.sdk.generated.model.CreateFederationBadgeOfferRequest;
 import org.wavvon.sdk.generated.model.CreateProgramBadgeRequest;
 import org.wavvon.sdk.generated.model.GrantBadgeRequest;
 import org.wavvon.sdk.generated.model.GrantProgramBadgeRequest;
-import org.wavvon.sdk.generated.model.IssueAdminBadge201Response;
+import org.wavvon.sdk.generated.model.HeldBadge;
 import org.wavvon.sdk.generated.model.IssueAdminBadgeRequest;
-import org.wavvon.sdk.generated.model.ListBadgeAwards200ResponseInner;
-import org.wavvon.sdk.generated.model.ListBadges200ResponseInner;
+import org.wavvon.sdk.generated.model.IssuedBadge;
 import org.wavvon.sdk.generated.model.ListFederationBadgeRevocations200ResponseInner;
-import org.wavvon.sdk.generated.model.ListPendingBadges200ResponseInner;
+import org.wavvon.sdk.generated.model.PendingBadge;
 import org.wavvon.sdk.generated.model.UpdateBadgeDefRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -913,11 +913,11 @@ public class BadgesApi {
    * Issue a badge to another hub (admin)
    * Fetches the recipient hub&#39;s /info, signs the badge payload with this hub&#39;s keypair, delivers it to the recipient&#39;s /federation/badge-offer, and records it locally.
    * @param issueAdminBadgeRequest  (required)
-   * @return IssueAdminBadge201Response
+   * @return IssuedBadge
    * @throws ApiException if fails to make API call
    */
-  public IssueAdminBadge201Response issueAdminBadge(IssueAdminBadgeRequest issueAdminBadgeRequest) throws ApiException {
-    ApiResponse<IssueAdminBadge201Response> localVarResponse = issueAdminBadgeWithHttpInfo(issueAdminBadgeRequest);
+  public IssuedBadge issueAdminBadge(IssueAdminBadgeRequest issueAdminBadgeRequest) throws ApiException {
+    ApiResponse<IssuedBadge> localVarResponse = issueAdminBadgeWithHttpInfo(issueAdminBadgeRequest);
     return localVarResponse.getData();
   }
 
@@ -925,10 +925,10 @@ public class BadgesApi {
    * Issue a badge to another hub (admin)
    * Fetches the recipient hub&#39;s /info, signs the badge payload with this hub&#39;s keypair, delivers it to the recipient&#39;s /federation/badge-offer, and records it locally.
    * @param issueAdminBadgeRequest  (required)
-   * @return ApiResponse&lt;IssueAdminBadge201Response&gt;
+   * @return ApiResponse&lt;IssuedBadge&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<IssueAdminBadge201Response> issueAdminBadgeWithHttpInfo(IssueAdminBadgeRequest issueAdminBadgeRequest) throws ApiException {
+  public ApiResponse<IssuedBadge> issueAdminBadgeWithHttpInfo(IssueAdminBadgeRequest issueAdminBadgeRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = issueAdminBadgeRequestBuilder(issueAdminBadgeRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -942,7 +942,7 @@ public class BadgesApi {
           throw getApiException("issueAdminBadge", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<IssueAdminBadge201Response>(
+          return new ApiResponse<IssuedBadge>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -952,10 +952,10 @@ public class BadgesApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<IssueAdminBadge201Response>(
+        return new ApiResponse<IssuedBadge>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<IssueAdminBadge201Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<IssuedBadge>() {})
         );
       } finally {
       }
@@ -1001,19 +1001,21 @@ public class BadgesApi {
   /**
    * List badges this hub has issued (admin)
    * 
+   * @return List&lt;IssuedBadge&gt;
    * @throws ApiException if fails to make API call
    */
-  public void listAdminIssuedBadges() throws ApiException {
-    listAdminIssuedBadgesWithHttpInfo();
+  public List<IssuedBadge> listAdminIssuedBadges() throws ApiException {
+    ApiResponse<List<IssuedBadge>> localVarResponse = listAdminIssuedBadgesWithHttpInfo();
+    return localVarResponse.getData();
   }
 
   /**
    * List badges this hub has issued (admin)
    * 
-   * @return ApiResponse&lt;Void&gt;
+   * @return ApiResponse&lt;List&lt;IssuedBadge&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> listAdminIssuedBadgesWithHttpInfo() throws ApiException {
+  public ApiResponse<List<IssuedBadge>> listAdminIssuedBadgesWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAdminIssuedBadgesRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1026,17 +1028,23 @@ public class BadgesApi {
         if (localVarResponse.statusCode()/ 100 != 2) {
           throw getApiException("listAdminIssuedBadges", localVarResponse);
         }
-        return new ApiResponse<>(
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<IssuedBadge>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<IssuedBadge>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            null
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<IssuedBadge>>() {})
         );
       } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
       }
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1071,11 +1079,11 @@ public class BadgesApi {
    * Who holds a badge, at which level (badges.manage)
    * 
    * @param id  (required)
-   * @return List&lt;ListBadgeAwards200ResponseInner&gt;
+   * @return List&lt;BadgeAward&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListBadgeAwards200ResponseInner> listBadgeAwards(String id) throws ApiException {
-    ApiResponse<List<ListBadgeAwards200ResponseInner>> localVarResponse = listBadgeAwardsWithHttpInfo(id);
+  public List<BadgeAward> listBadgeAwards(String id) throws ApiException {
+    ApiResponse<List<BadgeAward>> localVarResponse = listBadgeAwardsWithHttpInfo(id);
     return localVarResponse.getData();
   }
 
@@ -1083,10 +1091,10 @@ public class BadgesApi {
    * Who holds a badge, at which level (badges.manage)
    * 
    * @param id  (required)
-   * @return ApiResponse&lt;List&lt;ListBadgeAwards200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;BadgeAward&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListBadgeAwards200ResponseInner>> listBadgeAwardsWithHttpInfo(String id) throws ApiException {
+  public ApiResponse<List<BadgeAward>> listBadgeAwardsWithHttpInfo(String id) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listBadgeAwardsRequestBuilder(id);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1100,7 +1108,7 @@ public class BadgesApi {
           throw getApiException("listBadgeAwards", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListBadgeAwards200ResponseInner>>(
+          return new ApiResponse<List<BadgeAward>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -1110,10 +1118,10 @@ public class BadgesApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListBadgeAwards200ResponseInner>>(
+        return new ApiResponse<List<BadgeAward>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListBadgeAwards200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<BadgeAward>>() {})
         );
       } finally {
       }
@@ -1231,21 +1239,21 @@ public class BadgesApi {
   /**
    * List badges this hub holds (admin)
    * 
-   * @return List&lt;ListBadges200ResponseInner&gt;
+   * @return List&lt;HeldBadge&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListBadges200ResponseInner> listBadges() throws ApiException {
-    ApiResponse<List<ListBadges200ResponseInner>> localVarResponse = listBadgesWithHttpInfo();
+  public List<HeldBadge> listBadges() throws ApiException {
+    ApiResponse<List<HeldBadge>> localVarResponse = listBadgesWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * List badges this hub holds (admin)
    * 
-   * @return ApiResponse&lt;List&lt;ListBadges200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;HeldBadge&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListBadges200ResponseInner>> listBadgesWithHttpInfo() throws ApiException {
+  public ApiResponse<List<HeldBadge>> listBadgesWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listBadgesRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1259,7 +1267,7 @@ public class BadgesApi {
           throw getApiException("listBadges", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListBadges200ResponseInner>>(
+          return new ApiResponse<List<HeldBadge>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -1269,10 +1277,10 @@ public class BadgesApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListBadges200ResponseInner>>(
+        return new ApiResponse<List<HeldBadge>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListBadges200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<HeldBadge>>() {})
         );
       } finally {
       }
@@ -1402,21 +1410,21 @@ public class BadgesApi {
   /**
    * List pending badge offers from other hubs (admin)
    * 
-   * @return List&lt;ListPendingBadges200ResponseInner&gt;
+   * @return List&lt;PendingBadge&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListPendingBadges200ResponseInner> listPendingBadges() throws ApiException {
-    ApiResponse<List<ListPendingBadges200ResponseInner>> localVarResponse = listPendingBadgesWithHttpInfo();
+  public List<PendingBadge> listPendingBadges() throws ApiException {
+    ApiResponse<List<PendingBadge>> localVarResponse = listPendingBadgesWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * List pending badge offers from other hubs (admin)
    * 
-   * @return ApiResponse&lt;List&lt;ListPendingBadges200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;PendingBadge&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListPendingBadges200ResponseInner>> listPendingBadgesWithHttpInfo() throws ApiException {
+  public ApiResponse<List<PendingBadge>> listPendingBadgesWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listPendingBadgesRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -1430,7 +1438,7 @@ public class BadgesApi {
           throw getApiException("listPendingBadges", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListPendingBadges200ResponseInner>>(
+          return new ApiResponse<List<PendingBadge>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -1440,10 +1448,10 @@ public class BadgesApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListPendingBadges200ResponseInner>>(
+        return new ApiResponse<List<PendingBadge>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListPendingBadges200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<PendingBadge>>() {})
         );
       } finally {
       }

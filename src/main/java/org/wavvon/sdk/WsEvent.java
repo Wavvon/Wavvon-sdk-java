@@ -22,6 +22,7 @@ public sealed interface WsEvent
         WsEvent.ReactionsUpdated,
         WsEvent.Typing,
         WsEvent.Dm,
+        WsEvent.DmDeliveryFailed,
         WsEvent.HubEvent,
         WsEvent.ReplayComplete,
         WsEvent.ReplayUnavailable,
@@ -29,6 +30,9 @@ public sealed interface WsEvent
         WsEvent.AppOpen,
         WsEvent.AppClose,
         WsEvent.MiniAppMessage,
+        WsEvent.IdentityControlChanged,
+        WsEvent.IdentityRecoveryRequested,
+        WsEvent.RecoveryApprovalRequested,
         WsEvent.Unknown {
 
   /**
@@ -132,9 +136,25 @@ public sealed interface WsEvent
    * @param senderName may be null
    * @param content the content as the hub sent it
    * @param timestamp when
+   * @param messageId the message; null from a hub before 0.13
    */
-  record Dm(String conversationId, String sender, String senderName, String content, long timestamp)
+  record Dm(
+      String conversationId,
+      String sender,
+      String senderName,
+      String content,
+      long timestamp,
+      String messageId)
       implements WsEvent {}
+
+  /**
+   * {@code dm_delivery_failed}: no home hub of the recipient took a direct message of yours, after
+   * about 35 minutes of tries.
+   *
+   * @param conversationId the conversation
+   * @param messageId the message that did not arrive
+   */
+  record DmDeliveryFailed(String conversationId, String messageId) implements WsEvent {}
 
   /**
    * {@code hub_event}: one envelope for live push, replay and outgoing webhooks (apps.md §5).
@@ -226,6 +246,64 @@ public sealed interface WsEvent
       implements WsEvent {}
 
   /**
+   * {@code identity_control_changed}: an identity this program talks to, or its own, has a new
+   * control record. Read its chain again ({@link Devices#handleEvent(WsEvent)} does).
+   *
+   * @param identityId the identity
+   * @param sequence its new control sequence
+   */
+  record IdentityControlChanged(String identityId, long sequence) implements WsEvent {}
+
+  /**
+   * {@code identity_recovery_requested}: someone opened a recovery of this program's identity at a
+   * home hub. A program has no recovery policy, so this is a notice only.
+   *
+   * @param identityId the identity
+   * @param requestId the request
+   * @param requestHash its hash
+   * @param runningHub the key of the hub the request runs at
+   * @param deviceLabel the name of the device asking
+   * @param openedAt Unix seconds
+   * @param waitEndsAt when the waiting period ends, Unix seconds, or null when unknown
+   */
+  record IdentityRecoveryRequested(
+      String identityId,
+      String requestId,
+      String requestHash,
+      String runningHub,
+      String deviceLabel,
+      long openedAt,
+      Long waitEndsAt)
+      implements WsEvent {}
+
+  /**
+   * {@code recovery_approval_requested}: this identity is a friend guardian of {@code identityId},
+   * whose recovery asks for its approval. The SDK signs no approval: answering is a person's
+   * decision.
+   *
+   * @param friendId this identity, as the guardian
+   * @param identityId the identity being recovered
+   * @param requestId the request
+   * @param requestHash its hash
+   * @param factorId the guardian factor
+   * @param salt the factor's salt, hex
+   * @param runningHubUrl where the request runs
+   * @param deviceLabel the name of the device asking
+   * @param openedAt Unix seconds
+   */
+  record RecoveryApprovalRequested(
+      String friendId,
+      String identityId,
+      String requestId,
+      String requestHash,
+      String factorId,
+      String salt,
+      String runningHubUrl,
+      String deviceLabel,
+      long openedAt)
+      implements WsEvent {}
+
+  /**
    * A frame this SDK does not model.
    *
    * @param rawType the frame's own {@code type}, {@code "binary"} for a binary frame, {@code ""} if
@@ -248,13 +326,17 @@ public sealed interface WsEvent
           Map.entry("reactions_updated", ReactionsUpdated.class),
           Map.entry("typing", Typing.class),
           Map.entry("dm", Dm.class),
+          Map.entry("dm_delivery_failed", DmDeliveryFailed.class),
           Map.entry("hub_event", HubEvent.class),
           Map.entry("replay_complete", ReplayComplete.class),
           Map.entry("replay_unavailable", ReplayUnavailable.class),
           Map.entry("app_launch", AppLaunch.class),
           Map.entry("app_open", AppOpen.class),
           Map.entry("app_close", AppClose.class),
-          Map.entry("mini_app_message", MiniAppMessage.class));
+          Map.entry("mini_app_message", MiniAppMessage.class),
+          Map.entry("identity_control_changed", IdentityControlChanged.class),
+          Map.entry("identity_recovery_requested", IdentityRecoveryRequested.class),
+          Map.entry("recovery_approval_requested", RecoveryApprovalRequested.class));
 
   /**
    * Turns one text frame into a typed event.

@@ -68,8 +68,27 @@ public final class Retry {
     return send(attempt, opts, Thread::sleep, () -> ThreadLocalRandom.current().nextDouble());
   }
 
+  /**
+   * Whether a failed attempt of {@code method} may be sent again after a 5xx, a timeout or a
+   * network error. POST and PATCH may already have been applied when the answer is lost, so they
+   * are repeated only after a 429, which the hub sends before doing anything.
+   */
+  static boolean repeatsAfterLoss(String method) {
+    return !method.equalsIgnoreCase("POST") && !method.equalsIgnoreCase("PATCH");
+  }
+
   static <T> HttpResponse<T> send(
       Attempt<T> attempt, RetryOptions opts, Sleeper sleeper, DoubleSupplier random)
+      throws InterruptedException {
+    return send(attempt, opts, sleeper, random, true);
+  }
+
+  static <T> HttpResponse<T> send(
+      Attempt<T> attempt,
+      RetryOptions opts,
+      Sleeper sleeper,
+      DoubleSupplier random,
+      boolean repeatAfterLoss)
       throws InterruptedException {
     Integer lastStatus = null;
     Throwable lastError = null;
@@ -86,6 +105,13 @@ public final class Retry {
       }
       lastStatus = status;
       lastError = error;
+      if (!repeatAfterLoss && (status == null || status != 429)) {
+        throw new HubUnavailableException(
+            (status != null ? "hub answered " + status : "no answer from the hub")
+                + "; the request is not repeated because it may already have been applied",
+            status,
+            error);
+      }
       if (n >= opts.maxAttempts()) break;
       long delay = backoffDelay(n, opts, random);
       if (opts.onRetry() != null) {

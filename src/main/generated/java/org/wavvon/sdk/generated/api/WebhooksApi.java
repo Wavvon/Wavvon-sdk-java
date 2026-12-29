@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Refusals  A refused request answers 4xx (or 502/503) with English text, or JSON whose `error` is the text or a code. On a hub advertising the capability `errors.codes`, the response also carries:  - `x-wavvon-error-code`: a fixed code naming the refusal. Codes are   never renamed; translate by code and show the text for a code you do   not know. - `x-wavvon-error-args`: when the refusal names values (a channel name,   a limit), a JSON array of strings, in the order they appear in the   English text, escaped to ASCII.  Browsers may read both headers (`access-control-expose-headers`). A refusal built from another error's own text carries no code.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -18,12 +18,11 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
-import org.wavvon.sdk.generated.model.CreateAdminWebhook201Response;
 import org.wavvon.sdk.generated.model.CreateAdminWebhookRequest;
 import org.wavvon.sdk.generated.model.ExecuteWebhook200Response;
 import org.wavvon.sdk.generated.model.ExecuteWebhookRequest;
-import org.wavvon.sdk.generated.model.ListAdminWebhooks200ResponseInner;
-import org.wavvon.sdk.generated.model.RegenerateAdminWebhook200Response;
+import org.wavvon.sdk.generated.model.Webhook;
+import org.wavvon.sdk.generated.model.WebhookSecretUrl;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -97,11 +96,11 @@ public class WebhooksApi {
    * Create an incoming webhook for a channel (admin)
    * The returned &#x60;webhook_url&#x60; embeds the secret token and is shown **once** — only its hash is stored.
    * @param createAdminWebhookRequest  (required)
-   * @return CreateAdminWebhook201Response
+   * @return WebhookSecretUrl
    * @throws ApiException if fails to make API call
    */
-  public CreateAdminWebhook201Response createAdminWebhook(CreateAdminWebhookRequest createAdminWebhookRequest) throws ApiException {
-    ApiResponse<CreateAdminWebhook201Response> localVarResponse = createAdminWebhookWithHttpInfo(createAdminWebhookRequest);
+  public WebhookSecretUrl createAdminWebhook(CreateAdminWebhookRequest createAdminWebhookRequest) throws ApiException {
+    ApiResponse<WebhookSecretUrl> localVarResponse = createAdminWebhookWithHttpInfo(createAdminWebhookRequest);
     return localVarResponse.getData();
   }
 
@@ -109,10 +108,10 @@ public class WebhooksApi {
    * Create an incoming webhook for a channel (admin)
    * The returned &#x60;webhook_url&#x60; embeds the secret token and is shown **once** — only its hash is stored.
    * @param createAdminWebhookRequest  (required)
-   * @return ApiResponse&lt;CreateAdminWebhook201Response&gt;
+   * @return ApiResponse&lt;WebhookSecretUrl&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<CreateAdminWebhook201Response> createAdminWebhookWithHttpInfo(CreateAdminWebhookRequest createAdminWebhookRequest) throws ApiException {
+  public ApiResponse<WebhookSecretUrl> createAdminWebhookWithHttpInfo(CreateAdminWebhookRequest createAdminWebhookRequest) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = createAdminWebhookRequestBuilder(createAdminWebhookRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -126,7 +125,7 @@ public class WebhooksApi {
           throw getApiException("createAdminWebhook", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<CreateAdminWebhook201Response>(
+          return new ApiResponse<WebhookSecretUrl>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -136,10 +135,10 @@ public class WebhooksApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<CreateAdminWebhook201Response>(
+        return new ApiResponse<WebhookSecretUrl>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<CreateAdminWebhook201Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<WebhookSecretUrl>() {})
         );
       } finally {
       }
@@ -364,21 +363,21 @@ public class WebhooksApi {
   /**
    * List incoming webhooks (webhooks.incoming.manage)
    * 
-   * @return List&lt;ListAdminWebhooks200ResponseInner&gt;
+   * @return List&lt;Webhook&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<ListAdminWebhooks200ResponseInner> listAdminWebhooks() throws ApiException {
-    ApiResponse<List<ListAdminWebhooks200ResponseInner>> localVarResponse = listAdminWebhooksWithHttpInfo();
+  public List<Webhook> listAdminWebhooks() throws ApiException {
+    ApiResponse<List<Webhook>> localVarResponse = listAdminWebhooksWithHttpInfo();
     return localVarResponse.getData();
   }
 
   /**
    * List incoming webhooks (webhooks.incoming.manage)
    * 
-   * @return ApiResponse&lt;List&lt;ListAdminWebhooks200ResponseInner&gt;&gt;
+   * @return ApiResponse&lt;List&lt;Webhook&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<ListAdminWebhooks200ResponseInner>> listAdminWebhooksWithHttpInfo() throws ApiException {
+  public ApiResponse<List<Webhook>> listAdminWebhooksWithHttpInfo() throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = listAdminWebhooksRequestBuilder();
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -392,7 +391,7 @@ public class WebhooksApi {
           throw getApiException("listAdminWebhooks", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<List<ListAdminWebhooks200ResponseInner>>(
+          return new ApiResponse<List<Webhook>>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -402,10 +401,10 @@ public class WebhooksApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<List<ListAdminWebhooks200ResponseInner>>(
+        return new ApiResponse<List<Webhook>>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ListAdminWebhooks200ResponseInner>>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<Webhook>>() {})
         );
       } finally {
       }
@@ -442,11 +441,11 @@ public class WebhooksApi {
    * Issue a fresh token for a webhook (webhooks.incoming.manage)
    * The old URL stops working. The returned &#x60;webhook_url&#x60; embeds the new secret token and is shown **once**.
    * @param id  (required)
-   * @return RegenerateAdminWebhook200Response
+   * @return WebhookSecretUrl
    * @throws ApiException if fails to make API call
    */
-  public RegenerateAdminWebhook200Response regenerateAdminWebhook(String id) throws ApiException {
-    ApiResponse<RegenerateAdminWebhook200Response> localVarResponse = regenerateAdminWebhookWithHttpInfo(id);
+  public WebhookSecretUrl regenerateAdminWebhook(String id) throws ApiException {
+    ApiResponse<WebhookSecretUrl> localVarResponse = regenerateAdminWebhookWithHttpInfo(id);
     return localVarResponse.getData();
   }
 
@@ -454,10 +453,10 @@ public class WebhooksApi {
    * Issue a fresh token for a webhook (webhooks.incoming.manage)
    * The old URL stops working. The returned &#x60;webhook_url&#x60; embeds the new secret token and is shown **once**.
    * @param id  (required)
-   * @return ApiResponse&lt;RegenerateAdminWebhook200Response&gt;
+   * @return ApiResponse&lt;WebhookSecretUrl&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<RegenerateAdminWebhook200Response> regenerateAdminWebhookWithHttpInfo(String id) throws ApiException {
+  public ApiResponse<WebhookSecretUrl> regenerateAdminWebhookWithHttpInfo(String id) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = regenerateAdminWebhookRequestBuilder(id);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -471,7 +470,7 @@ public class WebhooksApi {
           throw getApiException("regenerateAdminWebhook", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<RegenerateAdminWebhook200Response>(
+          return new ApiResponse<WebhookSecretUrl>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -481,10 +480,10 @@ public class WebhooksApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<RegenerateAdminWebhook200Response>(
+        return new ApiResponse<WebhookSecretUrl>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<RegenerateAdminWebhook200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<WebhookSecretUrl>() {})
         );
       } finally {
       }

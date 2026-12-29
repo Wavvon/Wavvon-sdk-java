@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Refusals  A refused request answers 4xx (or 502/503) with English text, or JSON whose `error` is the text or a code. On a hub advertising the capability `errors.codes`, the response also carries:  - `x-wavvon-error-code`: a fixed code naming the refusal. Codes are   never renamed; translate by code and show the text for a code you do   not know. - `x-wavvon-error-args`: when the refusal names values (a channel name,   a limit), a JSON array of strings, in the order they appear in the   English text, escaped to ASCII.  Browsers may read both headers (`access-control-expose-headers`). A refusal built from another error's own text carries no code.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -28,7 +28,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.wavvon.sdk.generated.model.Attachment;
-import org.wavvon.sdk.generated.model.EncryptedDmEnvelope;
+import org.wavvon.sdk.generated.model.DmEnvelopeV3;
 import org.wavvon.sdk.generated.model.SubkeyCert;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
@@ -42,6 +42,7 @@ import org.wavvon.sdk.generated.ApiClient;
   CreateFederationDmRequest.JSON_PROPERTY_CONVERSATION_ID,
   CreateFederationDmRequest.JSON_PROPERTY_CONV_TYPE,
   CreateFederationDmRequest.JSON_PROPERTY_SENDER,
+  CreateFederationDmRequest.JSON_PROPERTY_SENDER_NAME,
   CreateFederationDmRequest.JSON_PROPERTY_MEMBERS,
   CreateFederationDmRequest.JSON_PROPERTY_CONTENT,
   CreateFederationDmRequest.JSON_PROPERTY_ATTACHMENTS,
@@ -70,6 +71,10 @@ public class CreateFederationDmRequest {
   @jakarta.annotation.Nonnull
   private String sender;
 
+  public static final String JSON_PROPERTY_SENDER_NAME = "sender_name";
+  @jakarta.annotation.Nullable
+  private String senderName;
+
   public static final String JSON_PROPERTY_MEMBERS = "members";
   @jakarta.annotation.Nonnull
   private List<String> members = new ArrayList<>();
@@ -92,7 +97,7 @@ public class CreateFederationDmRequest {
 
   public static final String JSON_PROPERTY_ENCRYPTED_ENVELOPE = "encrypted_envelope";
   @jakarta.annotation.Nullable
-  private EncryptedDmEnvelope encryptedEnvelope;
+  private DmEnvelopeV3 encryptedEnvelope;
 
   public static final String JSON_PROPERTY_SENDER_HUB_URL = "sender_hub_url";
   @jakarta.annotation.Nullable
@@ -202,6 +207,30 @@ public class CreateFederationDmRequest {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setSender(@jakarta.annotation.Nonnull String sender) {
     this.sender = sender;
+  }
+
+
+  public CreateFederationDmRequest senderName(@jakarta.annotation.Nullable String senderName) {
+    this.senderName = senderName;
+    return this;
+  }
+
+  /**
+   * The sender&#39;s name on the sending hub, shown where the sender has none on the receiving one. A claim of the sending hub, not signed by the sender.
+   * @return senderName
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_SENDER_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getSenderName() {
+    return senderName;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_SENDER_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setSenderName(@jakarta.annotation.Nullable String senderName) {
+    this.senderName = senderName;
   }
 
 
@@ -341,7 +370,7 @@ public class CreateFederationDmRequest {
   }
 
 
-  public CreateFederationDmRequest encryptedEnvelope(@jakarta.annotation.Nullable EncryptedDmEnvelope encryptedEnvelope) {
+  public CreateFederationDmRequest encryptedEnvelope(@jakarta.annotation.Nullable DmEnvelopeV3 encryptedEnvelope) {
     this.encryptedEnvelope = encryptedEnvelope;
     return this;
   }
@@ -353,14 +382,14 @@ public class CreateFederationDmRequest {
   @jakarta.annotation.Nullable
   @JsonProperty(JSON_PROPERTY_ENCRYPTED_ENVELOPE)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public EncryptedDmEnvelope getEncryptedEnvelope() {
+  public DmEnvelopeV3 getEncryptedEnvelope() {
     return encryptedEnvelope;
   }
 
 
   @JsonProperty(JSON_PROPERTY_ENCRYPTED_ENVELOPE)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setEncryptedEnvelope(@jakarta.annotation.Nullable EncryptedDmEnvelope encryptedEnvelope) {
+  public void setEncryptedEnvelope(@jakarta.annotation.Nullable DmEnvelopeV3 encryptedEnvelope) {
     this.encryptedEnvelope = encryptedEnvelope;
   }
 
@@ -453,6 +482,7 @@ public class CreateFederationDmRequest {
         Objects.equals(this.conversationId, createFederationDmRequest.conversationId) &&
         Objects.equals(this.convType, createFederationDmRequest.convType) &&
         Objects.equals(this.sender, createFederationDmRequest.sender) &&
+        Objects.equals(this.senderName, createFederationDmRequest.senderName) &&
         Objects.equals(this.members, createFederationDmRequest.members) &&
         Objects.equals(this.content, createFederationDmRequest.content) &&
         Objects.equals(this.attachments, createFederationDmRequest.attachments) &&
@@ -466,7 +496,7 @@ public class CreateFederationDmRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(messageId, conversationId, convType, sender, members, content, attachments, signature, createdAt, encryptedEnvelope, senderHubUrl, signerCert, mirror);
+    return Objects.hash(messageId, conversationId, convType, sender, senderName, members, content, attachments, signature, createdAt, encryptedEnvelope, senderHubUrl, signerCert, mirror);
   }
 
   @Override
@@ -477,6 +507,7 @@ public class CreateFederationDmRequest {
     sb.append("    conversationId: ").append(toIndentedString(conversationId)).append("\n");
     sb.append("    convType: ").append(toIndentedString(convType)).append("\n");
     sb.append("    sender: ").append(toIndentedString(sender)).append("\n");
+    sb.append("    senderName: ").append(toIndentedString(senderName)).append("\n");
     sb.append("    members: ").append(toIndentedString(members)).append("\n");
     sb.append("    content: ").append(toIndentedString(content)).append("\n");
     sb.append("    attachments: ").append(toIndentedString(attachments)).append("\n");
@@ -551,6 +582,11 @@ public class CreateFederationDmRequest {
     // add `sender` to the URL query string
     if (getSender() != null) {
       joiner.add(String.format("%ssender%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSender()))));
+    }
+
+    // add `sender_name` to the URL query string
+    if (getSenderName() != null) {
+      joiner.add(String.format("%ssender_name%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSenderName()))));
     }
 
     // add `members` to the URL query string

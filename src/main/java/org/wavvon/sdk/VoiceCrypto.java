@@ -2,16 +2,17 @@ package org.wavvon.sdk;
 
 import java.nio.ByteBuffer;
 import java.security.GeneralSecurityException;
+import java.security.PrivateKey;
 import java.util.Arrays;
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
-/** Voice crypto (wire-format.md, "Voice key wrap" and "Voice packet seal"). */
+/** Voice crypto (wire-format.md, "Voice key wrap" v2 and "Voice packet seal"). */
 final class VoiceCrypto {
   static final int HEADER = 16;
   static final int TAG = 16;
-  private static final byte[] VOICE_KEY_INFO = Bytes.utf8("wavvon/voice-key/v1");
+  static final byte[] WRAP_INFO = Bytes.utf8("wavvon/voice-key/v2");
 
   private VoiceCrypto() {}
 
@@ -29,30 +30,27 @@ final class VoiceCrypto {
     return c.doFinal(input);
   }
 
-  private static byte[] wrapKey(Identity own, byte[] peerDh, String channelId)
+  /**
+   * The wrap key between two devices for one channel: HKDF(X25519, salt = channel id, info
+   * voice-key/v2).
+   */
+  static byte[] wrapKey(PrivateKey own, byte[] peerDh, String channelId)
       throws GeneralSecurityException {
-    return own.dhDerive(peerDh, Bytes.utf8(channelId), VOICE_KEY_INFO, 32);
+    return X25519.derive(own, peerDh, Bytes.utf8(channelId), WRAP_INFO);
   }
 
+  /** Seals {@code key[32] || salt[4] || key_id[4 BE]} under the wrap key. */
   static byte[] keyWrap(
-      Identity sender,
-      byte[] recipientDh,
-      String channelId,
-      byte[] senderKey,
-      byte[] nonceSalt,
-      long keyId,
-      byte[] nonce)
+      byte[] wrapKey, byte[] senderKey, byte[] nonceSalt, long keyId, byte[] nonce)
       throws GeneralSecurityException {
     byte[] plain =
         ByteBuffer.allocate(40).put(senderKey).put(nonceSalt).putInt((int) keyId).array();
-    return gcm(Cipher.ENCRYPT_MODE, wrapKey(sender, recipientDh, channelId), nonce, plain, null);
+    return gcm(Cipher.ENCRYPT_MODE, wrapKey, nonce, plain, null);
   }
 
-  static Unwrapped keyUnwrap(
-      Identity recipient, byte[] senderDh, String channelId, byte[] ciphertext, byte[] nonce)
+  static Unwrapped keyUnwrap(byte[] wrapKey, byte[] ciphertext, byte[] nonce)
       throws GeneralSecurityException {
-    byte[] p =
-        gcm(Cipher.DECRYPT_MODE, wrapKey(recipient, senderDh, channelId), nonce, ciphertext, null);
+    byte[] p = gcm(Cipher.DECRYPT_MODE, wrapKey, nonce, ciphertext, null);
     if (p.length != 40) {
       throw new GeneralSecurityException("wrapped voice key is " + p.length + " bytes, not 40");
     }

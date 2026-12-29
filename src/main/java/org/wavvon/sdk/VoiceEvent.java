@@ -23,11 +23,12 @@ public sealed interface VoiceEvent
   /**
    * One participant of a voice room.
    *
-   * @param publicKey their identity
+   * @param publicKey their identity (the identity id of anyone who signed in with a cert)
    * @param senderId their relay id in this room (u16)
    * @param displayName their display name, or null
+   * @param deviceId the device they joined with; empty when they joined without a device record
    */
-  record Participant(String publicKey, int senderId, String displayName) {}
+  record Participant(String publicKey, int senderId, String displayName, String deviceId) {}
 
   /**
    * A proximity zone of the room.
@@ -129,13 +130,16 @@ public sealed interface VoiceEvent
   record Rejoining() implements VoiceEvent {}
 
   /**
-   * A participant could not be given this program's key (no DH key, or a changed one), so it cannot
-   * hear it.
+   * A participant could not be given this program's key (its device key changed since it was
+   * pinned, its record or control chain does not verify, or its identity is in conflict), so it
+   * cannot hear the program. Also reports a peer whose key could not be unwrapped for the same
+   * reason.
    *
    * @param publicKey the participant
    * @param reason why
+   * @param error the refusal behind it
    */
-  record KeySkipped(String publicKey, String reason) implements VoiceEvent {}
+  record KeySkipped(String publicKey, String reason, Exception error) implements VoiceEvent {}
 
   /**
    * A {@code voice_*} message this SDK does not model.

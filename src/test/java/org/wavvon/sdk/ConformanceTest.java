@@ -2,18 +2,18 @@ package org.wavvon.sdk;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.TextNode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.GeneralSecurityException;
+import java.security.PrivateKey;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Assumptions;
@@ -61,6 +61,11 @@ class ConformanceTest {
     if (v.isObject()) {
       ObjectNode out = Json.MAPPER.createObjectNode();
       v.fields().forEachRemaining(e -> out.set(e.getKey(), resolve(e.getValue())));
+      return out;
+    }
+    if (v.isArray()) {
+      ArrayNode out = Json.MAPPER.createArrayNode();
+      for (JsonNode x : v) out.add(resolve(x));
       return out;
     }
     return v;
@@ -162,49 +167,48 @@ class ConformanceTest {
   }
 
   @Test
-  void masterDhPubkey() {
-    JsonNode v = vector("master_dh_pubkey");
-    assertEquals(
-        hex(v, "dh_pubkey"), Identity.fromSeed(v.at("/inputs/seed").asText()).dhPublicKey());
-  }
-
-  @Test
-  void dhKeyRecord() {
-    JsonNode v = vector("dh_key_record");
-    String pub = v.at("/inputs/pubkey").asText();
-    String dh = v.at("/inputs/dh_pubkey").asText();
-    byte[] bytes = DhKeys.signingBytes(pub, dh);
-    assertEquals(hex(v, "signing_bytes"), Bytes.toHex(bytes));
-    assertEquals(
-        hex(v, "signature"),
-        Bytes.toHex(Identity.fromSeed(v.at("/inputs/signer_seed").asText()).sign(bytes)));
-    assertTrue(DhKeys.verifyRecord(pub, dh, hex(v, "signature")));
-    assertFalse(DhKeys.verifyRecord(pub, pub, hex(v, "signature")));
-  }
-
-  @Test
-  void voiceKeyWrap() throws Exception {
-    JsonNode v = vector("voice_key_wrap");
-    Identity sender = Identity.fromSeed(v.at("/inputs/sender_seed").asText());
-    Identity recipient = Identity.fromSeed(v.at("/inputs/recipient_seed").asText());
+  void voiceKeyWrapV2BetweenTwoDeviceKeys() throws Exception {
+    JsonNode v = vector("voice_key_wrap_v2");
+    PrivateKey sender =
+        X25519.privateKey(Bytes.fromHex(v.at("/inputs/sender_device_scalar").asText()));
+    PrivateKey recipient =
+        X25519.privateKey(Bytes.fromHex(v.at("/inputs/recipient_device_scalar").asText()));
+    byte[] senderPub = X25519.publicKey(sender);
+    byte[] recipientPub = X25519.publicKey(recipient);
     String channel = v.at("/inputs/channel_id").asText();
     long keyId = v.at("/inputs/key_id").asLong();
     byte[] nonce = Bytes.fromHex(v.at("/inputs/wrap_nonce").asText());
     byte[] ct =
         VoiceCrypto.keyWrap(
-            sender,
-            Bytes.fromHex(recipient.dhPublicKey()),
-            channel,
+            VoiceCrypto.wrapKey(sender, recipientPub, channel),
             Bytes.fromHex(v.at("/inputs/sender_key").asText()),
             Bytes.fromHex(v.at("/inputs/nonce_salt").asText()),
             keyId,
             nonce);
     assertEquals(hex(v, "ciphertext"), Bytes.toHex(ct));
     VoiceCrypto.Unwrapped k =
-        VoiceCrypto.keyUnwrap(recipient, Bytes.fromHex(sender.dhPublicKey()), channel, ct, nonce);
+        VoiceCrypto.keyUnwrap(VoiceCrypto.wrapKey(recipient, senderPub, channel), ct, nonce);
     assertEquals(v.at("/inputs/sender_key").asText(), Bytes.toHex(k.senderKey()));
     assertEquals(v.at("/inputs/nonce_salt").asText(), Bytes.toHex(k.nonceSalt()));
     assertEquals(keyId, k.keyId());
+    assertThrows(
+        GeneralSecurityException.class,
+        () ->
+            VoiceCrypto.keyUnwrap(
+                VoiceCrypto.wrapKey(recipient, senderPub, "another-channel"), ct, nonce));
+  }
+
+  @Test
+  void devicePublicKeysOfTheScalars() throws Exception {
+    JsonNode f = file.path("fixtures");
+    assertEquals(
+        f.get("device_pub_a").asText(),
+        Bytes.toHex(
+            X25519.publicKey(X25519.privateKey(Bytes.fromHex(f.get("device_scalar_a").asText())))));
+    assertEquals(
+        f.get("device_pub_b").asText(),
+        Bytes.toHex(
+            X25519.publicKey(X25519.privateKey(Bytes.fromHex(f.get("device_scalar_b").asText())))));
   }
 
   @ParameterizedTest

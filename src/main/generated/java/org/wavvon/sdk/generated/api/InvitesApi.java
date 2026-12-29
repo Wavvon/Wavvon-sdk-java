@@ -1,6 +1,6 @@
 /*
  * Wavvon Hub API
- * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
+ * REST + WebSocket API for a Wavvon hub server. This file is the protocol contract — implement a client in any language against this spec without reading Rust source.  ## Refusals  A refused request answers 4xx (or 502/503) with English text, or JSON whose `error` is the text or a code. On a hub advertising the capability `errors.codes`, the response also carries:  - `x-wavvon-error-code`: a fixed code naming the refusal. Codes are   never renamed; translate by code and show the text for a code you do   not know. - `x-wavvon-error-args`: when the refusal names values (a channel name,   a limit), a JSON array of strings, in the order they appear in the   English text, escaped to ASCII.  Browsers may read both headers (`access-control-expose-headers`). A refusal built from another error's own text carries no code.  ## Authentication  All endpoints (except `/health`, `/info`, `/auth/_*`, `/join/:code`) require a Bearer token obtained from `POST /auth/verify`.  ### Auth flow  1. `POST /auth/challenge` with your hex-encoded Ed25519 public key. 2. Sign the returned `challenge` with your Ed25519 private key.    - The challenge is hex: hex-decode it to its 32 bytes first.    - If the response carries `scheme: \"tagged-v2\"` (every current hub      and farm), sign `b\"wavvon/auth-challenge/v2\\0\" || u32le(len(key)) ||      key || challenge_bytes`, where `key` is the hex public key that the      server you are talking to presents on its own `GET /info` (a farm:      `GET /farm/info`), never anything from the challenge response.      An older server names `tagged-v1`: sign      `b\"wavvon/auth-challenge/v1\\0\" || challenge_bytes` (wire-format.md).      Refuse a missing or unknown scheme.    - Encode the 64-byte signature as lowercase hex. 3. `POST /auth/verify` with your public key, the challenge, and the hex signature.    - Optionally include a `security_nonce` + `security_level` for PoW (see below). 4. On success, receive a `token`. Send it as `Authorization: Bearer <token>` on all    subsequent requests.  ### Proof-of-Work (PoW)  Some hubs require callers to prove a security level before granting membership. The algorithm:  ``` hash = SHA256(utf8(public_key_hex) || little_endian_u64(nonce)) level = number of leading zero BITS in hash ```  To reach level N, iterate nonces starting from 1 until a hash with ≥ N leading zero bits is found. Level 0 = no work required. Level 20 takes ~1M hashes on average.  Submit `security_nonce` (the winning nonce as a u64) and `security_level` (the claimed level) in `POST /auth/verify`. The hub verifies independently.  ### Session scope  `POST /auth/verify` returns a `scope` field: - `\"member\"` — full access. - `\"lobby\"` — hub has a security lobby and your PoW level is below the minimum.   You can only call `/lobby/_*` endpoints until promoted.  ## Programs  There is no separate authentication for a program. It holds a keypair, answers the same challenge, carries the same session token, and is bound by the same permissions. A member running one holds `apps.register`, which is what `/me/app/_*` and the message shapes an app authors are gated on.  ## WebSocket protocol  All realtime traffic (chat events, typing, DMs, voice presence, proximity voice zones, video and screen-share WebRTC signaling, forum/poll/pin events, and hub-event push) runs over a single WebSocket at `GET /ws`.  - **Connect:** `GET /ws?token=<token>` — the token goes in the **`token`   query parameter**, not a header. It is the session token from   `POST /auth/verify` (a program uses the same kind), with the same   expiry / revocation / approval / ban checks as REST. - **Framing:** every protocol message is a JSON text frame with a `type`   discriminator and the payload fields at the same level   (e.g. `{\"type\":\"subscribe\",\"channel_id\":\"...\"}`). There are no binary   frames: screen-share media travels over WebRTC, signalled with   `stream_publish_offer` / `stream_view_offer`. - **On connect** the hub sends `{\"type\":\"hello\",\"live_seq\":<n>}`,   auto-subscribes the connection to every non-banned channel, and replays   `screen_share_started` for shares already in progress. - Unknown or malformed client frames are silently ignored; recoverable   command failures come back as `{\"type\":\"error\",\"context\":...,\"message\":...}`.  OpenAPI 3.0 cannot model WebSocket messages natively, so the **complete message-by-message wire reference** (client→server and server→client messages, including the app-only pushes, with exact field names and types) lives in [`docs/ws-protocol.md`](docs/ws-protocol.md). That file is part of this protocol contract: implement the WS side against it. 
  *
  * The version of the OpenAPI document: 1.0
  * 
@@ -18,9 +18,13 @@ import org.wavvon.sdk.generated.ApiResponse;
 import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
+import org.wavvon.sdk.generated.model.CreateInviteClientRequest;
 import org.wavvon.sdk.generated.model.CreateInviteRequest;
-import org.wavvon.sdk.generated.model.GetJoinInvite200Response;
 import org.wavvon.sdk.generated.model.Invite;
+import org.wavvon.sdk.generated.model.InviteClient;
+import org.wavvon.sdk.generated.model.InvitePreview;
+import org.wavvon.sdk.generated.model.ReorderInviteClientsRequest;
+import org.wavvon.sdk.generated.model.UpdateInviteClientRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -174,6 +178,95 @@ public class InvitesApi {
   }
 
   /**
+   * Add a client to the list, at the end (hub.settings)
+   * 
+   * @param createInviteClientRequest  (required)
+   * @return InviteClient
+   * @throws ApiException if fails to make API call
+   */
+  public InviteClient createInviteClient(CreateInviteClientRequest createInviteClientRequest) throws ApiException {
+    ApiResponse<InviteClient> localVarResponse = createInviteClientWithHttpInfo(createInviteClientRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Add a client to the list, at the end (hub.settings)
+   * 
+   * @param createInviteClientRequest  (required)
+   * @return ApiResponse&lt;InviteClient&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<InviteClient> createInviteClientWithHttpInfo(CreateInviteClientRequest createInviteClientRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = createInviteClientRequestBuilder(createInviteClientRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("createInviteClient", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<InviteClient>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<InviteClient>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<InviteClient>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder createInviteClientRequestBuilder(CreateInviteClientRequest createInviteClientRequest) throws ApiException {
+    // verify the required parameter 'createInviteClientRequest' is set
+    if (createInviteClientRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'createInviteClientRequest' when calling createInviteClient");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/invite-clients";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createInviteClientRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Revoke an invite (manage_invites)
    * 
    * @param code  (required)
@@ -250,25 +343,101 @@ public class InvitesApi {
   }
 
   /**
-   * Preview an invite (public)
+   * Remove an entry (hub.settings)
    * 
-   * @param code  (required)
-   * @return GetJoinInvite200Response
+   * @param id  (required)
    * @throws ApiException if fails to make API call
    */
-  public GetJoinInvite200Response getJoinInvite(String code) throws ApiException {
-    ApiResponse<GetJoinInvite200Response> localVarResponse = getJoinInviteWithHttpInfo(code);
+  public void deleteInviteClient(String id) throws ApiException {
+    deleteInviteClientWithHttpInfo(id);
+  }
+
+  /**
+   * Remove an entry (hub.settings)
+   * 
+   * @param id  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> deleteInviteClientWithHttpInfo(String id) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteInviteClientRequestBuilder(id);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("deleteInviteClient", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder deleteInviteClientRequestBuilder(String id) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling deleteInviteClient");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/invite-clients/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Preview an invite (public)
+   * A caller that does not accept HTML gets the preview below. A browser gets the hub&#39;s own page instead: the hosted web client straight away when the hub hosts one and the admin lists no other client (or with &#x60;?client&#x3D;hosted&#x60;), otherwise an \&quot;Open with...\&quot; page listing the hosted client and the entries of &#x60;GET /invite-clients&#x60;, or the hub&#39;s address when there is nothing to list. A retired code is 404 either way.
+   * @param code  (required)
+   * @return InvitePreview
+   * @throws ApiException if fails to make API call
+   */
+  public InvitePreview getJoinInvite(String code) throws ApiException {
+    ApiResponse<InvitePreview> localVarResponse = getJoinInviteWithHttpInfo(code);
     return localVarResponse.getData();
   }
 
   /**
    * Preview an invite (public)
-   * 
+   * A caller that does not accept HTML gets the preview below. A browser gets the hub&#39;s own page instead: the hosted web client straight away when the hub hosts one and the admin lists no other client (or with &#x60;?client&#x3D;hosted&#x60;), otherwise an \&quot;Open with...\&quot; page listing the hosted client and the entries of &#x60;GET /invite-clients&#x60;, or the hub&#39;s address when there is nothing to list. A retired code is 404 either way.
    * @param code  (required)
-   * @return ApiResponse&lt;GetJoinInvite200Response&gt;
+   * @return ApiResponse&lt;InvitePreview&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<GetJoinInvite200Response> getJoinInviteWithHttpInfo(String code) throws ApiException {
+  public ApiResponse<InvitePreview> getJoinInviteWithHttpInfo(String code) throws ApiException {
     HttpRequest.Builder localVarRequestBuilder = getJoinInviteRequestBuilder(code);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
@@ -282,7 +451,7 @@ public class InvitesApi {
           throw getApiException("getJoinInvite", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<GetJoinInvite200Response>(
+          return new ApiResponse<InvitePreview>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -292,10 +461,10 @@ public class InvitesApi {
         String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         localVarResponse.body().close();
 
-        return new ApiResponse<GetJoinInvite200Response>(
+        return new ApiResponse<InvitePreview>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<GetJoinInvite200Response>() {})
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<InvitePreview>() {})
         );
       } finally {
       }
@@ -318,6 +487,160 @@ public class InvitesApi {
 
     String localVarPath = "/join/{code}"
         .replace("{code}", ApiClient.urlEncode(code.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * The clients an invite offers (public)
+   * The \&quot;Open with...\&quot; list the hub admin keeps, in the order they gave. The hosted web client (&#x60;WAVVON_WEB_CLIENT&#x60;), if any, is not in it: it is the hub&#39;s own address. At most 20 entries, so the list is not paged. A client opens an entry as described on &#x60;InviteClient.kind&#x60;. Capability &#x60;invite.clients&#x60;.
+   * @return List&lt;InviteClient&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<InviteClient> listInviteClients() throws ApiException {
+    ApiResponse<List<InviteClient>> localVarResponse = listInviteClientsWithHttpInfo();
+    return localVarResponse.getData();
+  }
+
+  /**
+   * The clients an invite offers (public)
+   * The \&quot;Open with...\&quot; list the hub admin keeps, in the order they gave. The hosted web client (&#x60;WAVVON_WEB_CLIENT&#x60;), if any, is not in it: it is the hub&#39;s own address. At most 20 entries, so the list is not paged. A client opens an entry as described on &#x60;InviteClient.kind&#x60;. Capability &#x60;invite.clients&#x60;.
+   * @return ApiResponse&lt;List&lt;InviteClient&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<InviteClient>> listInviteClientsWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listInviteClientsRequestBuilder();
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listInviteClients", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<InviteClient>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<InviteClient>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<InviteClient>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listInviteClientsRequestBuilder() throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/invite-clients";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * List the clients an invite offers (hub.settings)
+   * 
+   * @return List&lt;InviteClient&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<InviteClient> listInviteClientsAdmin() throws ApiException {
+    ApiResponse<List<InviteClient>> localVarResponse = listInviteClientsAdminWithHttpInfo();
+    return localVarResponse.getData();
+  }
+
+  /**
+   * List the clients an invite offers (hub.settings)
+   * 
+   * @return ApiResponse&lt;List&lt;InviteClient&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<InviteClient>> listInviteClientsAdminWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listInviteClientsAdminRequestBuilder();
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listInviteClientsAdmin", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<InviteClient>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<InviteClient>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<InviteClient>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listInviteClientsAdminRequestBuilder() throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/invite-clients";
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
@@ -502,6 +825,191 @@ public class InvitesApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Reorder the list (hub.settings)
+   * &#x60;ids&#x60; must name every entry exactly once.
+   * @param reorderInviteClientsRequest  (required)
+   * @return List&lt;InviteClient&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<InviteClient> reorderInviteClients(ReorderInviteClientsRequest reorderInviteClientsRequest) throws ApiException {
+    ApiResponse<List<InviteClient>> localVarResponse = reorderInviteClientsWithHttpInfo(reorderInviteClientsRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Reorder the list (hub.settings)
+   * &#x60;ids&#x60; must name every entry exactly once.
+   * @param reorderInviteClientsRequest  (required)
+   * @return ApiResponse&lt;List&lt;InviteClient&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<InviteClient>> reorderInviteClientsWithHttpInfo(ReorderInviteClientsRequest reorderInviteClientsRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = reorderInviteClientsRequestBuilder(reorderInviteClientsRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("reorderInviteClients", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<InviteClient>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<InviteClient>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<InviteClient>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder reorderInviteClientsRequestBuilder(ReorderInviteClientsRequest reorderInviteClientsRequest) throws ApiException {
+    // verify the required parameter 'reorderInviteClientsRequest' is set
+    if (reorderInviteClientsRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'reorderInviteClientsRequest' when calling reorderInviteClients");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/invite-clients/order";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(reorderInviteClientsRequest);
+      localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Edit an entry (hub.settings)
+   * Absent fields are left as they are; the merged entry is validated like a new one.
+   * @param id  (required)
+   * @param updateInviteClientRequest  (required)
+   * @return InviteClient
+   * @throws ApiException if fails to make API call
+   */
+  public InviteClient updateInviteClient(String id, UpdateInviteClientRequest updateInviteClientRequest) throws ApiException {
+    ApiResponse<InviteClient> localVarResponse = updateInviteClientWithHttpInfo(id, updateInviteClientRequest);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Edit an entry (hub.settings)
+   * Absent fields are left as they are; the merged entry is validated like a new one.
+   * @param id  (required)
+   * @param updateInviteClientRequest  (required)
+   * @return ApiResponse&lt;InviteClient&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<InviteClient> updateInviteClientWithHttpInfo(String id, UpdateInviteClientRequest updateInviteClientRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = updateInviteClientRequestBuilder(id, updateInviteClientRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("updateInviteClient", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<InviteClient>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<InviteClient>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<InviteClient>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder updateInviteClientRequestBuilder(String id, UpdateInviteClientRequest updateInviteClientRequest) throws ApiException {
+    // verify the required parameter 'id' is set
+    if (id == null) {
+      throw new ApiException(400, "Missing the required parameter 'id' when calling updateInviteClient");
+    }
+    // verify the required parameter 'updateInviteClientRequest' is set
+    if (updateInviteClientRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'updateInviteClientRequest' when calling updateInviteClient");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/admin/invite-clients/{id}"
+        .replace("{id}", ApiClient.urlEncode(id.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(updateInviteClientRequest);
+      localVarRequestBuilder.method("PATCH", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
