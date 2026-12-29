@@ -19,6 +19,7 @@ import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.Channel;
+import org.wavvon.sdk.generated.model.ChannelMember;
 import org.wavvon.sdk.generated.model.ChannelPermissions;
 import org.wavvon.sdk.generated.model.CreateChannelRequest;
 import org.wavvon.sdk.generated.model.MarkChannelRead200Response;
@@ -34,12 +35,6 @@ import org.wavvon.sdk.generated.model.UpdateChannelRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import org.apache.http.HttpEntity;
-import org.apache.http.NameValuePair;
-import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.apache.http.message.BasicNameValuePair;
-import org.apache.http.client.entity.UrlEncodedFormEntity;
 
 import java.io.InputStream;
 import java.io.ByteArrayInputStream;
@@ -433,6 +428,111 @@ public class ChannelsApi {
   }
 
   /**
+   * Everyone who can read a channel
+   * Behind &#x60;alliance.channels&#x60;. Members of this hub and, in a channel an alliance shares, those of every hub in it, in one list: the ones online first, by role, then the others. Changes are announced by the &#x60;channel_members_changed&#x60; WebSocket message. 
+   * @param channelId  (required)
+   * @param limit  (optional)
+   * @param cursor The &#x60;public_key&#x60; of the last member of the previous page (optional)
+   * @return List&lt;ChannelMember&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public List<ChannelMember> listChannelMembers(String channelId, Long limit, String cursor) throws ApiException {
+    ApiResponse<List<ChannelMember>> localVarResponse = listChannelMembersWithHttpInfo(channelId, limit, cursor);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Everyone who can read a channel
+   * Behind &#x60;alliance.channels&#x60;. Members of this hub and, in a channel an alliance shares, those of every hub in it, in one list: the ones online first, by role, then the others. Changes are announced by the &#x60;channel_members_changed&#x60; WebSocket message. 
+   * @param channelId  (required)
+   * @param limit  (optional)
+   * @param cursor The &#x60;public_key&#x60; of the last member of the previous page (optional)
+   * @return ApiResponse&lt;List&lt;ChannelMember&gt;&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<List<ChannelMember>> listChannelMembersWithHttpInfo(String channelId, Long limit, String cursor) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listChannelMembersRequestBuilder(channelId, limit, cursor);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("listChannelMembers", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<List<ChannelMember>>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<List<ChannelMember>>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<ChannelMember>>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder listChannelMembersRequestBuilder(String channelId, Long limit, String cursor) throws ApiException {
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling listChannelMembers");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/channels/{channel_id}/members"
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()));
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "limit";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
+    localVarQueryParameterBaseName = "cursor";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("cursor", cursor));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Get resolved permission overwrites for every role on a channel (manage_roles)
    * 
    * @param channelId  (required)
@@ -697,7 +797,7 @@ public class ChannelsApi {
 
   /**
    * Unread message counts for every channel the caller can read
-   * 
+   * In a forum, the posts and replies others wrote. 
    * @return List&lt;UnreadCount&gt;
    * @throws ApiException if fails to make API call
    */
@@ -708,7 +808,7 @@ public class ChannelsApi {
 
   /**
    * Unread message counts for every channel the caller can read
-   * 
+   * In a forum, the posts and replies others wrote. 
    * @return ApiResponse&lt;List&lt;UnreadCount&gt;&gt;
    * @throws ApiException if fails to make API call
    */

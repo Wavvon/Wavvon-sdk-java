@@ -36,7 +36,8 @@ import org.wavvon.sdk.generated.ApiClient;
   UnreadCount.JSON_PROPERTY_CHANNEL_ID,
   UnreadCount.JSON_PROPERTY_UNREAD_COUNT,
   UnreadCount.JSON_PROPERTY_MENTION_COUNT,
-  UnreadCount.JSON_PROPERTY_SHOWN
+  UnreadCount.JSON_PROPERTY_SHOWN,
+  UnreadCount.JSON_PROPERTY_LAST_READ_AT
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class UnreadCount {
@@ -55,6 +56,10 @@ public class UnreadCount {
   public static final String JSON_PROPERTY_SHOWN = "shown";
   @jakarta.annotation.Nullable
   private Boolean shown;
+
+  public static final String JSON_PROPERTY_LAST_READ_AT = "last_read_at";
+  @jakarta.annotation.Nullable
+  private Long lastReadAt;
 
   public UnreadCount() { 
   }
@@ -155,6 +160,30 @@ public class UnreadCount {
   }
 
 
+  public UnreadCount lastReadAt(@jakarta.annotation.Nullable Long lastReadAt) {
+    this.lastReadAt = lastReadAt;
+    return this;
+  }
+
+  /**
+   * Up to where the caller read (unix ms, 0 &#x3D; never). An allied hub counts its member&#39;s mentions from there. 
+   * @return lastReadAt
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_LAST_READ_AT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Long getLastReadAt() {
+    return lastReadAt;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_LAST_READ_AT)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setLastReadAt(@jakarta.annotation.Nullable Long lastReadAt) {
+    this.lastReadAt = lastReadAt;
+  }
+
+
   /**
    * Return true if this UnreadCount object is equal to o.
    */
@@ -170,12 +199,13 @@ public class UnreadCount {
     return Objects.equals(this.channelId, unreadCount.channelId) &&
         Objects.equals(this.unreadCount, unreadCount.unreadCount) &&
         Objects.equals(this.mentionCount, unreadCount.mentionCount) &&
-        Objects.equals(this.shown, unreadCount.shown);
+        Objects.equals(this.shown, unreadCount.shown) &&
+        Objects.equals(this.lastReadAt, unreadCount.lastReadAt);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(channelId, unreadCount, mentionCount, shown);
+    return Objects.hash(channelId, unreadCount, mentionCount, shown, lastReadAt);
   }
 
   @Override
@@ -186,6 +216,7 @@ public class UnreadCount {
     sb.append("    unreadCount: ").append(toIndentedString(unreadCount)).append("\n");
     sb.append("    mentionCount: ").append(toIndentedString(mentionCount)).append("\n");
     sb.append("    shown: ").append(toIndentedString(shown)).append("\n");
+    sb.append("    lastReadAt: ").append(toIndentedString(lastReadAt)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -251,6 +282,11 @@ public class UnreadCount {
     // add `shown` to the URL query string
     if (getShown() != null) {
       joiner.add(String.format("%sshown%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getShown()))));
+    }
+
+    // add `last_read_at` to the URL query string
+    if (getLastReadAt() != null) {
+      joiner.add(String.format("%slast_read_at%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getLastReadAt()))));
     }
 
     return joiner.toString();

@@ -27,6 +27,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import org.wavvon.sdk.generated.model.GameLaunchCard;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
@@ -36,6 +37,7 @@ import org.wavvon.sdk.generated.ApiClient;
  * CreateChannelMessageRequest
  */
 @JsonPropertyOrder({
+  CreateChannelMessageRequest.JSON_PROPERTY_ID,
   CreateChannelMessageRequest.JSON_PROPERTY_CONTENT,
   CreateChannelMessageRequest.JSON_PROPERTY_ATTACHMENT_IDS,
   CreateChannelMessageRequest.JSON_PROPERTY_REPLY_TO,
@@ -44,6 +46,10 @@ import org.wavvon.sdk.generated.ApiClient;
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class CreateChannelMessageRequest {
+  public static final String JSON_PROPERTY_ID = "id";
+  @jakarta.annotation.Nullable
+  private UUID id;
+
   public static final String JSON_PROPERTY_CONTENT = "content";
   @jakarta.annotation.Nonnull
   private String content;
@@ -66,6 +72,30 @@ public class CreateChannelMessageRequest {
 
   public CreateChannelMessageRequest() { 
   }
+
+  public CreateChannelMessageRequest id(@jakarta.annotation.Nullable UUID id) {
+    this.id = id;
+    return this;
+  }
+
+  /**
+   * Made by the client and adopted by the hub, which makes one when it is absent. The same request sent again answers with what is stored; an id used by someone else or somewhere else is 409 &#x60;id_taken&#x60;.
+   * @return id
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public UUID getId() {
+    return id;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setId(@jakarta.annotation.Nullable UUID id) {
+    this.id = id;
+  }
+
 
   public CreateChannelMessageRequest content(@jakarta.annotation.Nonnull String content) {
     this.content = content;
@@ -207,7 +237,8 @@ public class CreateChannelMessageRequest {
       return false;
     }
     CreateChannelMessageRequest createChannelMessageRequest = (CreateChannelMessageRequest) o;
-    return Objects.equals(this.content, createChannelMessageRequest.content) &&
+    return Objects.equals(this.id, createChannelMessageRequest.id) &&
+        Objects.equals(this.content, createChannelMessageRequest.content) &&
         Objects.equals(this.attachmentIds, createChannelMessageRequest.attachmentIds) &&
         Objects.equals(this.replyTo, createChannelMessageRequest.replyTo) &&
         Objects.equals(this.game, createChannelMessageRequest.game) &&
@@ -216,13 +247,14 @@ public class CreateChannelMessageRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(content, attachmentIds, replyTo, game, stickerId);
+    return Objects.hash(id, content, attachmentIds, replyTo, game, stickerId);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class CreateChannelMessageRequest {\n");
+    sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    content: ").append(toIndentedString(content)).append("\n");
     sb.append("    attachmentIds: ").append(toIndentedString(attachmentIds)).append("\n");
     sb.append("    replyTo: ").append(toIndentedString(replyTo)).append("\n");
@@ -274,6 +306,11 @@ public class CreateChannelMessageRequest {
     }
 
     StringJoiner joiner = new StringJoiner("&");
+
+    // add `id` to the URL query string
+    if (getId() != null) {
+      joiner.add(String.format("%sid%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getId()))));
+    }
 
     // add `content` to the URL query string
     if (getContent() != null) {

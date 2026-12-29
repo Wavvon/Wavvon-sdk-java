@@ -93,11 +93,12 @@ public class UsersApi {
    * Get a user&#39;s hub profile (roles + badges)
    * 
    * @param pubkey  (required)
+   * @param channelId The channel the person was met in. For a channel of an allied hub it is that hub that answers, so the profile of anyone who can read it is found. Hubs that predate &#x60;alliance.channels&#x60; ignore it. (optional)
    * @return UserProfile
    * @throws ApiException if fails to make API call
    */
-  public UserProfile getUserProfile(String pubkey) throws ApiException {
-    ApiResponse<UserProfile> localVarResponse = getUserProfileWithHttpInfo(pubkey);
+  public UserProfile getUserProfile(String pubkey, String channelId) throws ApiException {
+    ApiResponse<UserProfile> localVarResponse = getUserProfileWithHttpInfo(pubkey, channelId);
     return localVarResponse.getData();
   }
 
@@ -105,11 +106,12 @@ public class UsersApi {
    * Get a user&#39;s hub profile (roles + badges)
    * 
    * @param pubkey  (required)
+   * @param channelId The channel the person was met in. For a channel of an allied hub it is that hub that answers, so the profile of anyone who can read it is found. Hubs that predate &#x60;alliance.channels&#x60; ignore it. (optional)
    * @return ApiResponse&lt;UserProfile&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<UserProfile> getUserProfileWithHttpInfo(String pubkey) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getUserProfileRequestBuilder(pubkey);
+  public ApiResponse<UserProfile> getUserProfileWithHttpInfo(String pubkey, String channelId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getUserProfileRequestBuilder(pubkey, channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -148,7 +150,7 @@ public class UsersApi {
     }
   }
 
-  private HttpRequest.Builder getUserProfileRequestBuilder(String pubkey) throws ApiException {
+  private HttpRequest.Builder getUserProfileRequestBuilder(String pubkey, String channelId) throws ApiException {
     // verify the required parameter 'pubkey' is set
     if (pubkey == null) {
       throw new ApiException(400, "Missing the required parameter 'pubkey' when calling getUserProfile");
@@ -159,7 +161,22 @@ public class UsersApi {
     String localVarPath = "/users/{pubkey}/profile"
         .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
 
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "channel_id";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("channel_id", channelId));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
 
     localVarRequestBuilder.header("Accept", "application/json");
 

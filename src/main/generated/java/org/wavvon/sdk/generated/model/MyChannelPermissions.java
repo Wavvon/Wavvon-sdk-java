@@ -37,7 +37,8 @@ import org.wavvon.sdk.generated.ApiClient;
 @JsonPropertyOrder({
   MyChannelPermissions.JSON_PROPERTY_CHANNEL_ID,
   MyChannelPermissions.JSON_PROPERTY_PERMISSIONS,
-  MyChannelPermissions.JSON_PROPERTY_IS_OWNER
+  MyChannelPermissions.JSON_PROPERTY_IS_OWNER,
+  MyChannelPermissions.JSON_PROPERTY_MEMBER_OF_OWNER
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class MyChannelPermissions {
@@ -52,6 +53,10 @@ public class MyChannelPermissions {
   public static final String JSON_PROPERTY_IS_OWNER = "is_owner";
   @jakarta.annotation.Nullable
   private Boolean isOwner;
+
+  public static final String JSON_PROPERTY_MEMBER_OF_OWNER = "member_of_owner";
+  @jakarta.annotation.Nullable
+  private Boolean memberOfOwner;
 
   public MyChannelPermissions() { 
   }
@@ -136,6 +141,30 @@ public class MyChannelPermissions {
   }
 
 
+  public MyChannelPermissions memberOfOwner(@jakarta.annotation.Nullable Boolean memberOfOwner) {
+    this.memberOfOwner = memberOfOwner;
+    return this;
+  }
+
+  /**
+   * Asked through an allied hub by a member of the hub that owns the channel. They write there as themselves, so the list holds only reading and voice. Absent when false.
+   * @return memberOfOwner
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_MEMBER_OF_OWNER)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getMemberOfOwner() {
+    return memberOfOwner;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_MEMBER_OF_OWNER)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setMemberOfOwner(@jakarta.annotation.Nullable Boolean memberOfOwner) {
+    this.memberOfOwner = memberOfOwner;
+  }
+
+
   /**
    * Return true if this MyChannelPermissions object is equal to o.
    */
@@ -150,12 +179,13 @@ public class MyChannelPermissions {
     MyChannelPermissions myChannelPermissions = (MyChannelPermissions) o;
     return Objects.equals(this.channelId, myChannelPermissions.channelId) &&
         Objects.equals(this.permissions, myChannelPermissions.permissions) &&
-        Objects.equals(this.isOwner, myChannelPermissions.isOwner);
+        Objects.equals(this.isOwner, myChannelPermissions.isOwner) &&
+        Objects.equals(this.memberOfOwner, myChannelPermissions.memberOfOwner);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(channelId, permissions, isOwner);
+    return Objects.hash(channelId, permissions, isOwner, memberOfOwner);
   }
 
   @Override
@@ -165,6 +195,7 @@ public class MyChannelPermissions {
     sb.append("    channelId: ").append(toIndentedString(channelId)).append("\n");
     sb.append("    permissions: ").append(toIndentedString(permissions)).append("\n");
     sb.append("    isOwner: ").append(toIndentedString(isOwner)).append("\n");
+    sb.append("    memberOfOwner: ").append(toIndentedString(memberOfOwner)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -229,6 +260,11 @@ public class MyChannelPermissions {
     // add `is_owner` to the URL query string
     if (getIsOwner() != null) {
       joiner.add(String.format("%sis_owner%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIsOwner()))));
+    }
+
+    // add `member_of_owner` to the URL query string
+    if (getMemberOfOwner() != null) {
+      joiner.add(String.format("%smember_of_owner%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMemberOfOwner()))));
     }
 
     return joiner.toString();

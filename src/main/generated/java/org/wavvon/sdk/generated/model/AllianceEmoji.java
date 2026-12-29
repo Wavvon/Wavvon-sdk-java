@@ -30,133 +30,133 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * AlliancePerson
+ * AllianceEmoji
  */
 @JsonPropertyOrder({
-  AlliancePerson.JSON_PROPERTY_PUBLIC_KEY,
-  AlliancePerson.JSON_PROPERTY_IDENTITY_ID,
-  AlliancePerson.JSON_PROPERTY_DISPLAY_NAME,
-  AlliancePerson.JSON_PROPERTY_AVATAR
+  AllianceEmoji.JSON_PROPERTY_ID,
+  AllianceEmoji.JSON_PROPERTY_NAME,
+  AllianceEmoji.JSON_PROPERTY_URL,
+  AllianceEmoji.JSON_PROPERTY_HUB_PUBLIC_KEY
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
-public class AlliancePerson {
-  public static final String JSON_PROPERTY_PUBLIC_KEY = "public_key";
+public class AllianceEmoji {
+  public static final String JSON_PROPERTY_ID = "id";
   @jakarta.annotation.Nonnull
-  private String publicKey;
+  private String id;
 
-  public static final String JSON_PROPERTY_IDENTITY_ID = "identity_id";
+  public static final String JSON_PROPERTY_NAME = "name";
   @jakarta.annotation.Nonnull
-  private String identityId;
+  private String name;
 
-  public static final String JSON_PROPERTY_DISPLAY_NAME = "display_name";
-  @jakarta.annotation.Nullable
-  private String displayName;
+  public static final String JSON_PROPERTY_URL = "url";
+  @jakarta.annotation.Nonnull
+  private String url;
 
-  public static final String JSON_PROPERTY_AVATAR = "avatar";
-  @jakarta.annotation.Nullable
-  private String avatar;
+  public static final String JSON_PROPERTY_HUB_PUBLIC_KEY = "hub_public_key";
+  @jakarta.annotation.Nonnull
+  private String hubPublicKey;
 
-  public AlliancePerson() { 
+  public AllianceEmoji() { 
   }
 
-  public AlliancePerson publicKey(@jakarta.annotation.Nonnull String publicKey) {
-    this.publicKey = publicKey;
+  public AllianceEmoji id(@jakarta.annotation.Nonnull String id) {
+    this.id = id;
     return this;
   }
 
   /**
-   * Roster pubkey on the owning hub
-   * @return publicKey
+   * Get id
+   * @return id
    */
   @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_PUBLIC_KEY)
+  @JsonProperty(JSON_PROPERTY_ID)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public String getPublicKey() {
-    return publicKey;
+  public String getId() {
+    return id;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_PUBLIC_KEY)
+  @JsonProperty(JSON_PROPERTY_ID)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setPublicKey(@jakarta.annotation.Nonnull String publicKey) {
-    this.publicKey = publicKey;
+  public void setId(@jakarta.annotation.Nonnull String id) {
+    this.id = id;
   }
 
 
-  public AlliancePerson identityId(@jakarta.annotation.Nonnull String identityId) {
-    this.identityId = identityId;
+  public AllianceEmoji name(@jakarta.annotation.Nonnull String name) {
+    this.name = name;
     return this;
   }
 
   /**
-   * Identity id, for DM routing
-   * @return identityId
+   * Get name
+   * @return name
    */
   @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_IDENTITY_ID)
+  @JsonProperty(JSON_PROPERTY_NAME)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public String getIdentityId() {
-    return identityId;
+  public String getName() {
+    return name;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_IDENTITY_ID)
+  @JsonProperty(JSON_PROPERTY_NAME)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setIdentityId(@jakarta.annotation.Nonnull String identityId) {
-    this.identityId = identityId;
+  public void setName(@jakarta.annotation.Nonnull String name) {
+    this.name = name;
   }
 
 
-  public AlliancePerson displayName(@jakarta.annotation.Nullable String displayName) {
-    this.displayName = displayName;
+  public AllianceEmoji url(@jakarta.annotation.Nonnull String url) {
+    this.url = url;
     return this;
   }
 
   /**
-   * Get displayName
-   * @return displayName
+   * A path on this hub.
+   * @return url
    */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_DISPLAY_NAME)
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_URL)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public String getDisplayName() {
-    return displayName;
+  public String getUrl() {
+    return url;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_DISPLAY_NAME)
+  @JsonProperty(JSON_PROPERTY_URL)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setDisplayName(@jakarta.annotation.Nullable String displayName) {
-    this.displayName = displayName;
+  public void setUrl(@jakarta.annotation.Nonnull String url) {
+    this.url = url;
   }
 
 
-  public AlliancePerson avatar(@jakarta.annotation.Nullable String avatar) {
-    this.avatar = avatar;
+  public AllianceEmoji hubPublicKey(@jakarta.annotation.Nonnull String hubPublicKey) {
+    this.hubPublicKey = hubPublicKey;
     return this;
   }
 
   /**
-   * Get avatar
-   * @return avatar
+   * The hub it belongs to.
+   * @return hubPublicKey
    */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_AVATAR)
+  @jakarta.annotation.Nonnull
+  @JsonProperty(JSON_PROPERTY_HUB_PUBLIC_KEY)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public String getAvatar() {
-    return avatar;
+  public String getHubPublicKey() {
+    return hubPublicKey;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_AVATAR)
+  @JsonProperty(JSON_PROPERTY_HUB_PUBLIC_KEY)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setAvatar(@jakarta.annotation.Nullable String avatar) {
-    this.avatar = avatar;
+  public void setHubPublicKey(@jakarta.annotation.Nonnull String hubPublicKey) {
+    this.hubPublicKey = hubPublicKey;
   }
 
 
   /**
-   * Return true if this AlliancePerson object is equal to o.
+   * Return true if this AllianceEmoji object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -166,26 +166,26 @@ public class AlliancePerson {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    AlliancePerson alliancePerson = (AlliancePerson) o;
-    return Objects.equals(this.publicKey, alliancePerson.publicKey) &&
-        Objects.equals(this.identityId, alliancePerson.identityId) &&
-        Objects.equals(this.displayName, alliancePerson.displayName) &&
-        Objects.equals(this.avatar, alliancePerson.avatar);
+    AllianceEmoji allianceEmoji = (AllianceEmoji) o;
+    return Objects.equals(this.id, allianceEmoji.id) &&
+        Objects.equals(this.name, allianceEmoji.name) &&
+        Objects.equals(this.url, allianceEmoji.url) &&
+        Objects.equals(this.hubPublicKey, allianceEmoji.hubPublicKey);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(publicKey, identityId, displayName, avatar);
+    return Objects.hash(id, name, url, hubPublicKey);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class AlliancePerson {\n");
-    sb.append("    publicKey: ").append(toIndentedString(publicKey)).append("\n");
-    sb.append("    identityId: ").append(toIndentedString(identityId)).append("\n");
-    sb.append("    displayName: ").append(toIndentedString(displayName)).append("\n");
-    sb.append("    avatar: ").append(toIndentedString(avatar)).append("\n");
+    sb.append("class AllianceEmoji {\n");
+    sb.append("    id: ").append(toIndentedString(id)).append("\n");
+    sb.append("    name: ").append(toIndentedString(name)).append("\n");
+    sb.append("    url: ").append(toIndentedString(url)).append("\n");
+    sb.append("    hubPublicKey: ").append(toIndentedString(hubPublicKey)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -233,24 +233,24 @@ public class AlliancePerson {
 
     StringJoiner joiner = new StringJoiner("&");
 
-    // add `public_key` to the URL query string
-    if (getPublicKey() != null) {
-      joiner.add(String.format("%spublic_key%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPublicKey()))));
+    // add `id` to the URL query string
+    if (getId() != null) {
+      joiner.add(String.format("%sid%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getId()))));
     }
 
-    // add `identity_id` to the URL query string
-    if (getIdentityId() != null) {
-      joiner.add(String.format("%sidentity_id%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIdentityId()))));
+    // add `name` to the URL query string
+    if (getName() != null) {
+      joiner.add(String.format("%sname%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getName()))));
     }
 
-    // add `display_name` to the URL query string
-    if (getDisplayName() != null) {
-      joiner.add(String.format("%sdisplay_name%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getDisplayName()))));
+    // add `url` to the URL query string
+    if (getUrl() != null) {
+      joiner.add(String.format("%surl%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUrl()))));
     }
 
-    // add `avatar` to the URL query string
-    if (getAvatar() != null) {
-      joiner.add(String.format("%savatar%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAvatar()))));
+    // add `hub_public_key` to the URL query string
+    if (getHubPublicKey() != null) {
+      joiner.add(String.format("%shub_public_key%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getHubPublicKey()))));
     }
 
     return joiner.toString();

@@ -42,12 +42,6 @@ import org.wavvon.sdk.generated.model.VoiceMute;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import org.apache.http.HttpEntity;
-import org.apache.http.NameValuePair;
-import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.apache.http.message.BasicNameValuePair;
-import org.apache.http.client.entity.UrlEncodedFormEntity;
-
 import java.io.InputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -2369,10 +2363,11 @@ public class ModerationApi {
    * 
    * @param id  (required)
    * @param rejectHubPendingRequest  (required)
+   * @param channelId The channel it is in. Needed when an allied hub owns that channel (alliance-channels.md); ignored otherwise. (optional)
    * @throws ApiException if fails to make API call
    */
-  public void reportMessage(String id, RejectHubPendingRequest rejectHubPendingRequest) throws ApiException {
-    reportMessageWithHttpInfo(id, rejectHubPendingRequest);
+  public void reportMessage(String id, RejectHubPendingRequest rejectHubPendingRequest, String channelId) throws ApiException {
+    reportMessageWithHttpInfo(id, rejectHubPendingRequest, channelId);
   }
 
   /**
@@ -2380,11 +2375,12 @@ public class ModerationApi {
    * 
    * @param id  (required)
    * @param rejectHubPendingRequest  (required)
+   * @param channelId The channel it is in. Needed when an allied hub owns that channel (alliance-channels.md); ignored otherwise. (optional)
    * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> reportMessageWithHttpInfo(String id, RejectHubPendingRequest rejectHubPendingRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = reportMessageRequestBuilder(id, rejectHubPendingRequest);
+  public ApiResponse<Void> reportMessageWithHttpInfo(String id, RejectHubPendingRequest rejectHubPendingRequest, String channelId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = reportMessageRequestBuilder(id, rejectHubPendingRequest, channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -2417,7 +2413,7 @@ public class ModerationApi {
     }
   }
 
-  private HttpRequest.Builder reportMessageRequestBuilder(String id, RejectHubPendingRequest rejectHubPendingRequest) throws ApiException {
+  private HttpRequest.Builder reportMessageRequestBuilder(String id, RejectHubPendingRequest rejectHubPendingRequest, String channelId) throws ApiException {
     // verify the required parameter 'id' is set
     if (id == null) {
       throw new ApiException(400, "Missing the required parameter 'id' when calling reportMessage");
@@ -2432,7 +2428,22 @@ public class ModerationApi {
     String localVarPath = "/messages/{id}/report"
         .replace("{id}", ApiClient.urlEncode(id.toString()));
 
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "channel_id";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("channel_id", channelId));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
 
     localVarRequestBuilder.header("Content-Type", "application/json");
     localVarRequestBuilder.header("Accept", "application/json");

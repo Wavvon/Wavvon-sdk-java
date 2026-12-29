@@ -21,7 +21,7 @@ import org.wavvon.sdk.generated.Pair;
 import org.wavvon.sdk.generated.model.AdminSticker;
 import org.wavvon.sdk.generated.model.BlockedSticker;
 import org.wavvon.sdk.generated.model.CreateStickerPackRequest;
-import org.wavvon.sdk.generated.model.EnsureAllianceChannelStickerRequest;
+import org.wavvon.sdk.generated.model.EnsureChannelStickerRequest;
 import java.io.File;
 import org.wavvon.sdk.generated.model.GetStickerPackLimits200Response;
 import org.wavvon.sdk.generated.model.RenamePackStickerRequest;
@@ -489,12 +489,12 @@ public class StickersApi {
    * Make this hub hold a sticker so a message can reference it
    * Returns the existing row when the hash is already here (200); this hub&#39;s own pack stickers need no &#x60;stickers.external&#x60;. Otherwise needs &#x60;messages.send&#x60; and &#x60;stickers.external&#x60;: the hub fetches &#x60;{origin_hub_url}/federation/stickers/{sha256}&#x60; through its SSRF-checked fetcher, capped at &#x60;stickers_max_file_bytes&#x60; and sharing the link-preview rate limit, checks that the bytes hash to &#x60;sha256&#x60; and come out of normalization unchanged, ingests them (201), and records the origin and its &#x60;/info&#x60; name. An evicted copy is re-fetched the same way. Then send the message with &#x60;sticker_id&#x60;.
    * @param channelId  (required)
-   * @param ensureAllianceChannelStickerRequest  (required)
+   * @param ensureChannelStickerRequest  (required)
    * @return Sticker
    * @throws ApiException if fails to make API call
    */
-  public Sticker ensureChannelSticker(String channelId, EnsureAllianceChannelStickerRequest ensureAllianceChannelStickerRequest) throws ApiException {
-    ApiResponse<Sticker> localVarResponse = ensureChannelStickerWithHttpInfo(channelId, ensureAllianceChannelStickerRequest);
+  public Sticker ensureChannelSticker(String channelId, EnsureChannelStickerRequest ensureChannelStickerRequest) throws ApiException {
+    ApiResponse<Sticker> localVarResponse = ensureChannelStickerWithHttpInfo(channelId, ensureChannelStickerRequest);
     return localVarResponse.getData();
   }
 
@@ -502,12 +502,12 @@ public class StickersApi {
    * Make this hub hold a sticker so a message can reference it
    * Returns the existing row when the hash is already here (200); this hub&#39;s own pack stickers need no &#x60;stickers.external&#x60;. Otherwise needs &#x60;messages.send&#x60; and &#x60;stickers.external&#x60;: the hub fetches &#x60;{origin_hub_url}/federation/stickers/{sha256}&#x60; through its SSRF-checked fetcher, capped at &#x60;stickers_max_file_bytes&#x60; and sharing the link-preview rate limit, checks that the bytes hash to &#x60;sha256&#x60; and come out of normalization unchanged, ingests them (201), and records the origin and its &#x60;/info&#x60; name. An evicted copy is re-fetched the same way. Then send the message with &#x60;sticker_id&#x60;.
    * @param channelId  (required)
-   * @param ensureAllianceChannelStickerRequest  (required)
+   * @param ensureChannelStickerRequest  (required)
    * @return ApiResponse&lt;Sticker&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Sticker> ensureChannelStickerWithHttpInfo(String channelId, EnsureAllianceChannelStickerRequest ensureAllianceChannelStickerRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = ensureChannelStickerRequestBuilder(channelId, ensureAllianceChannelStickerRequest);
+  public ApiResponse<Sticker> ensureChannelStickerWithHttpInfo(String channelId, EnsureChannelStickerRequest ensureChannelStickerRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = ensureChannelStickerRequestBuilder(channelId, ensureChannelStickerRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -546,14 +546,14 @@ public class StickersApi {
     }
   }
 
-  private HttpRequest.Builder ensureChannelStickerRequestBuilder(String channelId, EnsureAllianceChannelStickerRequest ensureAllianceChannelStickerRequest) throws ApiException {
+  private HttpRequest.Builder ensureChannelStickerRequestBuilder(String channelId, EnsureChannelStickerRequest ensureChannelStickerRequest) throws ApiException {
     // verify the required parameter 'channelId' is set
     if (channelId == null) {
       throw new ApiException(400, "Missing the required parameter 'channelId' when calling ensureChannelSticker");
     }
-    // verify the required parameter 'ensureAllianceChannelStickerRequest' is set
-    if (ensureAllianceChannelStickerRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'ensureAllianceChannelStickerRequest' when calling ensureChannelSticker");
+    // verify the required parameter 'ensureChannelStickerRequest' is set
+    if (ensureChannelStickerRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'ensureChannelStickerRequest' when calling ensureChannelSticker");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -567,7 +567,7 @@ public class StickersApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(ensureAllianceChannelStickerRequest);
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(ensureChannelStickerRequest);
       localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
@@ -890,24 +890,24 @@ public class StickersApi {
   /**
    * Make this hub hold another hub&#39;s sticker for a saved collection
    * &#x60;POST /channels/{channel_id}/stickers&#x60; without a channel: the same fetch, checks and answers, on the caller&#39;s hub-wide permissions. A client reads a saved sticker&#39;s image from the active hub unless its user joined the origin, so it asks this hub to hold one saved from elsewhere (an alliance channel, a DM). Nothing pins the copy: it ages out like any orphan, and the client asks again when the image is missing. Capability &#x60;stickers.hold&#x60; (Wavvon-clients#1092).
-   * @param ensureAllianceChannelStickerRequest  (required)
+   * @param ensureChannelStickerRequest  (required)
    * @return Sticker
    * @throws ApiException if fails to make API call
    */
-  public Sticker holdSticker(EnsureAllianceChannelStickerRequest ensureAllianceChannelStickerRequest) throws ApiException {
-    ApiResponse<Sticker> localVarResponse = holdStickerWithHttpInfo(ensureAllianceChannelStickerRequest);
+  public Sticker holdSticker(EnsureChannelStickerRequest ensureChannelStickerRequest) throws ApiException {
+    ApiResponse<Sticker> localVarResponse = holdStickerWithHttpInfo(ensureChannelStickerRequest);
     return localVarResponse.getData();
   }
 
   /**
    * Make this hub hold another hub&#39;s sticker for a saved collection
    * &#x60;POST /channels/{channel_id}/stickers&#x60; without a channel: the same fetch, checks and answers, on the caller&#39;s hub-wide permissions. A client reads a saved sticker&#39;s image from the active hub unless its user joined the origin, so it asks this hub to hold one saved from elsewhere (an alliance channel, a DM). Nothing pins the copy: it ages out like any orphan, and the client asks again when the image is missing. Capability &#x60;stickers.hold&#x60; (Wavvon-clients#1092).
-   * @param ensureAllianceChannelStickerRequest  (required)
+   * @param ensureChannelStickerRequest  (required)
    * @return ApiResponse&lt;Sticker&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Sticker> holdStickerWithHttpInfo(EnsureAllianceChannelStickerRequest ensureAllianceChannelStickerRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = holdStickerRequestBuilder(ensureAllianceChannelStickerRequest);
+  public ApiResponse<Sticker> holdStickerWithHttpInfo(EnsureChannelStickerRequest ensureChannelStickerRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = holdStickerRequestBuilder(ensureChannelStickerRequest);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -946,10 +946,10 @@ public class StickersApi {
     }
   }
 
-  private HttpRequest.Builder holdStickerRequestBuilder(EnsureAllianceChannelStickerRequest ensureAllianceChannelStickerRequest) throws ApiException {
-    // verify the required parameter 'ensureAllianceChannelStickerRequest' is set
-    if (ensureAllianceChannelStickerRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'ensureAllianceChannelStickerRequest' when calling holdSticker");
+  private HttpRequest.Builder holdStickerRequestBuilder(EnsureChannelStickerRequest ensureChannelStickerRequest) throws ApiException {
+    // verify the required parameter 'ensureChannelStickerRequest' is set
+    if (ensureChannelStickerRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'ensureChannelStickerRequest' when calling holdSticker");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -962,7 +962,7 @@ public class StickersApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(ensureAllianceChannelStickerRequest);
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(ensureChannelStickerRequest);
       localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);

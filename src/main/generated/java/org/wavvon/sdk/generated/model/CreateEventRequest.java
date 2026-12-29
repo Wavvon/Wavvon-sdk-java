@@ -27,6 +27,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import org.wavvon.sdk.generated.model.CreateSlotRequest;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
@@ -36,6 +37,7 @@ import org.wavvon.sdk.generated.ApiClient;
  * CreateEventRequest
  */
 @JsonPropertyOrder({
+  CreateEventRequest.JSON_PROPERTY_ID,
   CreateEventRequest.JSON_PROPERTY_CHANNEL_ID,
   CreateEventRequest.JSON_PROPERTY_TITLE,
   CreateEventRequest.JSON_PROPERTY_DESCRIPTION,
@@ -49,6 +51,10 @@ import org.wavvon.sdk.generated.ApiClient;
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class CreateEventRequest {
+  public static final String JSON_PROPERTY_ID = "id";
+  @jakarta.annotation.Nullable
+  private UUID id;
+
   public static final String JSON_PROPERTY_CHANNEL_ID = "channel_id";
   @jakarta.annotation.Nonnull
   private String channelId;
@@ -91,6 +97,30 @@ public class CreateEventRequest {
 
   public CreateEventRequest() { 
   }
+
+  public CreateEventRequest id(@jakarta.annotation.Nullable UUID id) {
+    this.id = id;
+    return this;
+  }
+
+  /**
+   * Made by the client and adopted by the hub, which makes one when it is absent. The same request sent again answers with what is stored; an id used by someone else or somewhere else is 409 &#x60;id_taken&#x60;.
+   * @return id
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public UUID getId() {
+    return id;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setId(@jakarta.annotation.Nullable UUID id) {
+    this.id = id;
+  }
+
 
   public CreateEventRequest channelId(@jakarta.annotation.Nonnull String channelId) {
     this.channelId = channelId;
@@ -352,7 +382,8 @@ public class CreateEventRequest {
       return false;
     }
     CreateEventRequest createEventRequest = (CreateEventRequest) o;
-    return Objects.equals(this.channelId, createEventRequest.channelId) &&
+    return Objects.equals(this.id, createEventRequest.id) &&
+        Objects.equals(this.channelId, createEventRequest.channelId) &&
         Objects.equals(this.title, createEventRequest.title) &&
         Objects.equals(this.description, createEventRequest.description) &&
         Objects.equals(this.startsAt, createEventRequest.startsAt) &&
@@ -366,13 +397,14 @@ public class CreateEventRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(channelId, title, description, startsAt, endsAt, location, reminderMinutes, slots, hubWide, propagateToChildren);
+    return Objects.hash(id, channelId, title, description, startsAt, endsAt, location, reminderMinutes, slots, hubWide, propagateToChildren);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class CreateEventRequest {\n");
+    sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    channelId: ").append(toIndentedString(channelId)).append("\n");
     sb.append("    title: ").append(toIndentedString(title)).append("\n");
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
@@ -429,6 +461,11 @@ public class CreateEventRequest {
     }
 
     StringJoiner joiner = new StringJoiner("&");
+
+    // add `id` to the URL query string
+    if (getId() != null) {
+      joiner.add(String.format("%sid%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getId()))));
+    }
 
     // add `channel_id` to the URL query string
     if (getChannelId() != null) {

@@ -29,12 +29,6 @@ import org.wavvon.sdk.generated.model.UpdateChannelMessageRequest;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import org.apache.http.HttpEntity;
-import org.apache.http.NameValuePair;
-import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.apache.http.message.BasicNameValuePair;
-import org.apache.http.client.entity.UrlEncodedFormEntity;
-
 import java.io.InputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -449,6 +443,97 @@ public class MessagesApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * One message
+   * Behind &#x60;alliance.channels&#x60;; older hubs answer 405.
+   * @param channelId  (required)
+   * @param messageId  (required)
+   * @return Message
+   * @throws ApiException if fails to make API call
+   */
+  public Message getChannelMessage(String channelId, String messageId) throws ApiException {
+    ApiResponse<Message> localVarResponse = getChannelMessageWithHttpInfo(channelId, messageId);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * One message
+   * Behind &#x60;alliance.channels&#x60;; older hubs answer 405.
+   * @param channelId  (required)
+   * @param messageId  (required)
+   * @return ApiResponse&lt;Message&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Message> getChannelMessageWithHttpInfo(String channelId, String messageId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getChannelMessageRequestBuilder(channelId, messageId);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getChannelMessage", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<Message>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<Message>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Message>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getChannelMessageRequestBuilder(String channelId, String messageId) throws ApiException {
+    // verify the required parameter 'channelId' is set
+    if (channelId == null) {
+      throw new ApiException(400, "Missing the required parameter 'channelId' when calling getChannelMessage");
+    }
+    // verify the required parameter 'messageId' is set
+    if (messageId == null) {
+      throw new ApiException(400, "Missing the required parameter 'messageId' when calling getChannelMessage");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/channels/{channel_id}/messages/{message_id}"
+        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
+        .replace("{message_id}", ApiClient.urlEncode(messageId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }

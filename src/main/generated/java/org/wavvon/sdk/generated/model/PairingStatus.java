@@ -81,7 +81,7 @@ public class PairingStatus {
   }
 
   /**
-   * Known values: &#x60;pending&#x60;, &#x60;claimed&#x60;, &#x60;complete&#x60;, &#x60;expired&#x60;. A newer hub may add a value: read an unknown one as not complete.
+   * Known values: &#x60;pending&#x60;, &#x60;claimed&#x60;, &#x60;complete&#x60;, &#x60;refused&#x60;, &#x60;expired&#x60;. A newer hub may add a value: read an unknown one as not complete.
    * @return state
    */
   @jakarta.annotation.Nonnull

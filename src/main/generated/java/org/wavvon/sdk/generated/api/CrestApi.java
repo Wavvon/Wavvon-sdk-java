@@ -26,12 +26,6 @@ import org.wavvon.sdk.generated.model.PutCrestRequest;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import org.apache.http.HttpEntity;
-import org.apache.http.NameValuePair;
-import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.apache.http.message.BasicNameValuePair;
-import org.apache.http.client.entity.UrlEncodedFormEntity;
-
 import java.io.InputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -95,21 +89,23 @@ public class CrestApi {
    * This hub&#39;s copy of another hub&#39;s crest image (public, like a sticker; an img sends no token)
    * 
    * @param hash  (required)
+   * @param from Public key of the hub that made the copy. When this hub does not hold the image and is allied with that one, it fetches it there, checks the hash and keeps it. (optional)
    * @throws ApiException if fails to make API call
    */
-  public void getCachedCrestImage(String hash) throws ApiException {
-    getCachedCrestImageWithHttpInfo(hash);
+  public void getCachedCrestImage(String hash, String from) throws ApiException {
+    getCachedCrestImageWithHttpInfo(hash, from);
   }
 
   /**
    * This hub&#39;s copy of another hub&#39;s crest image (public, like a sticker; an img sends no token)
    * 
    * @param hash  (required)
+   * @param from Public key of the hub that made the copy. When this hub does not hold the image and is allied with that one, it fetches it there, checks the hash and keeps it. (optional)
    * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> getCachedCrestImageWithHttpInfo(String hash) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getCachedCrestImageRequestBuilder(hash);
+  public ApiResponse<Void> getCachedCrestImageWithHttpInfo(String hash, String from) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getCachedCrestImageRequestBuilder(hash, from);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -142,7 +138,7 @@ public class CrestApi {
     }
   }
 
-  private HttpRequest.Builder getCachedCrestImageRequestBuilder(String hash) throws ApiException {
+  private HttpRequest.Builder getCachedCrestImageRequestBuilder(String hash, String from) throws ApiException {
     // verify the required parameter 'hash' is set
     if (hash == null) {
       throw new ApiException(400, "Missing the required parameter 'hash' when calling getCachedCrestImage");
@@ -153,7 +149,22 @@ public class CrestApi {
     String localVarPath = "/crests/image/{hash}"
         .replace("{hash}", ApiClient.urlEncode(hash.toString()));
 
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "from";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("from", from));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
 
     localVarRequestBuilder.header("Accept", "application/json");
 

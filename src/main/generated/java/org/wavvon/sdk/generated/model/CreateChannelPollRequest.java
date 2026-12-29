@@ -27,129 +27,128 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import org.wavvon.sdk.generated.model.CreateSlotRequest;
+import java.util.UUID;
+import org.wavvon.sdk.generated.model.PollOption;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * CreateAllianceChannelEventRequest
+ * CreateChannelPollRequest
  */
 @JsonPropertyOrder({
-  CreateAllianceChannelEventRequest.JSON_PROPERTY_TITLE,
-  CreateAllianceChannelEventRequest.JSON_PROPERTY_DESCRIPTION,
-  CreateAllianceChannelEventRequest.JSON_PROPERTY_STARTS_AT,
-  CreateAllianceChannelEventRequest.JSON_PROPERTY_ENDS_AT,
-  CreateAllianceChannelEventRequest.JSON_PROPERTY_LOCATION,
-  CreateAllianceChannelEventRequest.JSON_PROPERTY_REMINDER_MINUTES,
-  CreateAllianceChannelEventRequest.JSON_PROPERTY_SLOTS
+  CreateChannelPollRequest.JSON_PROPERTY_ID,
+  CreateChannelPollRequest.JSON_PROPERTY_QUESTION,
+  CreateChannelPollRequest.JSON_PROPERTY_OPTIONS,
+  CreateChannelPollRequest.JSON_PROPERTY_ENDS_AT,
+  CreateChannelPollRequest.JSON_PROPERTY_MAX_CHOICES
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
-public class CreateAllianceChannelEventRequest {
-  public static final String JSON_PROPERTY_TITLE = "title";
-  @jakarta.annotation.Nonnull
-  private String title;
-
-  public static final String JSON_PROPERTY_DESCRIPTION = "description";
+public class CreateChannelPollRequest {
+  public static final String JSON_PROPERTY_ID = "id";
   @jakarta.annotation.Nullable
-  private String description;
+  private UUID id;
 
-  public static final String JSON_PROPERTY_STARTS_AT = "starts_at";
+  public static final String JSON_PROPERTY_QUESTION = "question";
   @jakarta.annotation.Nonnull
-  private Long startsAt;
+  private String question;
+
+  public static final String JSON_PROPERTY_OPTIONS = "options";
+  @jakarta.annotation.Nonnull
+  private List<PollOption> options = new ArrayList<>();
 
   public static final String JSON_PROPERTY_ENDS_AT = "ends_at";
   @jakarta.annotation.Nullable
   private Long endsAt;
 
-  public static final String JSON_PROPERTY_LOCATION = "location";
+  public static final String JSON_PROPERTY_MAX_CHOICES = "max_choices";
   @jakarta.annotation.Nullable
-  private String location;
+  private Long maxChoices = 1l;
 
-  public static final String JSON_PROPERTY_REMINDER_MINUTES = "reminder_minutes";
-  @jakarta.annotation.Nullable
-  private Long reminderMinutes;
-
-  public static final String JSON_PROPERTY_SLOTS = "slots";
-  @jakarta.annotation.Nullable
-  private List<CreateSlotRequest> slots = new ArrayList<>();
-
-  public CreateAllianceChannelEventRequest() { 
+  public CreateChannelPollRequest() { 
   }
 
-  public CreateAllianceChannelEventRequest title(@jakarta.annotation.Nonnull String title) {
-    this.title = title;
+  public CreateChannelPollRequest id(@jakarta.annotation.Nullable UUID id) {
+    this.id = id;
     return this;
   }
 
   /**
-   * Get title
-   * @return title
+   * Made by the client and adopted by the hub, which makes one when it is absent. The same request sent again answers with what is stored; an id used by someone else or somewhere else is 409 &#x60;id_taken&#x60;.
+   * @return id
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public UUID getId() {
+    return id;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setId(@jakarta.annotation.Nullable UUID id) {
+    this.id = id;
+  }
+
+
+  public CreateChannelPollRequest question(@jakarta.annotation.Nonnull String question) {
+    this.question = question;
+    return this;
+  }
+
+  /**
+   * Get question
+   * @return question
    */
   @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_TITLE)
+  @JsonProperty(JSON_PROPERTY_QUESTION)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public String getTitle() {
-    return title;
+  public String getQuestion() {
+    return question;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_TITLE)
+  @JsonProperty(JSON_PROPERTY_QUESTION)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setTitle(@jakarta.annotation.Nonnull String title) {
-    this.title = title;
+  public void setQuestion(@jakarta.annotation.Nonnull String question) {
+    this.question = question;
   }
 
 
-  public CreateAllianceChannelEventRequest description(@jakarta.annotation.Nullable String description) {
-    this.description = description;
+  public CreateChannelPollRequest options(@jakarta.annotation.Nonnull List<PollOption> options) {
+    this.options = options;
+    return this;
+  }
+
+  public CreateChannelPollRequest addOptionsItem(PollOption optionsItem) {
+    if (this.options == null) {
+      this.options = new ArrayList<>();
+    }
+    this.options.add(optionsItem);
     return this;
   }
 
   /**
-   * Get description
-   * @return description
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_DESCRIPTION)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getDescription() {
-    return description;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_DESCRIPTION)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setDescription(@jakarta.annotation.Nullable String description) {
-    this.description = description;
-  }
-
-
-  public CreateAllianceChannelEventRequest startsAt(@jakarta.annotation.Nonnull Long startsAt) {
-    this.startsAt = startsAt;
-    return this;
-  }
-
-  /**
-   * Unix timestamp
-   * @return startsAt
+   * Get options
+   * @return options
    */
   @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_STARTS_AT)
+  @JsonProperty(JSON_PROPERTY_OPTIONS)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public Long getStartsAt() {
-    return startsAt;
+  public List<PollOption> getOptions() {
+    return options;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_STARTS_AT)
+  @JsonProperty(JSON_PROPERTY_OPTIONS)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setStartsAt(@jakarta.annotation.Nonnull Long startsAt) {
-    this.startsAt = startsAt;
+  public void setOptions(@jakarta.annotation.Nonnull List<PollOption> options) {
+    this.options = options;
   }
 
 
-  public CreateAllianceChannelEventRequest endsAt(@jakarta.annotation.Nullable Long endsAt) {
+  public CreateChannelPollRequest endsAt(@jakarta.annotation.Nullable Long endsAt) {
     this.endsAt = endsAt;
     return this;
   }
@@ -173,88 +172,32 @@ public class CreateAllianceChannelEventRequest {
   }
 
 
-  public CreateAllianceChannelEventRequest location(@jakarta.annotation.Nullable String location) {
-    this.location = location;
+  public CreateChannelPollRequest maxChoices(@jakarta.annotation.Nullable Long maxChoices) {
+    this.maxChoices = maxChoices;
     return this;
   }
 
   /**
-   * Get location
-   * @return location
+   * Get maxChoices
+   * @return maxChoices
    */
   @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_LOCATION)
+  @JsonProperty(JSON_PROPERTY_MAX_CHOICES)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public String getLocation() {
-    return location;
+  public Long getMaxChoices() {
+    return maxChoices;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_LOCATION)
+  @JsonProperty(JSON_PROPERTY_MAX_CHOICES)
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setLocation(@jakarta.annotation.Nullable String location) {
-    this.location = location;
-  }
-
-
-  public CreateAllianceChannelEventRequest reminderMinutes(@jakarta.annotation.Nullable Long reminderMinutes) {
-    this.reminderMinutes = reminderMinutes;
-    return this;
-  }
-
-  /**
-   * Get reminderMinutes
-   * @return reminderMinutes
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_REMINDER_MINUTES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Long getReminderMinutes() {
-    return reminderMinutes;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_REMINDER_MINUTES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setReminderMinutes(@jakarta.annotation.Nullable Long reminderMinutes) {
-    this.reminderMinutes = reminderMinutes;
-  }
-
-
-  public CreateAllianceChannelEventRequest slots(@jakarta.annotation.Nullable List<CreateSlotRequest> slots) {
-    this.slots = slots;
-    return this;
-  }
-
-  public CreateAllianceChannelEventRequest addSlotsItem(CreateSlotRequest slotsItem) {
-    if (this.slots == null) {
-      this.slots = new ArrayList<>();
-    }
-    this.slots.add(slotsItem);
-    return this;
-  }
-
-  /**
-   * Get slots
-   * @return slots
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_SLOTS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public List<CreateSlotRequest> getSlots() {
-    return slots;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_SLOTS)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setSlots(@jakarta.annotation.Nullable List<CreateSlotRequest> slots) {
-    this.slots = slots;
+  public void setMaxChoices(@jakarta.annotation.Nullable Long maxChoices) {
+    this.maxChoices = maxChoices;
   }
 
 
   /**
-   * Return true if this createAllianceChannelEvent_request object is equal to o.
+   * Return true if this createChannelPoll_request object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -264,32 +207,28 @@ public class CreateAllianceChannelEventRequest {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    CreateAllianceChannelEventRequest createAllianceChannelEventRequest = (CreateAllianceChannelEventRequest) o;
-    return Objects.equals(this.title, createAllianceChannelEventRequest.title) &&
-        Objects.equals(this.description, createAllianceChannelEventRequest.description) &&
-        Objects.equals(this.startsAt, createAllianceChannelEventRequest.startsAt) &&
-        Objects.equals(this.endsAt, createAllianceChannelEventRequest.endsAt) &&
-        Objects.equals(this.location, createAllianceChannelEventRequest.location) &&
-        Objects.equals(this.reminderMinutes, createAllianceChannelEventRequest.reminderMinutes) &&
-        Objects.equals(this.slots, createAllianceChannelEventRequest.slots);
+    CreateChannelPollRequest createChannelPollRequest = (CreateChannelPollRequest) o;
+    return Objects.equals(this.id, createChannelPollRequest.id) &&
+        Objects.equals(this.question, createChannelPollRequest.question) &&
+        Objects.equals(this.options, createChannelPollRequest.options) &&
+        Objects.equals(this.endsAt, createChannelPollRequest.endsAt) &&
+        Objects.equals(this.maxChoices, createChannelPollRequest.maxChoices);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(title, description, startsAt, endsAt, location, reminderMinutes, slots);
+    return Objects.hash(id, question, options, endsAt, maxChoices);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class CreateAllianceChannelEventRequest {\n");
-    sb.append("    title: ").append(toIndentedString(title)).append("\n");
-    sb.append("    description: ").append(toIndentedString(description)).append("\n");
-    sb.append("    startsAt: ").append(toIndentedString(startsAt)).append("\n");
+    sb.append("class CreateChannelPollRequest {\n");
+    sb.append("    id: ").append(toIndentedString(id)).append("\n");
+    sb.append("    question: ").append(toIndentedString(question)).append("\n");
+    sb.append("    options: ").append(toIndentedString(options)).append("\n");
     sb.append("    endsAt: ").append(toIndentedString(endsAt)).append("\n");
-    sb.append("    location: ").append(toIndentedString(location)).append("\n");
-    sb.append("    reminderMinutes: ").append(toIndentedString(reminderMinutes)).append("\n");
-    sb.append("    slots: ").append(toIndentedString(slots)).append("\n");
+    sb.append("    maxChoices: ").append(toIndentedString(maxChoices)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -337,19 +276,24 @@ public class CreateAllianceChannelEventRequest {
 
     StringJoiner joiner = new StringJoiner("&");
 
-    // add `title` to the URL query string
-    if (getTitle() != null) {
-      joiner.add(String.format("%stitle%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTitle()))));
+    // add `id` to the URL query string
+    if (getId() != null) {
+      joiner.add(String.format("%sid%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getId()))));
     }
 
-    // add `description` to the URL query string
-    if (getDescription() != null) {
-      joiner.add(String.format("%sdescription%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getDescription()))));
+    // add `question` to the URL query string
+    if (getQuestion() != null) {
+      joiner.add(String.format("%squestion%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getQuestion()))));
     }
 
-    // add `starts_at` to the URL query string
-    if (getStartsAt() != null) {
-      joiner.add(String.format("%sstarts_at%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getStartsAt()))));
+    // add `options` to the URL query string
+    if (getOptions() != null) {
+      for (int i = 0; i < getOptions().size(); i++) {
+        if (getOptions().get(i) != null) {
+          joiner.add(getOptions().get(i).toUrlQueryString(String.format("%soptions%s%s", prefix, suffix,
+          "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix))));
+        }
+      }
     }
 
     // add `ends_at` to the URL query string
@@ -357,24 +301,9 @@ public class CreateAllianceChannelEventRequest {
       joiner.add(String.format("%sends_at%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getEndsAt()))));
     }
 
-    // add `location` to the URL query string
-    if (getLocation() != null) {
-      joiner.add(String.format("%slocation%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getLocation()))));
-    }
-
-    // add `reminder_minutes` to the URL query string
-    if (getReminderMinutes() != null) {
-      joiner.add(String.format("%sreminder_minutes%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getReminderMinutes()))));
-    }
-
-    // add `slots` to the URL query string
-    if (getSlots() != null) {
-      for (int i = 0; i < getSlots().size(); i++) {
-        if (getSlots().get(i) != null) {
-          joiner.add(getSlots().get(i).toUrlQueryString(String.format("%sslots%s%s", prefix, suffix,
-          "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix))));
-        }
-      }
+    // add `max_choices` to the URL query string
+    if (getMaxChoices() != null) {
+      joiner.add(String.format("%smax_choices%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getMaxChoices()))));
     }
 
     return joiner.toString();

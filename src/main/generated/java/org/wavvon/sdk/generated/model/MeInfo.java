@@ -49,7 +49,6 @@ import org.wavvon.sdk.generated.ApiClient;
   MeInfo.JSON_PROPERTY_FAVORITE_HUBS,
   MeInfo.JSON_PROPERTY_SHOW_HUBS,
   MeInfo.JSON_PROPERTY_HIDDEN_BADGES,
-  MeInfo.JSON_PROPERTY_FINDABLE_BY_ALLIES,
   MeInfo.JSON_PROPERTY_WIDGET_HIDDEN,
   MeInfo.JSON_PROPERTY_APPROVAL_STATUS,
   MeInfo.JSON_PROPERTY_ROLES,
@@ -105,10 +104,6 @@ public class MeInfo {
   public static final String JSON_PROPERTY_HIDDEN_BADGES = "hidden_badges";
   @jakarta.annotation.Nullable
   private List<String> hiddenBadges = new ArrayList<>();
-
-  public static final String JSON_PROPERTY_FINDABLE_BY_ALLIES = "findable_by_allies";
-  @jakarta.annotation.Nullable
-  private Boolean findableByAllies;
 
   public static final String JSON_PROPERTY_WIDGET_HIDDEN = "widget_hidden";
   @jakarta.annotation.Nullable
@@ -472,30 +467,6 @@ public class MeInfo {
   }
 
 
-  public MeInfo findableByAllies(@jakarta.annotation.Nullable Boolean findableByAllies) {
-    this.findableByAllies = findableByAllies;
-    return this;
-  }
-
-  /**
-   * Get findableByAllies
-   * @return findableByAllies
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_FINDABLE_BY_ALLIES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Boolean getFindableByAllies() {
-    return findableByAllies;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_FINDABLE_BY_ALLIES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setFindableByAllies(@jakarta.annotation.Nullable Boolean findableByAllies) {
-    this.findableByAllies = findableByAllies;
-  }
-
-
   public MeInfo widgetHidden(@jakarta.annotation.Nullable Boolean widgetHidden) {
     this.widgetHidden = widgetHidden;
     return this;
@@ -648,7 +619,6 @@ public class MeInfo {
         Objects.equals(this.favoriteHubs, meInfo.favoriteHubs) &&
         Objects.equals(this.showHubs, meInfo.showHubs) &&
         Objects.equals(this.hiddenBadges, meInfo.hiddenBadges) &&
-        Objects.equals(this.findableByAllies, meInfo.findableByAllies) &&
         Objects.equals(this.widgetHidden, meInfo.widgetHidden) &&
         Objects.equals(this.approvalStatus, meInfo.approvalStatus) &&
         Objects.equals(this.roles, meInfo.roles) &&
@@ -658,7 +628,7 @@ public class MeInfo {
 
   @Override
   public int hashCode() {
-    return Objects.hash(publicKey, displayName, avatar, bio, pronouns, statusMessage, activities, accentColor, cover, favoriteHubs, showHubs, hiddenBadges, findableByAllies, widgetHidden, approvalStatus, roles, birthday, nameColor);
+    return Objects.hash(publicKey, displayName, avatar, bio, pronouns, statusMessage, activities, accentColor, cover, favoriteHubs, showHubs, hiddenBadges, widgetHidden, approvalStatus, roles, birthday, nameColor);
   }
 
   @Override
@@ -677,7 +647,6 @@ public class MeInfo {
     sb.append("    favoriteHubs: ").append(toIndentedString(favoriteHubs)).append("\n");
     sb.append("    showHubs: ").append(toIndentedString(showHubs)).append("\n");
     sb.append("    hiddenBadges: ").append(toIndentedString(hiddenBadges)).append("\n");
-    sb.append("    findableByAllies: ").append(toIndentedString(findableByAllies)).append("\n");
     sb.append("    widgetHidden: ").append(toIndentedString(widgetHidden)).append("\n");
     sb.append("    approvalStatus: ").append(toIndentedString(approvalStatus)).append("\n");
     sb.append("    roles: ").append(toIndentedString(roles)).append("\n");
@@ -797,11 +766,6 @@ public class MeInfo {
             "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
             ApiClient.urlEncode(ApiClient.valueToString(getHiddenBadges().get(i)))));
       }
-    }
-
-    // add `findable_by_allies` to the URL query string
-    if (getFindableByAllies() != null) {
-      joiner.add(String.format("%sfindable_by_allies%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getFindableByAllies()))));
     }
 
     // add `widget_hidden` to the URL query string

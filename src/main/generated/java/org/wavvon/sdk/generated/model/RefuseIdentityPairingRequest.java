@@ -30,46 +30,46 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * DeleteFederationForumChannelPostRequest
+ * RefuseIdentityPairingRequest
  */
 @JsonPropertyOrder({
-  DeleteFederationForumChannelPostRequest.JSON_PROPERTY_AUTHOR_PUBKEY
+  RefuseIdentityPairingRequest.JSON_PROPERTY_PAIRING_TOKEN
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
-public class DeleteFederationForumChannelPostRequest {
-  public static final String JSON_PROPERTY_AUTHOR_PUBKEY = "author_pubkey";
+public class RefuseIdentityPairingRequest {
+  public static final String JSON_PROPERTY_PAIRING_TOKEN = "pairing_token";
   @jakarta.annotation.Nonnull
-  private String authorPubkey;
+  private String pairingToken;
 
-  public DeleteFederationForumChannelPostRequest() { 
+  public RefuseIdentityPairingRequest() { 
   }
 
-  public DeleteFederationForumChannelPostRequest authorPubkey(@jakarta.annotation.Nonnull String authorPubkey) {
-    this.authorPubkey = authorPubkey;
+  public RefuseIdentityPairingRequest pairingToken(@jakarta.annotation.Nonnull String pairingToken) {
+    this.pairingToken = pairingToken;
     return this;
   }
 
   /**
-   * Get authorPubkey
-   * @return authorPubkey
+   * Get pairingToken
+   * @return pairingToken
    */
   @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_AUTHOR_PUBKEY)
+  @JsonProperty(JSON_PROPERTY_PAIRING_TOKEN)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public String getAuthorPubkey() {
-    return authorPubkey;
+  public String getPairingToken() {
+    return pairingToken;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_AUTHOR_PUBKEY)
+  @JsonProperty(JSON_PROPERTY_PAIRING_TOKEN)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setAuthorPubkey(@jakarta.annotation.Nonnull String authorPubkey) {
-    this.authorPubkey = authorPubkey;
+  public void setPairingToken(@jakarta.annotation.Nonnull String pairingToken) {
+    this.pairingToken = pairingToken;
   }
 
 
   /**
-   * Return true if this deleteFederationForumChannelPost_request object is equal to o.
+   * Return true if this refuseIdentityPairing_request object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -79,20 +79,20 @@ public class DeleteFederationForumChannelPostRequest {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    DeleteFederationForumChannelPostRequest deleteFederationForumChannelPostRequest = (DeleteFederationForumChannelPostRequest) o;
-    return Objects.equals(this.authorPubkey, deleteFederationForumChannelPostRequest.authorPubkey);
+    RefuseIdentityPairingRequest refuseIdentityPairingRequest = (RefuseIdentityPairingRequest) o;
+    return Objects.equals(this.pairingToken, refuseIdentityPairingRequest.pairingToken);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(authorPubkey);
+    return Objects.hash(pairingToken);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class DeleteFederationForumChannelPostRequest {\n");
-    sb.append("    authorPubkey: ").append(toIndentedString(authorPubkey)).append("\n");
+    sb.append("class RefuseIdentityPairingRequest {\n");
+    sb.append("    pairingToken: ").append(toIndentedString(pairingToken)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -140,9 +140,9 @@ public class DeleteFederationForumChannelPostRequest {
 
     StringJoiner joiner = new StringJoiner("&");
 
-    // add `author_pubkey` to the URL query string
-    if (getAuthorPubkey() != null) {
-      joiner.add(String.format("%sauthor_pubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAuthorPubkey()))));
+    // add `pairing_token` to the URL query string
+    if (getPairingToken() != null) {
+      joiner.add(String.format("%spairing_token%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPairingToken()))));
     }
 
     return joiner.toString();

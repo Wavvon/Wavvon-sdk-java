@@ -30,46 +30,112 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * SetAlliancePeopleVisibilityRequest
+ * RsvpEventRequest
  */
 @JsonPropertyOrder({
-  SetAlliancePeopleVisibilityRequest.JSON_PROPERTY_VISIBLE
+  RsvpEventRequest.JSON_PROPERTY_STATUS,
+  RsvpEventRequest.JSON_PROPERTY_SLOT_ID
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
-public class SetAlliancePeopleVisibilityRequest {
-  public static final String JSON_PROPERTY_VISIBLE = "visible";
-  @jakarta.annotation.Nonnull
-  private Boolean visible;
+public class RsvpEventRequest {
+  /**
+   * Gets or Sets status
+   */
+  public enum StatusEnum {
+    GOING(String.valueOf("going")),
+    
+    MAYBE(String.valueOf("maybe")),
+    
+    NOT_GOING(String.valueOf("not_going"));
 
-  public SetAlliancePeopleVisibilityRequest() { 
+    private String value;
+
+    StatusEnum(String value) {
+      this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static StatusEnum fromValue(String value) {
+      for (StatusEnum b : StatusEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
   }
 
-  public SetAlliancePeopleVisibilityRequest visible(@jakarta.annotation.Nonnull Boolean visible) {
-    this.visible = visible;
+  public static final String JSON_PROPERTY_STATUS = "status";
+  @jakarta.annotation.Nonnull
+  private StatusEnum status;
+
+  public static final String JSON_PROPERTY_SLOT_ID = "slot_id";
+  @jakarta.annotation.Nullable
+  private String slotId;
+
+  public RsvpEventRequest() { 
+  }
+
+  public RsvpEventRequest status(@jakarta.annotation.Nonnull StatusEnum status) {
+    this.status = status;
     return this;
   }
 
   /**
-   * Get visible
-   * @return visible
+   * Get status
+   * @return status
    */
   @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_VISIBLE)
+  @JsonProperty(JSON_PROPERTY_STATUS)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public Boolean getVisible() {
-    return visible;
+  public StatusEnum getStatus() {
+    return status;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_VISIBLE)
+  @JsonProperty(JSON_PROPERTY_STATUS)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setVisible(@jakarta.annotation.Nonnull Boolean visible) {
-    this.visible = visible;
+  public void setStatus(@jakarta.annotation.Nonnull StatusEnum status) {
+    this.status = status;
+  }
+
+
+  public RsvpEventRequest slotId(@jakarta.annotation.Nullable String slotId) {
+    this.slotId = slotId;
+    return this;
+  }
+
+  /**
+   * Get slotId
+   * @return slotId
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_SLOT_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getSlotId() {
+    return slotId;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_SLOT_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setSlotId(@jakarta.annotation.Nullable String slotId) {
+    this.slotId = slotId;
   }
 
 
   /**
-   * Return true if this setAlliancePeopleVisibility_request object is equal to o.
+   * Return true if this rsvpEvent_request object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -79,20 +145,22 @@ public class SetAlliancePeopleVisibilityRequest {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    SetAlliancePeopleVisibilityRequest setAlliancePeopleVisibilityRequest = (SetAlliancePeopleVisibilityRequest) o;
-    return Objects.equals(this.visible, setAlliancePeopleVisibilityRequest.visible);
+    RsvpEventRequest rsvpEventRequest = (RsvpEventRequest) o;
+    return Objects.equals(this.status, rsvpEventRequest.status) &&
+        Objects.equals(this.slotId, rsvpEventRequest.slotId);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(visible);
+    return Objects.hash(status, slotId);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class SetAlliancePeopleVisibilityRequest {\n");
-    sb.append("    visible: ").append(toIndentedString(visible)).append("\n");
+    sb.append("class RsvpEventRequest {\n");
+    sb.append("    status: ").append(toIndentedString(status)).append("\n");
+    sb.append("    slotId: ").append(toIndentedString(slotId)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -140,9 +208,14 @@ public class SetAlliancePeopleVisibilityRequest {
 
     StringJoiner joiner = new StringJoiner("&");
 
-    // add `visible` to the URL query string
-    if (getVisible() != null) {
-      joiner.add(String.format("%svisible%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getVisible()))));
+    // add `status` to the URL query string
+    if (getStatus() != null) {
+      joiner.add(String.format("%sstatus%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getStatus()))));
+    }
+
+    // add `slot_id` to the URL query string
+    if (getSlotId() != null) {
+      joiner.add(String.format("%sslot_id%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSlotId()))));
     }
 
     return joiner.toString();

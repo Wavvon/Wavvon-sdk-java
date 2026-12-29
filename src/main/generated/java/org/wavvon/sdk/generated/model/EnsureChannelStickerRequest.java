@@ -30,75 +30,104 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * CreateFederationForumChannelPostReactionRequest
+ * EnsureChannelStickerRequest
  */
 @JsonPropertyOrder({
-  CreateFederationForumChannelPostReactionRequest.JSON_PROPERTY_AUTHOR_PUBKEY,
-  CreateFederationForumChannelPostReactionRequest.JSON_PROPERTY_EMOJI
+  EnsureChannelStickerRequest.JSON_PROPERTY_SHA256,
+  EnsureChannelStickerRequest.JSON_PROPERTY_ORIGIN_HUB_URL,
+  EnsureChannelStickerRequest.JSON_PROPERTY_NAME
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
-public class CreateFederationForumChannelPostReactionRequest {
-  public static final String JSON_PROPERTY_AUTHOR_PUBKEY = "author_pubkey";
+public class EnsureChannelStickerRequest {
+  public static final String JSON_PROPERTY_SHA256 = "sha256";
   @jakarta.annotation.Nonnull
-  private String authorPubkey;
+  private String sha256;
 
-  public static final String JSON_PROPERTY_EMOJI = "emoji";
+  public static final String JSON_PROPERTY_ORIGIN_HUB_URL = "origin_hub_url";
   @jakarta.annotation.Nonnull
-  private String emoji;
+  private String originHubUrl;
 
-  public CreateFederationForumChannelPostReactionRequest() { 
+  public static final String JSON_PROPERTY_NAME = "name";
+  @jakarta.annotation.Nullable
+  private String name;
+
+  public EnsureChannelStickerRequest() { 
   }
 
-  public CreateFederationForumChannelPostReactionRequest authorPubkey(@jakarta.annotation.Nonnull String authorPubkey) {
-    this.authorPubkey = authorPubkey;
+  public EnsureChannelStickerRequest sha256(@jakarta.annotation.Nonnull String sha256) {
+    this.sha256 = sha256;
     return this;
   }
 
   /**
-   * Get authorPubkey
-   * @return authorPubkey
+   * Get sha256
+   * @return sha256
    */
   @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_AUTHOR_PUBKEY)
+  @JsonProperty(JSON_PROPERTY_SHA256)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public String getAuthorPubkey() {
-    return authorPubkey;
+  public String getSha256() {
+    return sha256;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_AUTHOR_PUBKEY)
+  @JsonProperty(JSON_PROPERTY_SHA256)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setAuthorPubkey(@jakarta.annotation.Nonnull String authorPubkey) {
-    this.authorPubkey = authorPubkey;
+  public void setSha256(@jakarta.annotation.Nonnull String sha256) {
+    this.sha256 = sha256;
   }
 
 
-  public CreateFederationForumChannelPostReactionRequest emoji(@jakarta.annotation.Nonnull String emoji) {
-    this.emoji = emoji;
+  public EnsureChannelStickerRequest originHubUrl(@jakarta.annotation.Nonnull String originHubUrl) {
+    this.originHubUrl = originHubUrl;
     return this;
   }
 
   /**
-   * Get emoji
-   * @return emoji
+   * Get originHubUrl
+   * @return originHubUrl
    */
   @jakarta.annotation.Nonnull
-  @JsonProperty(JSON_PROPERTY_EMOJI)
+  @JsonProperty(JSON_PROPERTY_ORIGIN_HUB_URL)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public String getEmoji() {
-    return emoji;
+  public String getOriginHubUrl() {
+    return originHubUrl;
   }
 
 
-  @JsonProperty(JSON_PROPERTY_EMOJI)
+  @JsonProperty(JSON_PROPERTY_ORIGIN_HUB_URL)
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
-  public void setEmoji(@jakarta.annotation.Nonnull String emoji) {
-    this.emoji = emoji;
+  public void setOriginHubUrl(@jakarta.annotation.Nonnull String originHubUrl) {
+    this.originHubUrl = originHubUrl;
+  }
+
+
+  public EnsureChannelStickerRequest name(@jakarta.annotation.Nullable String name) {
+    this.name = name;
+    return this;
+  }
+
+  /**
+   * Cut to 32 characters by the hub.
+   * @return name
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getName() {
+    return name;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_NAME)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setName(@jakarta.annotation.Nullable String name) {
+    this.name = name;
   }
 
 
   /**
-   * Return true if this createFederationForumChannelPostReaction_request object is equal to o.
+   * Return true if this ensureChannelSticker_request object is equal to o.
    */
   @Override
   public boolean equals(Object o) {
@@ -108,22 +137,24 @@ public class CreateFederationForumChannelPostReactionRequest {
     if (o == null || getClass() != o.getClass()) {
       return false;
     }
-    CreateFederationForumChannelPostReactionRequest createFederationForumChannelPostReactionRequest = (CreateFederationForumChannelPostReactionRequest) o;
-    return Objects.equals(this.authorPubkey, createFederationForumChannelPostReactionRequest.authorPubkey) &&
-        Objects.equals(this.emoji, createFederationForumChannelPostReactionRequest.emoji);
+    EnsureChannelStickerRequest ensureChannelStickerRequest = (EnsureChannelStickerRequest) o;
+    return Objects.equals(this.sha256, ensureChannelStickerRequest.sha256) &&
+        Objects.equals(this.originHubUrl, ensureChannelStickerRequest.originHubUrl) &&
+        Objects.equals(this.name, ensureChannelStickerRequest.name);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(authorPubkey, emoji);
+    return Objects.hash(sha256, originHubUrl, name);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
-    sb.append("class CreateFederationForumChannelPostReactionRequest {\n");
-    sb.append("    authorPubkey: ").append(toIndentedString(authorPubkey)).append("\n");
-    sb.append("    emoji: ").append(toIndentedString(emoji)).append("\n");
+    sb.append("class EnsureChannelStickerRequest {\n");
+    sb.append("    sha256: ").append(toIndentedString(sha256)).append("\n");
+    sb.append("    originHubUrl: ").append(toIndentedString(originHubUrl)).append("\n");
+    sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -171,14 +202,19 @@ public class CreateFederationForumChannelPostReactionRequest {
 
     StringJoiner joiner = new StringJoiner("&");
 
-    // add `author_pubkey` to the URL query string
-    if (getAuthorPubkey() != null) {
-      joiner.add(String.format("%sauthor_pubkey%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAuthorPubkey()))));
+    // add `sha256` to the URL query string
+    if (getSha256() != null) {
+      joiner.add(String.format("%ssha256%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSha256()))));
     }
 
-    // add `emoji` to the URL query string
-    if (getEmoji() != null) {
-      joiner.add(String.format("%semoji%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getEmoji()))));
+    // add `origin_hub_url` to the URL query string
+    if (getOriginHubUrl() != null) {
+      joiner.add(String.format("%sorigin_hub_url%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getOriginHubUrl()))));
+    }
+
+    // add `name` to the URL query string
+    if (getName() != null) {
+      joiner.add(String.format("%sname%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getName()))));
     }
 
     return joiner.toString();

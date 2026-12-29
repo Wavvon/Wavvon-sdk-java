@@ -58,7 +58,8 @@ import org.wavvon.sdk.generated.ApiClient;
   UserProfile.JSON_PROPERTY_BADGES,
   UserProfile.JSON_PROPERTY_FORMER_MEMBER,
   UserProfile.JSON_PROPERTY_EXIT,
-  UserProfile.JSON_PROPERTY_CREST
+  UserProfile.JSON_PROPERTY_CREST,
+  UserProfile.JSON_PROPERTY_UNREACHABLE_HUB
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class UserProfile {
@@ -137,6 +138,10 @@ public class UserProfile {
   public static final String JSON_PROPERTY_CREST = "crest";
   @jakarta.annotation.Nullable
   private WornCrest crest;
+
+  public static final String JSON_PROPERTY_UNREACHABLE_HUB = "unreachable_hub";
+  @jakarta.annotation.Nullable
+  private String unreachableHub;
 
   public UserProfile() { 
   }
@@ -621,6 +626,30 @@ public class UserProfile {
   }
 
 
+  public UserProfile unreachableHub(@jakarta.annotation.Nullable String unreachableHub) {
+    this.unreachableHub = unreachableHub;
+    return this;
+  }
+
+  /**
+   * The name of the allied hub this person is a member of, present while that hub does not answer: only the name, the picture, the name color and the crest are filled in. The hub answers so within a few seconds instead of refusing.
+   * @return unreachableHub
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_UNREACHABLE_HUB)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getUnreachableHub() {
+    return unreachableHub;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_UNREACHABLE_HUB)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setUnreachableHub(@jakarta.annotation.Nullable String unreachableHub) {
+    this.unreachableHub = unreachableHub;
+  }
+
+
   /**
    * Return true if this UserProfile object is equal to o.
    */
@@ -651,12 +680,13 @@ public class UserProfile {
         Objects.equals(this.badges, userProfile.badges) &&
         Objects.equals(this.formerMember, userProfile.formerMember) &&
         Objects.equals(this.exit, userProfile.exit) &&
-        Objects.equals(this.crest, userProfile.crest);
+        Objects.equals(this.crest, userProfile.crest) &&
+        Objects.equals(this.unreachableHub, userProfile.unreachableHub);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(publicKey, displayName, avatar, bio, pronouns, statusMessage, activities, accentColor, cover, nameColor, birthday, showHubs, favoriteHubs, joinedAt, roles, badges, formerMember, exit, crest);
+    return Objects.hash(publicKey, displayName, avatar, bio, pronouns, statusMessage, activities, accentColor, cover, nameColor, birthday, showHubs, favoriteHubs, joinedAt, roles, badges, formerMember, exit, crest, unreachableHub);
   }
 
   @Override
@@ -682,6 +712,7 @@ public class UserProfile {
     sb.append("    formerMember: ").append(toIndentedString(formerMember)).append("\n");
     sb.append("    exit: ").append(toIndentedString(exit)).append("\n");
     sb.append("    crest: ").append(toIndentedString(crest)).append("\n");
+    sb.append("    unreachableHub: ").append(toIndentedString(unreachableHub)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -837,6 +868,11 @@ public class UserProfile {
     // add `crest` to the URL query string
     if (getCrest() != null) {
       joiner.add(getCrest().toUrlQueryString(prefix + "crest" + suffix));
+    }
+
+    // add `unreachable_hub` to the URL query string
+    if (getUnreachableHub() != null) {
+      joiner.add(String.format("%sunreachable_hub%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUnreachableHub()))));
     }
 
     return joiner.toString();

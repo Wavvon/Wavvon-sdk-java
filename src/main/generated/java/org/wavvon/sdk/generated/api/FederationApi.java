@@ -30,45 +30,28 @@ import org.wavvon.sdk.generated.model.CreateAdminBanlistSourceRequest;
 import org.wavvon.sdk.generated.model.CreateFederationAllianceInviteRequest;
 import org.wavvon.sdk.generated.model.CreateFederationAllianceMemberRequest;
 import org.wavvon.sdk.generated.model.CreateFederationDmRequest;
-import org.wavvon.sdk.generated.model.CreateFederationEventRequest;
-import org.wavvon.sdk.generated.model.CreateFederationForumChannelPostReactionRequest;
-import org.wavvon.sdk.generated.model.CreateFederationForumChannelPostReplyRequest;
-import org.wavvon.sdk.generated.model.CreateFederationForumChannelPostRequest;
 import org.wavvon.sdk.generated.model.CreateFederationFriendOpRequest;
-import org.wavvon.sdk.generated.model.CreateFederationPollRequest;
 import org.wavvon.sdk.generated.model.DeleteAdminBanlistSourcesRequest;
 import org.wavvon.sdk.generated.model.DeleteFederationAllianceMemberRequest;
-import org.wavvon.sdk.generated.model.DeleteFederationForumChannelPostRequest;
 import org.wavvon.sdk.generated.model.DirectorySignature;
-import org.wavvon.sdk.generated.model.Event;
 import org.wavvon.sdk.generated.model.FactorProof;
 import org.wavvon.sdk.generated.model.FederatedBan;
 import org.wavvon.sdk.generated.model.GetFederationBanlist200Response;
 import org.wavvon.sdk.generated.model.GetFederationDeviceSeen200ResponseInner;
 import org.wavvon.sdk.generated.model.GetModerationHistory200Response;
 import org.wavvon.sdk.generated.model.HubListing;
-import org.wavvon.sdk.generated.model.Poll;
-import org.wavvon.sdk.generated.model.PostDetail;
 import org.wavvon.sdk.generated.model.PushFederationAllianceRolesRequest;
 import org.wavvon.sdk.generated.model.RecoveryCancel;
 import org.wavvon.sdk.generated.model.RecoveryCancelAnswer;
 import org.wavvon.sdk.generated.model.RecoveryRequest;
 import org.wavvon.sdk.generated.model.RecoveryRequestView;
-import org.wavvon.sdk.generated.model.ReplyView;
-import org.wavvon.sdk.generated.model.RsvpFederationEventRequest;
 import org.wavvon.sdk.generated.model.SignAdminDirectoryListingRequest;
 import org.wavvon.sdk.generated.model.UpdateAdminBanlistSourcesRequest;
 import org.wavvon.sdk.generated.model.UpdateAdminSettingsBanlistRequest;
-import org.wavvon.sdk.generated.model.VoteFederationPollRequest;
+import org.wavvon.sdk.generated.model.UserProfile;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import org.apache.http.HttpEntity;
-import org.apache.http.NameValuePair;
-import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.apache.http.message.BasicNameValuePair;
-import org.apache.http.client.entity.UrlEncodedFormEntity;
 
 import java.io.InputStream;
 import java.io.ByteArrayInputStream;
@@ -639,498 +622,6 @@ public class FederationApi {
   }
 
   /**
-   * A peer hub creates an event in a shared channel for its member
-   * Requires &#x60;events.create&#x60; for the visitor on the channel. The event stays in the channel; its cards go out under the calling hub.
-   * @param channelId  (required)
-   * @param createFederationEventRequest  (required)
-   * @return Event
-   * @throws ApiException if fails to make API call
-   */
-  public Event createFederationEvent(String channelId, CreateFederationEventRequest createFederationEventRequest) throws ApiException {
-    ApiResponse<Event> localVarResponse = createFederationEventWithHttpInfo(channelId, createFederationEventRequest);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * A peer hub creates an event in a shared channel for its member
-   * Requires &#x60;events.create&#x60; for the visitor on the channel. The event stays in the channel; its cards go out under the calling hub.
-   * @param channelId  (required)
-   * @param createFederationEventRequest  (required)
-   * @return ApiResponse&lt;Event&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Event> createFederationEventWithHttpInfo(String channelId, CreateFederationEventRequest createFederationEventRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = createFederationEventRequestBuilder(channelId, createFederationEventRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("createFederationEvent", localVarResponse);
-        }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<Event>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        localVarResponse.body().close();
-
-        return new ApiResponse<Event>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Event>() {})
-        );
-      } finally {
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder createFederationEventRequestBuilder(String channelId, CreateFederationEventRequest createFederationEventRequest) throws ApiException {
-    // verify the required parameter 'channelId' is set
-    if (channelId == null) {
-      throw new ApiException(400, "Missing the required parameter 'channelId' when calling createFederationEvent");
-    }
-    // verify the required parameter 'createFederationEventRequest' is set
-    if (createFederationEventRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'createFederationEventRequest' when calling createFederationEvent");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/federation/events/channels/{channel_id}"
-        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createFederationEventRequest);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * A peer hub creates a post in a shared forum channel
-   * Requires &#x60;forum.posts.create&#x60; for the visitor on the channel.
-   * @param channelId  (required)
-   * @param createFederationForumChannelPostRequest  (required)
-   * @return PostDetail
-   * @throws ApiException if fails to make API call
-   */
-  public PostDetail createFederationForumChannelPost(String channelId, CreateFederationForumChannelPostRequest createFederationForumChannelPostRequest) throws ApiException {
-    ApiResponse<PostDetail> localVarResponse = createFederationForumChannelPostWithHttpInfo(channelId, createFederationForumChannelPostRequest);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * A peer hub creates a post in a shared forum channel
-   * Requires &#x60;forum.posts.create&#x60; for the visitor on the channel.
-   * @param channelId  (required)
-   * @param createFederationForumChannelPostRequest  (required)
-   * @return ApiResponse&lt;PostDetail&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<PostDetail> createFederationForumChannelPostWithHttpInfo(String channelId, CreateFederationForumChannelPostRequest createFederationForumChannelPostRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = createFederationForumChannelPostRequestBuilder(channelId, createFederationForumChannelPostRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("createFederationForumChannelPost", localVarResponse);
-        }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<PostDetail>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        localVarResponse.body().close();
-
-        return new ApiResponse<PostDetail>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<PostDetail>() {})
-        );
-      } finally {
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder createFederationForumChannelPostRequestBuilder(String channelId, CreateFederationForumChannelPostRequest createFederationForumChannelPostRequest) throws ApiException {
-    // verify the required parameter 'channelId' is set
-    if (channelId == null) {
-      throw new ApiException(400, "Missing the required parameter 'channelId' when calling createFederationForumChannelPost");
-    }
-    // verify the required parameter 'createFederationForumChannelPostRequest' is set
-    if (createFederationForumChannelPostRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'createFederationForumChannelPostRequest' when calling createFederationForumChannelPost");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/federation/forum/channels/{channel_id}/posts"
-        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createFederationForumChannelPostRequest);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * A peer hub adds one of its users&#39; reactions to a post
-   * 
-   * @param channelId  (required)
-   * @param postId  (required)
-   * @param createFederationForumChannelPostReactionRequest  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void createFederationForumChannelPostReaction(String channelId, String postId, CreateFederationForumChannelPostReactionRequest createFederationForumChannelPostReactionRequest) throws ApiException {
-    createFederationForumChannelPostReactionWithHttpInfo(channelId, postId, createFederationForumChannelPostReactionRequest);
-  }
-
-  /**
-   * A peer hub adds one of its users&#39; reactions to a post
-   * 
-   * @param channelId  (required)
-   * @param postId  (required)
-   * @param createFederationForumChannelPostReactionRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> createFederationForumChannelPostReactionWithHttpInfo(String channelId, String postId, CreateFederationForumChannelPostReactionRequest createFederationForumChannelPostReactionRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = createFederationForumChannelPostReactionRequestBuilder(channelId, postId, createFederationForumChannelPostReactionRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("createFederationForumChannelPostReaction", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder createFederationForumChannelPostReactionRequestBuilder(String channelId, String postId, CreateFederationForumChannelPostReactionRequest createFederationForumChannelPostReactionRequest) throws ApiException {
-    // verify the required parameter 'channelId' is set
-    if (channelId == null) {
-      throw new ApiException(400, "Missing the required parameter 'channelId' when calling createFederationForumChannelPostReaction");
-    }
-    // verify the required parameter 'postId' is set
-    if (postId == null) {
-      throw new ApiException(400, "Missing the required parameter 'postId' when calling createFederationForumChannelPostReaction");
-    }
-    // verify the required parameter 'createFederationForumChannelPostReactionRequest' is set
-    if (createFederationForumChannelPostReactionRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'createFederationForumChannelPostReactionRequest' when calling createFederationForumChannelPostReaction");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/federation/forum/channels/{channel_id}/posts/{post_id}/reactions"
-        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
-        .replace("{post_id}", ApiClient.urlEncode(postId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createFederationForumChannelPostReactionRequest);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * A peer hub replies to a post in a shared forum channel
-   * Allowed under &#x60;replies_only&#x60; as well as &#x60;posts_and_replies&#x60;.
-   * @param channelId  (required)
-   * @param postId  (required)
-   * @param createFederationForumChannelPostReplyRequest  (required)
-   * @return ReplyView
-   * @throws ApiException if fails to make API call
-   */
-  public ReplyView createFederationForumChannelPostReply(String channelId, String postId, CreateFederationForumChannelPostReplyRequest createFederationForumChannelPostReplyRequest) throws ApiException {
-    ApiResponse<ReplyView> localVarResponse = createFederationForumChannelPostReplyWithHttpInfo(channelId, postId, createFederationForumChannelPostReplyRequest);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * A peer hub replies to a post in a shared forum channel
-   * Allowed under &#x60;replies_only&#x60; as well as &#x60;posts_and_replies&#x60;.
-   * @param channelId  (required)
-   * @param postId  (required)
-   * @param createFederationForumChannelPostReplyRequest  (required)
-   * @return ApiResponse&lt;ReplyView&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<ReplyView> createFederationForumChannelPostReplyWithHttpInfo(String channelId, String postId, CreateFederationForumChannelPostReplyRequest createFederationForumChannelPostReplyRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = createFederationForumChannelPostReplyRequestBuilder(channelId, postId, createFederationForumChannelPostReplyRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("createFederationForumChannelPostReply", localVarResponse);
-        }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<ReplyView>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        localVarResponse.body().close();
-
-        return new ApiResponse<ReplyView>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ReplyView>() {})
-        );
-      } finally {
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder createFederationForumChannelPostReplyRequestBuilder(String channelId, String postId, CreateFederationForumChannelPostReplyRequest createFederationForumChannelPostReplyRequest) throws ApiException {
-    // verify the required parameter 'channelId' is set
-    if (channelId == null) {
-      throw new ApiException(400, "Missing the required parameter 'channelId' when calling createFederationForumChannelPostReply");
-    }
-    // verify the required parameter 'postId' is set
-    if (postId == null) {
-      throw new ApiException(400, "Missing the required parameter 'postId' when calling createFederationForumChannelPostReply");
-    }
-    // verify the required parameter 'createFederationForumChannelPostReplyRequest' is set
-    if (createFederationForumChannelPostReplyRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'createFederationForumChannelPostReplyRequest' when calling createFederationForumChannelPostReply");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/federation/forum/channels/{channel_id}/posts/{post_id}/replies"
-        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
-        .replace("{post_id}", ApiClient.urlEncode(postId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createFederationForumChannelPostReplyRequest);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * A peer hub adds one of its users&#39; reactions to a reply
-   * 
-   * @param channelId  (required)
-   * @param postId  (required)
-   * @param replyId  (required)
-   * @param createFederationForumChannelPostReactionRequest  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void createFederationForumChannelReplyReaction(String channelId, String postId, String replyId, CreateFederationForumChannelPostReactionRequest createFederationForumChannelPostReactionRequest) throws ApiException {
-    createFederationForumChannelReplyReactionWithHttpInfo(channelId, postId, replyId, createFederationForumChannelPostReactionRequest);
-  }
-
-  /**
-   * A peer hub adds one of its users&#39; reactions to a reply
-   * 
-   * @param channelId  (required)
-   * @param postId  (required)
-   * @param replyId  (required)
-   * @param createFederationForumChannelPostReactionRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> createFederationForumChannelReplyReactionWithHttpInfo(String channelId, String postId, String replyId, CreateFederationForumChannelPostReactionRequest createFederationForumChannelPostReactionRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = createFederationForumChannelReplyReactionRequestBuilder(channelId, postId, replyId, createFederationForumChannelPostReactionRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("createFederationForumChannelReplyReaction", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder createFederationForumChannelReplyReactionRequestBuilder(String channelId, String postId, String replyId, CreateFederationForumChannelPostReactionRequest createFederationForumChannelPostReactionRequest) throws ApiException {
-    // verify the required parameter 'channelId' is set
-    if (channelId == null) {
-      throw new ApiException(400, "Missing the required parameter 'channelId' when calling createFederationForumChannelReplyReaction");
-    }
-    // verify the required parameter 'postId' is set
-    if (postId == null) {
-      throw new ApiException(400, "Missing the required parameter 'postId' when calling createFederationForumChannelReplyReaction");
-    }
-    // verify the required parameter 'replyId' is set
-    if (replyId == null) {
-      throw new ApiException(400, "Missing the required parameter 'replyId' when calling createFederationForumChannelReplyReaction");
-    }
-    // verify the required parameter 'createFederationForumChannelPostReactionRequest' is set
-    if (createFederationForumChannelPostReactionRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'createFederationForumChannelPostReactionRequest' when calling createFederationForumChannelReplyReaction");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/federation/forum/channels/{channel_id}/posts/{post_id}/replies/{reply_id}/reactions"
-        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
-        .replace("{post_id}", ApiClient.urlEncode(postId.toString()))
-        .replace("{reply_id}", ApiClient.urlEncode(replyId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createFederationForumChannelPostReactionRequest);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
    * Receive a friend operation from a peer hub
    * Called hub-to-hub with a peer token. &#x60;kind&#x60; is &#x60;request&#x60; (the requester asked the target), &#x60;accept&#x60; (the target accepted) or &#x60;remove&#x60; (the requester removed the friendship). Applied only when this hub holds the home hub list of one of the two people (404 otherwise), and only when &#x60;actor_hub_url&#x60; is on the acting person&#39;s signed home hub list and is the calling hub (403 otherwise; 502 when that hub cannot be reached to check). The sending hub queues it until it gets an answer (Wavvon-server#733).
    * @param createFederationFriendOpRequest  (required)
@@ -1198,102 +689,6 @@ public class FederationApi {
 
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createFederationFriendOpRequest);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * A peer hub creates a poll in a shared channel for its member
-   * Requires &#x60;messages.send&#x60; for the visitor on the channel.
-   * @param channelId  (required)
-   * @param createFederationPollRequest  (required)
-   * @return Poll
-   * @throws ApiException if fails to make API call
-   */
-  public Poll createFederationPoll(String channelId, CreateFederationPollRequest createFederationPollRequest) throws ApiException {
-    ApiResponse<Poll> localVarResponse = createFederationPollWithHttpInfo(channelId, createFederationPollRequest);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * A peer hub creates a poll in a shared channel for its member
-   * Requires &#x60;messages.send&#x60; for the visitor on the channel.
-   * @param channelId  (required)
-   * @param createFederationPollRequest  (required)
-   * @return ApiResponse&lt;Poll&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Poll> createFederationPollWithHttpInfo(String channelId, CreateFederationPollRequest createFederationPollRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = createFederationPollRequestBuilder(channelId, createFederationPollRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("createFederationPoll", localVarResponse);
-        }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<Poll>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        localVarResponse.body().close();
-
-        return new ApiResponse<Poll>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Poll>() {})
-        );
-      } finally {
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder createFederationPollRequestBuilder(String channelId, CreateFederationPollRequest createFederationPollRequest) throws ApiException {
-    // verify the required parameter 'channelId' is set
-    if (channelId == null) {
-      throw new ApiException(400, "Missing the required parameter 'channelId' when calling createFederationPoll");
-    }
-    // verify the required parameter 'createFederationPollRequest' is set
-    if (createFederationPollRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'createFederationPollRequest' when calling createFederationPoll");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/federation/polls/channels/{channel_id}"
-        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createFederationPollRequest);
       localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1546,414 +941,6 @@ public class FederationApi {
   }
 
   /**
-   * A peer hub retracts one of its own users&#39; posts
-   * Honoured only when the post&#39;s &#x60;author_hub&#x60; matches the calling peer **and** its &#x60;author_pubkey&#x60; matches the assertion — a hub can retract its own users&#39; content, never anyone else&#39;s.
-   * @param channelId  (required)
-   * @param postId  (required)
-   * @param deleteFederationForumChannelPostRequest  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void deleteFederationForumChannelPost(String channelId, String postId, DeleteFederationForumChannelPostRequest deleteFederationForumChannelPostRequest) throws ApiException {
-    deleteFederationForumChannelPostWithHttpInfo(channelId, postId, deleteFederationForumChannelPostRequest);
-  }
-
-  /**
-   * A peer hub retracts one of its own users&#39; posts
-   * Honoured only when the post&#39;s &#x60;author_hub&#x60; matches the calling peer **and** its &#x60;author_pubkey&#x60; matches the assertion — a hub can retract its own users&#39; content, never anyone else&#39;s.
-   * @param channelId  (required)
-   * @param postId  (required)
-   * @param deleteFederationForumChannelPostRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> deleteFederationForumChannelPostWithHttpInfo(String channelId, String postId, DeleteFederationForumChannelPostRequest deleteFederationForumChannelPostRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = deleteFederationForumChannelPostRequestBuilder(channelId, postId, deleteFederationForumChannelPostRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("deleteFederationForumChannelPost", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder deleteFederationForumChannelPostRequestBuilder(String channelId, String postId, DeleteFederationForumChannelPostRequest deleteFederationForumChannelPostRequest) throws ApiException {
-    // verify the required parameter 'channelId' is set
-    if (channelId == null) {
-      throw new ApiException(400, "Missing the required parameter 'channelId' when calling deleteFederationForumChannelPost");
-    }
-    // verify the required parameter 'postId' is set
-    if (postId == null) {
-      throw new ApiException(400, "Missing the required parameter 'postId' when calling deleteFederationForumChannelPost");
-    }
-    // verify the required parameter 'deleteFederationForumChannelPostRequest' is set
-    if (deleteFederationForumChannelPostRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'deleteFederationForumChannelPostRequest' when calling deleteFederationForumChannelPost");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/federation/forum/channels/{channel_id}/posts/{post_id}"
-        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
-        .replace("{post_id}", ApiClient.urlEncode(postId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(deleteFederationForumChannelPostRequest);
-      localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * A peer hub takes back one of its users&#39; reactions on a post
-   * Removes only a reaction this same peer placed for this same user.
-   * @param channelId  (required)
-   * @param postId  (required)
-   * @param emoji  (required)
-   * @param deleteFederationForumChannelPostRequest  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void deleteFederationForumChannelPostReaction(String channelId, String postId, String emoji, DeleteFederationForumChannelPostRequest deleteFederationForumChannelPostRequest) throws ApiException {
-    deleteFederationForumChannelPostReactionWithHttpInfo(channelId, postId, emoji, deleteFederationForumChannelPostRequest);
-  }
-
-  /**
-   * A peer hub takes back one of its users&#39; reactions on a post
-   * Removes only a reaction this same peer placed for this same user.
-   * @param channelId  (required)
-   * @param postId  (required)
-   * @param emoji  (required)
-   * @param deleteFederationForumChannelPostRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> deleteFederationForumChannelPostReactionWithHttpInfo(String channelId, String postId, String emoji, DeleteFederationForumChannelPostRequest deleteFederationForumChannelPostRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = deleteFederationForumChannelPostReactionRequestBuilder(channelId, postId, emoji, deleteFederationForumChannelPostRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("deleteFederationForumChannelPostReaction", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder deleteFederationForumChannelPostReactionRequestBuilder(String channelId, String postId, String emoji, DeleteFederationForumChannelPostRequest deleteFederationForumChannelPostRequest) throws ApiException {
-    // verify the required parameter 'channelId' is set
-    if (channelId == null) {
-      throw new ApiException(400, "Missing the required parameter 'channelId' when calling deleteFederationForumChannelPostReaction");
-    }
-    // verify the required parameter 'postId' is set
-    if (postId == null) {
-      throw new ApiException(400, "Missing the required parameter 'postId' when calling deleteFederationForumChannelPostReaction");
-    }
-    // verify the required parameter 'emoji' is set
-    if (emoji == null) {
-      throw new ApiException(400, "Missing the required parameter 'emoji' when calling deleteFederationForumChannelPostReaction");
-    }
-    // verify the required parameter 'deleteFederationForumChannelPostRequest' is set
-    if (deleteFederationForumChannelPostRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'deleteFederationForumChannelPostRequest' when calling deleteFederationForumChannelPostReaction");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/federation/forum/channels/{channel_id}/posts/{post_id}/reactions/{emoji}"
-        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
-        .replace("{post_id}", ApiClient.urlEncode(postId.toString()))
-        .replace("{emoji}", ApiClient.urlEncode(emoji.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(deleteFederationForumChannelPostRequest);
-      localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * A peer hub retracts one of its own users&#39; replies
-   * 
-   * @param channelId  (required)
-   * @param postId  (required)
-   * @param replyId  (required)
-   * @param deleteFederationForumChannelPostRequest  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void deleteFederationForumChannelPostReply(String channelId, String postId, String replyId, DeleteFederationForumChannelPostRequest deleteFederationForumChannelPostRequest) throws ApiException {
-    deleteFederationForumChannelPostReplyWithHttpInfo(channelId, postId, replyId, deleteFederationForumChannelPostRequest);
-  }
-
-  /**
-   * A peer hub retracts one of its own users&#39; replies
-   * 
-   * @param channelId  (required)
-   * @param postId  (required)
-   * @param replyId  (required)
-   * @param deleteFederationForumChannelPostRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> deleteFederationForumChannelPostReplyWithHttpInfo(String channelId, String postId, String replyId, DeleteFederationForumChannelPostRequest deleteFederationForumChannelPostRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = deleteFederationForumChannelPostReplyRequestBuilder(channelId, postId, replyId, deleteFederationForumChannelPostRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("deleteFederationForumChannelPostReply", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder deleteFederationForumChannelPostReplyRequestBuilder(String channelId, String postId, String replyId, DeleteFederationForumChannelPostRequest deleteFederationForumChannelPostRequest) throws ApiException {
-    // verify the required parameter 'channelId' is set
-    if (channelId == null) {
-      throw new ApiException(400, "Missing the required parameter 'channelId' when calling deleteFederationForumChannelPostReply");
-    }
-    // verify the required parameter 'postId' is set
-    if (postId == null) {
-      throw new ApiException(400, "Missing the required parameter 'postId' when calling deleteFederationForumChannelPostReply");
-    }
-    // verify the required parameter 'replyId' is set
-    if (replyId == null) {
-      throw new ApiException(400, "Missing the required parameter 'replyId' when calling deleteFederationForumChannelPostReply");
-    }
-    // verify the required parameter 'deleteFederationForumChannelPostRequest' is set
-    if (deleteFederationForumChannelPostRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'deleteFederationForumChannelPostRequest' when calling deleteFederationForumChannelPostReply");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/federation/forum/channels/{channel_id}/posts/{post_id}/replies/{reply_id}"
-        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
-        .replace("{post_id}", ApiClient.urlEncode(postId.toString()))
-        .replace("{reply_id}", ApiClient.urlEncode(replyId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(deleteFederationForumChannelPostRequest);
-      localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * A peer hub takes back one of its users&#39; reactions on a reply
-   * Removes only a reaction this same peer placed for this same user.
-   * @param channelId  (required)
-   * @param postId  (required)
-   * @param replyId  (required)
-   * @param emoji  (required)
-   * @param deleteFederationForumChannelPostRequest  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void deleteFederationForumChannelReplyReaction(String channelId, String postId, String replyId, String emoji, DeleteFederationForumChannelPostRequest deleteFederationForumChannelPostRequest) throws ApiException {
-    deleteFederationForumChannelReplyReactionWithHttpInfo(channelId, postId, replyId, emoji, deleteFederationForumChannelPostRequest);
-  }
-
-  /**
-   * A peer hub takes back one of its users&#39; reactions on a reply
-   * Removes only a reaction this same peer placed for this same user.
-   * @param channelId  (required)
-   * @param postId  (required)
-   * @param replyId  (required)
-   * @param emoji  (required)
-   * @param deleteFederationForumChannelPostRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> deleteFederationForumChannelReplyReactionWithHttpInfo(String channelId, String postId, String replyId, String emoji, DeleteFederationForumChannelPostRequest deleteFederationForumChannelPostRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = deleteFederationForumChannelReplyReactionRequestBuilder(channelId, postId, replyId, emoji, deleteFederationForumChannelPostRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("deleteFederationForumChannelReplyReaction", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder deleteFederationForumChannelReplyReactionRequestBuilder(String channelId, String postId, String replyId, String emoji, DeleteFederationForumChannelPostRequest deleteFederationForumChannelPostRequest) throws ApiException {
-    // verify the required parameter 'channelId' is set
-    if (channelId == null) {
-      throw new ApiException(400, "Missing the required parameter 'channelId' when calling deleteFederationForumChannelReplyReaction");
-    }
-    // verify the required parameter 'postId' is set
-    if (postId == null) {
-      throw new ApiException(400, "Missing the required parameter 'postId' when calling deleteFederationForumChannelReplyReaction");
-    }
-    // verify the required parameter 'replyId' is set
-    if (replyId == null) {
-      throw new ApiException(400, "Missing the required parameter 'replyId' when calling deleteFederationForumChannelReplyReaction");
-    }
-    // verify the required parameter 'emoji' is set
-    if (emoji == null) {
-      throw new ApiException(400, "Missing the required parameter 'emoji' when calling deleteFederationForumChannelReplyReaction");
-    }
-    // verify the required parameter 'deleteFederationForumChannelPostRequest' is set
-    if (deleteFederationForumChannelPostRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'deleteFederationForumChannelPostRequest' when calling deleteFederationForumChannelReplyReaction");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/federation/forum/channels/{channel_id}/posts/{post_id}/replies/{reply_id}/reactions/{emoji}"
-        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
-        .replace("{post_id}", ApiClient.urlEncode(postId.toString()))
-        .replace("{reply_id}", ApiClient.urlEncode(replyId.toString()))
-        .replace("{emoji}", ApiClient.urlEncode(emoji.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(deleteFederationForumChannelPostRequest);
-      localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
    * Mark a soft-flag item as seen
    * 
    * @param id  (required)
@@ -2031,7 +1018,7 @@ public class FederationApi {
 
   /**
    * The running hub asks this hub&#39;s member to approve
-   * Hub-to-hub. The member&#39;s sessions receive &#x60;recovery_approval_requested&#x60;; the app fetches the request from the running hub before showing anything.
+   * Hub-to-hub. The member&#39;s sessions receive &#x60;recovery_approval_requested&#x60;, now and on every later connection; the app fetches the request from the running hub before showing anything, and drops one it answered or one that is over.
    * @param body  (required)
    * @return Object
    * @throws ApiException if fails to make API call
@@ -2043,7 +1030,7 @@ public class FederationApi {
 
   /**
    * The running hub asks this hub&#39;s member to approve
-   * Hub-to-hub. The member&#39;s sessions receive &#x60;recovery_approval_requested&#x60;; the app fetches the request from the running hub before showing anything.
+   * Hub-to-hub. The member&#39;s sessions receive &#x60;recovery_approval_requested&#x60;, now and on every later connection; the app fetches the request from the running hub before showing anything, and drops one it answered or one that is over.
    * @param body  (required)
    * @return ApiResponse&lt;Object&gt;
    * @throws ApiException if fails to make API call
@@ -2923,6 +1910,90 @@ public class FederationApi {
   }
 
   /**
+   * One of this hub&#39;s members, for an allied hub (hubs only)
+   * Only for a member who can read a channel the calling hub shares.
+   * @param pubkey  (required)
+   * @return UserProfile
+   * @throws ApiException if fails to make API call
+   */
+  public UserProfile getMemberProfileForAlly(String pubkey) throws ApiException {
+    ApiResponse<UserProfile> localVarResponse = getMemberProfileForAllyWithHttpInfo(pubkey);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * One of this hub&#39;s members, for an allied hub (hubs only)
+   * Only for a member who can read a channel the calling hub shares.
+   * @param pubkey  (required)
+   * @return ApiResponse&lt;UserProfile&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<UserProfile> getMemberProfileForAllyWithHttpInfo(String pubkey) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getMemberProfileForAllyRequestBuilder(pubkey);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getMemberProfileForAlly", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<UserProfile>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        localVarResponse.body().close();
+
+        return new ApiResponse<UserProfile>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<UserProfile>() {})
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getMemberProfileForAllyRequestBuilder(String pubkey) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling getMemberProfileForAlly");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/members/{pubkey}/profile"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * What other hubs have said about this member
    * Entries from subscribed federated ban lists that name this member, soft-flag ones included — those do not block admission and exist to be read. Resolved against the member master pubkey where they have one, matching admission, so a paired device does not show a clean record. Requires ban_members.
    * @param pubkey  (required)
@@ -3365,6 +2436,75 @@ public class FederationApi {
   }
 
   /**
+   * The live link between two allied hubs (WebSocket, hubs only)
+   * Each hub keeps one open to every hub it shares an alliance with. The side that owns the channels answers with what it shares and then with everything that happens in it; the other passes that on to its own members. The frames are in docs/alliance-channels.md. 
+   * @throws ApiException if fails to make API call
+   */
+  public void openAllianceLink() throws ApiException {
+    openAllianceLinkWithHttpInfo();
+  }
+
+  /**
+   * The live link between two allied hubs (WebSocket, hubs only)
+   * Each hub keeps one open to every hub it shares an alliance with. The side that owns the channels answers with what it shares and then with everything that happens in it; the other passes that on to its own members. The frames are in docs/alliance-channels.md. 
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> openAllianceLinkWithHttpInfo() throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = openAllianceLinkRequestBuilder();
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("openAllianceLink", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder openAllianceLinkRequestBuilder() throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/link";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * A member hub pushes changed alliance roles
    * Last write wins by &#x60;updated_at&#x60;; a &#x60;deleted&#x60; entry removes the role, its holders and the channel permissions naming it. Only a hub in the alliance may push, and an id belonging to another alliance is ignored.
    * @param pushFederationAllianceRolesRequest  (required)
@@ -3432,94 +2572,6 @@ public class FederationApi {
 
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(pushFederationAllianceRolesRequest);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * A peer hub&#39;s member answers an event of a shared channel
-   * Requires &#x60;messages.read&#x60; for the visitor on the event&#39;s channel.
-   * @param eventId  (required)
-   * @param rsvpFederationEventRequest  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void rsvpFederationEvent(String eventId, RsvpFederationEventRequest rsvpFederationEventRequest) throws ApiException {
-    rsvpFederationEventWithHttpInfo(eventId, rsvpFederationEventRequest);
-  }
-
-  /**
-   * A peer hub&#39;s member answers an event of a shared channel
-   * Requires &#x60;messages.read&#x60; for the visitor on the event&#39;s channel.
-   * @param eventId  (required)
-   * @param rsvpFederationEventRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> rsvpFederationEventWithHttpInfo(String eventId, RsvpFederationEventRequest rsvpFederationEventRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = rsvpFederationEventRequestBuilder(eventId, rsvpFederationEventRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("rsvpFederationEvent", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder rsvpFederationEventRequestBuilder(String eventId, RsvpFederationEventRequest rsvpFederationEventRequest) throws ApiException {
-    // verify the required parameter 'eventId' is set
-    if (eventId == null) {
-      throw new ApiException(400, "Missing the required parameter 'eventId' when calling rsvpFederationEvent");
-    }
-    // verify the required parameter 'rsvpFederationEventRequest' is set
-    if (rsvpFederationEventRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'rsvpFederationEventRequest' when calling rsvpFederationEvent");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/federation/events/{event_id}/rsvp"
-        .replace("{event_id}", ApiClient.urlEncode(eventId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(rsvpFederationEventRequest);
       localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
@@ -3772,94 +2824,6 @@ public class FederationApi {
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(updateAdminSettingsBanlistRequest);
       localVarRequestBuilder.method("PATCH", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * A peer hub&#39;s member votes in a poll of a shared channel
-   * Requires &#x60;messages.read&#x60; for the visitor on the poll&#39;s channel.
-   * @param pollId  (required)
-   * @param voteFederationPollRequest  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void voteFederationPoll(String pollId, VoteFederationPollRequest voteFederationPollRequest) throws ApiException {
-    voteFederationPollWithHttpInfo(pollId, voteFederationPollRequest);
-  }
-
-  /**
-   * A peer hub&#39;s member votes in a poll of a shared channel
-   * Requires &#x60;messages.read&#x60; for the visitor on the poll&#39;s channel.
-   * @param pollId  (required)
-   * @param voteFederationPollRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> voteFederationPollWithHttpInfo(String pollId, VoteFederationPollRequest voteFederationPollRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = voteFederationPollRequestBuilder(pollId, voteFederationPollRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("voteFederationPoll", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder voteFederationPollRequestBuilder(String pollId, VoteFederationPollRequest voteFederationPollRequest) throws ApiException {
-    // verify the required parameter 'pollId' is set
-    if (pollId == null) {
-      throw new ApiException(400, "Missing the required parameter 'pollId' when calling voteFederationPoll");
-    }
-    // verify the required parameter 'voteFederationPollRequest' is set
-    if (voteFederationPollRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'voteFederationPollRequest' when calling voteFederationPoll");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/federation/polls/{poll_id}/vote"
-        .replace("{poll_id}", ApiClient.urlEncode(pollId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(voteFederationPollRequest);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
     }

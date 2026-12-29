@@ -89,8 +89,8 @@ public class VoiceApi {
   }
 
   /**
-   * Participants in the caller&#39;s current voice channel
-   * 
+   * Who is in each voice room the caller can see
+   * Rooms of allied hubs are included on hubs advertising &#x60;alliance.channels&#x60;.
    * @return Map&lt;String, List&lt;VoiceParticipant&gt;&gt;
    * @throws ApiException if fails to make API call
    */
@@ -100,8 +100,8 @@ public class VoiceApi {
   }
 
   /**
-   * Participants in the caller&#39;s current voice channel
-   * 
+   * Who is in each voice room the caller can see
+   * Rooms of allied hubs are included on hubs advertising &#x60;alliance.channels&#x60;.
    * @return ApiResponse&lt;Map&lt;String, List&lt;VoiceParticipant&gt;&gt;&gt;
    * @throws ApiException if fails to make API call
    */
