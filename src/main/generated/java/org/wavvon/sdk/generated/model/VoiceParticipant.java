@@ -42,6 +42,7 @@ import org.wavvon.sdk.generated.ApiClient;
   VoiceParticipant.JSON_PROPERTY_VISITING_FROM,
   VoiceParticipant.JSON_PROPERTY_MUTED,
   VoiceParticipant.JSON_PROPERTY_DEAFENED,
+  VoiceParticipant.JSON_PROPERTY_CAMERA,
   VoiceParticipant.JSON_PROPERTY_DEVICE_RECORD,
   VoiceParticipant.JSON_PROPERTY_DEVICE_CHAIN
 })
@@ -66,6 +67,10 @@ public class VoiceParticipant {
   public static final String JSON_PROPERTY_DEAFENED = "deafened";
   @jakarta.annotation.Nullable
   private Boolean deafened;
+
+  public static final String JSON_PROPERTY_CAMERA = "camera";
+  @jakarta.annotation.Nullable
+  private Boolean camera;
 
   public static final String JSON_PROPERTY_DEVICE_RECORD = "device_record";
   @jakarta.annotation.Nullable
@@ -198,6 +203,30 @@ public class VoiceParticipant {
   }
 
 
+  public VoiceParticipant camera(@jakarta.annotation.Nullable Boolean camera) {
+    this.camera = camera;
+    return this;
+  }
+
+  /**
+   * Whether their camera is on. Omitted by a hub that does not say: unknown, not off.
+   * @return camera
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_CAMERA)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getCamera() {
+    return camera;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_CAMERA)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setCamera(@jakarta.annotation.Nullable Boolean camera) {
+    this.camera = camera;
+  }
+
+
   public VoiceParticipant deviceRecord(@jakarta.annotation.Nullable DeviceKeyRecord deviceRecord) {
     this.deviceRecord = deviceRecord;
     return this;
@@ -271,13 +300,14 @@ public class VoiceParticipant {
         Objects.equals(this.visitingFrom, voiceParticipant.visitingFrom) &&
         Objects.equals(this.muted, voiceParticipant.muted) &&
         Objects.equals(this.deafened, voiceParticipant.deafened) &&
+        Objects.equals(this.camera, voiceParticipant.camera) &&
         Objects.equals(this.deviceRecord, voiceParticipant.deviceRecord) &&
         Objects.equals(this.deviceChain, voiceParticipant.deviceChain);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(publicKey, displayName, visitingFrom, muted, deafened, deviceRecord, deviceChain);
+    return Objects.hash(publicKey, displayName, visitingFrom, muted, deafened, camera, deviceRecord, deviceChain);
   }
 
   @Override
@@ -289,6 +319,7 @@ public class VoiceParticipant {
     sb.append("    visitingFrom: ").append(toIndentedString(visitingFrom)).append("\n");
     sb.append("    muted: ").append(toIndentedString(muted)).append("\n");
     sb.append("    deafened: ").append(toIndentedString(deafened)).append("\n");
+    sb.append("    camera: ").append(toIndentedString(camera)).append("\n");
     sb.append("    deviceRecord: ").append(toIndentedString(deviceRecord)).append("\n");
     sb.append("    deviceChain: ").append(toIndentedString(deviceChain)).append("\n");
     sb.append("}");
@@ -361,6 +392,11 @@ public class VoiceParticipant {
     // add `deafened` to the URL query string
     if (getDeafened() != null) {
       joiner.add(String.format("%sdeafened%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getDeafened()))));
+    }
+
+    // add `camera` to the URL query string
+    if (getCamera() != null) {
+      joiner.add(String.format("%scamera%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCamera()))));
     }
 
     // add `device_record` to the URL query string

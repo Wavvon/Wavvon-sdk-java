@@ -27,6 +27,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -35,6 +36,7 @@ import org.wavvon.sdk.generated.ApiClient;
  * CreateChannelPostRequest
  */
 @JsonPropertyOrder({
+  CreateChannelPostRequest.JSON_PROPERTY_ID,
   CreateChannelPostRequest.JSON_PROPERTY_TITLE,
   CreateChannelPostRequest.JSON_PROPERTY_BODY,
   CreateChannelPostRequest.JSON_PROPERTY_ATTACHMENT_IDS,
@@ -42,6 +44,10 @@ import org.wavvon.sdk.generated.ApiClient;
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class CreateChannelPostRequest {
+  public static final String JSON_PROPERTY_ID = "id";
+  @jakarta.annotation.Nullable
+  private UUID id;
+
   public static final String JSON_PROPERTY_TITLE = "title";
   @jakarta.annotation.Nonnull
   private String title;
@@ -60,6 +66,30 @@ public class CreateChannelPostRequest {
 
   public CreateChannelPostRequest() { 
   }
+
+  public CreateChannelPostRequest id(@jakarta.annotation.Nullable UUID id) {
+    this.id = id;
+    return this;
+  }
+
+  /**
+   * Made by the client and adopted by the hub, which makes one when it is absent. The same request sent again answers with what is stored; an id used by someone else or somewhere else is 409 &#x60;id_taken&#x60;.
+   * @return id
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public UUID getId() {
+    return id;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setId(@jakarta.annotation.Nullable UUID id) {
+    this.id = id;
+  }
+
 
   public CreateChannelPostRequest title(@jakarta.annotation.Nonnull String title) {
     this.title = title;
@@ -185,7 +215,8 @@ public class CreateChannelPostRequest {
       return false;
     }
     CreateChannelPostRequest createChannelPostRequest = (CreateChannelPostRequest) o;
-    return Objects.equals(this.title, createChannelPostRequest.title) &&
+    return Objects.equals(this.id, createChannelPostRequest.id) &&
+        Objects.equals(this.title, createChannelPostRequest.title) &&
         Objects.equals(this.body, createChannelPostRequest.body) &&
         Objects.equals(this.attachmentIds, createChannelPostRequest.attachmentIds) &&
         Objects.equals(this.tagIds, createChannelPostRequest.tagIds);
@@ -193,13 +224,14 @@ public class CreateChannelPostRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(title, body, attachmentIds, tagIds);
+    return Objects.hash(id, title, body, attachmentIds, tagIds);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class CreateChannelPostRequest {\n");
+    sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    title: ").append(toIndentedString(title)).append("\n");
     sb.append("    body: ").append(toIndentedString(body)).append("\n");
     sb.append("    attachmentIds: ").append(toIndentedString(attachmentIds)).append("\n");
@@ -250,6 +282,11 @@ public class CreateChannelPostRequest {
     }
 
     StringJoiner joiner = new StringJoiner("&");
+
+    // add `id` to the URL query string
+    if (getId() != null) {
+      joiner.add(String.format("%sid%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getId()))));
+    }
 
     // add `title` to the URL query string
     if (getTitle() != null) {

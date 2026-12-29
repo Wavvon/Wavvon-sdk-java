@@ -52,6 +52,7 @@ import org.wavvon.sdk.generated.model.RecoveryRequest;
 import org.wavvon.sdk.generated.model.RecoveryRequestView;
 import org.wavvon.sdk.generated.model.RecoveryTotpEnrolment;
 import org.wavvon.sdk.generated.model.RecoveryTotpStatus;
+import org.wavvon.sdk.generated.model.RefuseIdentityPairingRequest;
 import org.wavvon.sdk.generated.model.RevocationEntry;
 import org.wavvon.sdk.generated.model.SetIdentityDeviceKeyRequest;
 import org.wavvon.sdk.generated.model.SetIdentityPrefsRequest;
@@ -61,12 +62,6 @@ import org.wavvon.sdk.generated.model.SubmitRecoveryTotpCodeRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import org.apache.http.HttpEntity;
-import org.apache.http.NameValuePair;
-import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.apache.http.message.BasicNameValuePair;
-import org.apache.http.client.entity.UrlEncodedFormEntity;
 
 import java.io.InputStream;
 import java.io.ByteArrayInputStream;
@@ -1547,7 +1542,7 @@ public class IdentityApi {
 
   /**
    * List a master&#39;s device DM keys
-   * &#x60;pubkey&#x60; is an identity id, which is also the roster pubkey of any user who presented a device cert; a raw key with no chain has no devices. Local when this hub is a home hub of the identity. Otherwise &#x60;hub&#x60; names a hub this one already knows; the hub reads the identity&#39;s designation and control chain from it and the union of its home hubs&#39; lists (cached for ten minutes). &#x60;control&#x60; carries the chain, so a client verifies every record and cert itself. &#x60;last_seen_at&#x60; is given only to the owner&#39;s own session.
+   * &#x60;pubkey&#x60; is an identity id, which is also the roster pubkey of any user who presented a device cert; a raw key with no chain has no devices. Local when this hub is a home hub of the identity. Otherwise &#x60;hub&#x60; names a hub this one already knows; the hub reads the identity&#39;s designation and control chain from it and the union of its home hubs&#39; lists (cached for ten minutes; the last list, however old, when no home hub answers). &#x60;control&#x60; carries the chain, so a client verifies every record and cert itself. &#x60;last_seen_at&#x60; is given only to the owner&#39;s own session.
    * @param pubkey  (required)
    * @param hub  (optional)
    * @return DeviceKeys
@@ -1560,7 +1555,7 @@ public class IdentityApi {
 
   /**
    * List a master&#39;s device DM keys
-   * &#x60;pubkey&#x60; is an identity id, which is also the roster pubkey of any user who presented a device cert; a raw key with no chain has no devices. Local when this hub is a home hub of the identity. Otherwise &#x60;hub&#x60; names a hub this one already knows; the hub reads the identity&#39;s designation and control chain from it and the union of its home hubs&#39; lists (cached for ten minutes). &#x60;control&#x60; carries the chain, so a client verifies every record and cert itself. &#x60;last_seen_at&#x60; is given only to the owner&#39;s own session.
+   * &#x60;pubkey&#x60; is an identity id, which is also the roster pubkey of any user who presented a device cert; a raw key with no chain has no devices. Local when this hub is a home hub of the identity. Otherwise &#x60;hub&#x60; names a hub this one already knows; the hub reads the identity&#39;s designation and control chain from it and the union of its home hubs&#39; lists (cached for ten minutes; the last list, however old, when no home hub answers). &#x60;control&#x60; carries the chain, so a client verifies every record and cert itself. &#x60;last_seen_at&#x60; is given only to the owner&#39;s own session.
    * @param pubkey  (required)
    * @param hub  (optional)
    * @return ApiResponse&lt;DeviceKeys&gt;
@@ -3334,7 +3329,7 @@ public class IdentityApi {
 
   /**
    * Open a recovery request; this hub becomes the running hub
-   * Called by the recovering device, which has no session: the request is signed by its new controller key. The hub announces the request to the other home hubs before it starts its clock. It names the live policy, or one from &#x60;GET /identity/{pubkey}/recovery/earlier&#x60;. **404** without a policy, **409** when the request was made against another head, policy or home hub list, **400** for a bad signature, a clock more than ten minutes off, a controller key the identity already used, or &#x60;running_hub&#x60; not this hub, **409** when three requests that passed a proof are open (unproven requests hold no place), **429** from the per-IP limiter. A cancel that arrived first makes the request &#x60;cancelled&#x60; from the start.
+   * Called by the recovering device, which has no session: the request is signed by its new controller key. The hub announces the request to the other home hubs before it starts its clock. It names the live policy, or one from &#x60;GET /identity/{pubkey}/recovery/earlier&#x60;. **404** without a policy, **409** when the request was made against another head, policy or home hub list, **400** for a bad signature, an &#x60;opened_at&#x60; more than ten minutes from this hub&#39;s clock (sign with &#x60;now&#x60; from &#x60;GET /info&#x60;), a controller key the identity already used, or &#x60;running_hub&#x60; not this hub, **409** when three requests that passed a proof are open (unproven requests hold no place), **429** from the per-IP limiter. A cancel that arrived first makes the request &#x60;cancelled&#x60; from the start.
    * @param pubkey  (required)
    * @param recoveryRequest  (required)
    * @return RecoveryRequestView
@@ -3347,7 +3342,7 @@ public class IdentityApi {
 
   /**
    * Open a recovery request; this hub becomes the running hub
-   * Called by the recovering device, which has no session: the request is signed by its new controller key. The hub announces the request to the other home hubs before it starts its clock. It names the live policy, or one from &#x60;GET /identity/{pubkey}/recovery/earlier&#x60;. **404** without a policy, **409** when the request was made against another head, policy or home hub list, **400** for a bad signature, a clock more than ten minutes off, a controller key the identity already used, or &#x60;running_hub&#x60; not this hub, **409** when three requests that passed a proof are open (unproven requests hold no place), **429** from the per-IP limiter. A cancel that arrived first makes the request &#x60;cancelled&#x60; from the start.
+   * Called by the recovering device, which has no session: the request is signed by its new controller key. The hub announces the request to the other home hubs before it starts its clock. It names the live policy, or one from &#x60;GET /identity/{pubkey}/recovery/earlier&#x60;. **404** without a policy, **409** when the request was made against another head, policy or home hub list, **400** for a bad signature, an &#x60;opened_at&#x60; more than ten minutes from this hub&#39;s clock (sign with &#x60;now&#x60; from &#x60;GET /info&#x60;), a controller key the identity already used, or &#x60;running_hub&#x60; not this hub, **409** when three requests that passed a proof are open (unproven requests hold no place), **429** from the per-IP limiter. A cancel that arrived first makes the request &#x60;cancelled&#x60; from the start.
    * @param pubkey  (required)
    * @param recoveryRequest  (required)
    * @return ApiResponse&lt;RecoveryRequestView&gt;
@@ -3592,6 +3587,87 @@ public class IdentityApi {
     try {
       byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(recoveryPolicy);
       localVarRequestBuilder.method("PUT", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Turn the claiming device down
+   * The master ends the offer, on every home hub that took it: the status becomes &#x60;refused&#x60; and the offer can no longer be claimed or completed.
+   * @param refuseIdentityPairingRequest  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void refuseIdentityPairing(RefuseIdentityPairingRequest refuseIdentityPairingRequest) throws ApiException {
+    refuseIdentityPairingWithHttpInfo(refuseIdentityPairingRequest);
+  }
+
+  /**
+   * Turn the claiming device down
+   * The master ends the offer, on every home hub that took it: the status becomes &#x60;refused&#x60; and the offer can no longer be claimed or completed.
+   * @param refuseIdentityPairingRequest  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> refuseIdentityPairingWithHttpInfo(RefuseIdentityPairingRequest refuseIdentityPairingRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = refuseIdentityPairingRequestBuilder(refuseIdentityPairingRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("refuseIdentityPairing", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder refuseIdentityPairingRequestBuilder(RefuseIdentityPairingRequest refuseIdentityPairingRequest) throws ApiException {
+    // verify the required parameter 'refuseIdentityPairingRequest' is set
+    if (refuseIdentityPairingRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'refuseIdentityPairingRequest' when calling refuseIdentityPairing");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/pairing/refuse";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(refuseIdentityPairingRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
     }

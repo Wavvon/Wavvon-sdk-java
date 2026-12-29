@@ -40,7 +40,19 @@ import org.wavvon.sdk.generated.ApiClient;
   AllianceSharedChannel.JSON_PROPERTY_CHANNEL_TYPE,
   AllianceSharedChannel.JSON_PROPERTY_PARENT_ID,
   AllianceSharedChannel.JSON_PROPERTY_IS_CATEGORY,
-  AllianceSharedChannel.JSON_PROPERTY_UNREACHABLE
+  AllianceSharedChannel.JSON_PROPERTY_DESCRIPTION,
+  AllianceSharedChannel.JSON_PROPERTY_ICON,
+  AllianceSharedChannel.JSON_PROPERTY_COLOR,
+  AllianceSharedChannel.JSON_PROPERTY_CUSTOM_ICON_SVG,
+  AllianceSharedChannel.JSON_PROPERTY_BANNER_URL,
+  AllianceSharedChannel.JSON_PROPERTY_BANNER_FILE_ID,
+  AllianceSharedChannel.JSON_PROPERTY_FORUM_REQUIRE_TAG,
+  AllianceSharedChannel.JSON_PROPERTY_NSFW,
+  AllianceSharedChannel.JSON_PROPERTY_SLOWMODE_SECS,
+  AllianceSharedChannel.JSON_PROPERTY_UNREACHABLE,
+  AllianceSharedChannel.JSON_PROPERTY_ACCESSIBLE,
+  AllianceSharedChannel.JSON_PROPERTY_BANNED,
+  AllianceSharedChannel.JSON_PROPERTY_SHOWN
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class AllianceSharedChannel {
@@ -72,9 +84,57 @@ public class AllianceSharedChannel {
   @jakarta.annotation.Nonnull
   private Boolean isCategory;
 
+  public static final String JSON_PROPERTY_DESCRIPTION = "description";
+  @jakarta.annotation.Nullable
+  private String description;
+
+  public static final String JSON_PROPERTY_ICON = "icon";
+  @jakarta.annotation.Nullable
+  private String icon;
+
+  public static final String JSON_PROPERTY_COLOR = "color";
+  @jakarta.annotation.Nullable
+  private String color;
+
+  public static final String JSON_PROPERTY_CUSTOM_ICON_SVG = "custom_icon_svg";
+  @jakarta.annotation.Nullable
+  private String customIconSvg;
+
+  public static final String JSON_PROPERTY_BANNER_URL = "banner_url";
+  @jakarta.annotation.Nullable
+  private String bannerUrl;
+
+  public static final String JSON_PROPERTY_BANNER_FILE_ID = "banner_file_id";
+  @jakarta.annotation.Nullable
+  private String bannerFileId;
+
+  public static final String JSON_PROPERTY_FORUM_REQUIRE_TAG = "forum_require_tag";
+  @jakarta.annotation.Nullable
+  private Boolean forumRequireTag;
+
+  public static final String JSON_PROPERTY_NSFW = "nsfw";
+  @jakarta.annotation.Nullable
+  private Boolean nsfw;
+
+  public static final String JSON_PROPERTY_SLOWMODE_SECS = "slowmode_secs";
+  @jakarta.annotation.Nullable
+  private Long slowmodeSecs;
+
   public static final String JSON_PROPERTY_UNREACHABLE = "unreachable";
   @jakarta.annotation.Nullable
   private Boolean unreachable;
+
+  public static final String JSON_PROPERTY_ACCESSIBLE = "accessible";
+  @jakarta.annotation.Nullable
+  private Boolean accessible;
+
+  public static final String JSON_PROPERTY_BANNED = "banned";
+  @jakarta.annotation.Nullable
+  private Boolean banned;
+
+  public static final String JSON_PROPERTY_SHOWN = "shown";
+  @jakarta.annotation.Nullable
+  private Boolean shown;
 
   public AllianceSharedChannel() { 
   }
@@ -247,13 +307,229 @@ public class AllianceSharedChannel {
   }
 
 
+  public AllianceSharedChannel description(@jakarta.annotation.Nullable String description) {
+    this.description = description;
+    return this;
+  }
+
+  /**
+   * Get description
+   * @return description
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_DESCRIPTION)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getDescription() {
+    return description;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_DESCRIPTION)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setDescription(@jakarta.annotation.Nullable String description) {
+    this.description = description;
+  }
+
+
+  public AllianceSharedChannel icon(@jakarta.annotation.Nullable String icon) {
+    this.icon = icon;
+    return this;
+  }
+
+  /**
+   * Get icon
+   * @return icon
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ICON)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getIcon() {
+    return icon;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ICON)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setIcon(@jakarta.annotation.Nullable String icon) {
+    this.icon = icon;
+  }
+
+
+  public AllianceSharedChannel color(@jakarta.annotation.Nullable String color) {
+    this.color = color;
+    return this;
+  }
+
+  /**
+   * Get color
+   * @return color
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_COLOR)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getColor() {
+    return color;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_COLOR)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setColor(@jakarta.annotation.Nullable String color) {
+    this.color = color;
+  }
+
+
+  public AllianceSharedChannel customIconSvg(@jakarta.annotation.Nullable String customIconSvg) {
+    this.customIconSvg = customIconSvg;
+    return this;
+  }
+
+  /**
+   * Get customIconSvg
+   * @return customIconSvg
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_CUSTOM_ICON_SVG)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getCustomIconSvg() {
+    return customIconSvg;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_CUSTOM_ICON_SVG)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setCustomIconSvg(@jakarta.annotation.Nullable String customIconSvg) {
+    this.customIconSvg = customIconSvg;
+  }
+
+
+  public AllianceSharedChannel bannerUrl(@jakarta.annotation.Nullable String bannerUrl) {
+    this.bannerUrl = bannerUrl;
+    return this;
+  }
+
+  /**
+   * Get bannerUrl
+   * @return bannerUrl
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_BANNER_URL)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getBannerUrl() {
+    return bannerUrl;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_BANNER_URL)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setBannerUrl(@jakarta.annotation.Nullable String bannerUrl) {
+    this.bannerUrl = bannerUrl;
+  }
+
+
+  public AllianceSharedChannel bannerFileId(@jakarta.annotation.Nullable String bannerFileId) {
+    this.bannerFileId = bannerFileId;
+    return this;
+  }
+
+  /**
+   * An uploaded banner image, at &#x60;/uploads/{id}&#x60; on this hub for its own channel and &#x60;/alliances/{alliance_id}/uploads/{id}&#x60; for an ally&#39;s.
+   * @return bannerFileId
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_BANNER_FILE_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getBannerFileId() {
+    return bannerFileId;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_BANNER_FILE_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setBannerFileId(@jakarta.annotation.Nullable String bannerFileId) {
+    this.bannerFileId = bannerFileId;
+  }
+
+
+  public AllianceSharedChannel forumRequireTag(@jakarta.annotation.Nullable Boolean forumRequireTag) {
+    this.forumRequireTag = forumRequireTag;
+    return this;
+  }
+
+  /**
+   * Get forumRequireTag
+   * @return forumRequireTag
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_FORUM_REQUIRE_TAG)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getForumRequireTag() {
+    return forumRequireTag;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_FORUM_REQUIRE_TAG)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setForumRequireTag(@jakarta.annotation.Nullable Boolean forumRequireTag) {
+    this.forumRequireTag = forumRequireTag;
+  }
+
+
+  public AllianceSharedChannel nsfw(@jakarta.annotation.Nullable Boolean nsfw) {
+    this.nsfw = nsfw;
+    return this;
+  }
+
+  /**
+   * Get nsfw
+   * @return nsfw
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_NSFW)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getNsfw() {
+    return nsfw;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_NSFW)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setNsfw(@jakarta.annotation.Nullable Boolean nsfw) {
+    this.nsfw = nsfw;
+  }
+
+
+  public AllianceSharedChannel slowmodeSecs(@jakarta.annotation.Nullable Long slowmodeSecs) {
+    this.slowmodeSecs = slowmodeSecs;
+    return this;
+  }
+
+  /**
+   * As on the channel itself, like the description, icon, colour and banner above; each is omitted unless set. Hubs advertising &#x60;alliance.channels&#x60; send them.
+   * @return slowmodeSecs
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_SLOWMODE_SECS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Long getSlowmodeSecs() {
+    return slowmodeSecs;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_SLOWMODE_SECS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setSlowmodeSecs(@jakarta.annotation.Nullable Long slowmodeSecs) {
+    this.slowmodeSecs = slowmodeSecs;
+  }
+
+
   public AllianceSharedChannel unreachable(@jakarta.annotation.Nullable Boolean unreachable) {
     this.unreachable = unreachable;
     return this;
   }
 
   /**
-   * True when the owning hub did not answer: the entry is the last list it gave, and the channel cannot be used until it answers again (a relayed call for it answers 502 &#x60;alliance_owner_unreachable&#x60;). Absent means false; hubs before 0.13 never send it (Wavvon-server#729).
+   * True while the hub that owns the channel cannot be reached: the entry is the last list it gave, and a request about the channel answers 503 &#x60;allied_hub_unreachable&#x60; until the link is back. Absent means false; hubs before 0.13 never send it.
    * @return unreachable
    */
   @jakarta.annotation.Nullable
@@ -268,6 +544,78 @@ public class AllianceSharedChannel {
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public void setUnreachable(@jakarta.annotation.Nullable Boolean unreachable) {
     this.unreachable = unreachable;
+  }
+
+
+  public AllianceSharedChannel accessible(@jakarta.annotation.Nullable Boolean accessible) {
+    this.accessible = accessible;
+    return this;
+  }
+
+  /**
+   * Whether the caller may enter it: read it, or join it for a voice room. Absent means true; hubs advertising &#x60;alliance.channels&#x60; send it.
+   * @return accessible
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ACCESSIBLE)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getAccessible() {
+    return accessible;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ACCESSIBLE)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setAccessible(@jakarta.annotation.Nullable Boolean accessible) {
+    this.accessible = accessible;
+  }
+
+
+  public AllianceSharedChannel banned(@jakarta.annotation.Nullable Boolean banned) {
+    this.banned = banned;
+    return this;
+  }
+
+  /**
+   * True when &#x60;accessible&#x60; is false because the hub that owns the channel has banned the caller. Absent means false.
+   * @return banned
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_BANNED)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getBanned() {
+    return banned;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_BANNED)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setBanned(@jakarta.annotation.Nullable Boolean banned) {
+    this.banned = banned;
+  }
+
+
+  public AllianceSharedChannel shown(@jakarta.annotation.Nullable Boolean shown) {
+    this.shown = shown;
+    return this;
+  }
+
+  /**
+   * Whether the caller keeps it in their channel list (&#x60;PUT /channels/{channel_id}/visibility&#x60;). Absent means true; hubs advertising &#x60;alliance.channels&#x60; send it.
+   * @return shown
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_SHOWN)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Boolean getShown() {
+    return shown;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_SHOWN)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setShown(@jakarta.annotation.Nullable Boolean shown) {
+    this.shown = shown;
   }
 
 
@@ -290,12 +638,24 @@ public class AllianceSharedChannel {
         Objects.equals(this.channelType, allianceSharedChannel.channelType) &&
         Objects.equals(this.parentId, allianceSharedChannel.parentId) &&
         Objects.equals(this.isCategory, allianceSharedChannel.isCategory) &&
-        Objects.equals(this.unreachable, allianceSharedChannel.unreachable);
+        Objects.equals(this.description, allianceSharedChannel.description) &&
+        Objects.equals(this.icon, allianceSharedChannel.icon) &&
+        Objects.equals(this.color, allianceSharedChannel.color) &&
+        Objects.equals(this.customIconSvg, allianceSharedChannel.customIconSvg) &&
+        Objects.equals(this.bannerUrl, allianceSharedChannel.bannerUrl) &&
+        Objects.equals(this.bannerFileId, allianceSharedChannel.bannerFileId) &&
+        Objects.equals(this.forumRequireTag, allianceSharedChannel.forumRequireTag) &&
+        Objects.equals(this.nsfw, allianceSharedChannel.nsfw) &&
+        Objects.equals(this.slowmodeSecs, allianceSharedChannel.slowmodeSecs) &&
+        Objects.equals(this.unreachable, allianceSharedChannel.unreachable) &&
+        Objects.equals(this.accessible, allianceSharedChannel.accessible) &&
+        Objects.equals(this.banned, allianceSharedChannel.banned) &&
+        Objects.equals(this.shown, allianceSharedChannel.shown);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(channelId, channelName, hubPublicKey, hubName, channelType, parentId, isCategory, unreachable);
+    return Objects.hash(channelId, channelName, hubPublicKey, hubName, channelType, parentId, isCategory, description, icon, color, customIconSvg, bannerUrl, bannerFileId, forumRequireTag, nsfw, slowmodeSecs, unreachable, accessible, banned, shown);
   }
 
   @Override
@@ -309,7 +669,19 @@ public class AllianceSharedChannel {
     sb.append("    channelType: ").append(toIndentedString(channelType)).append("\n");
     sb.append("    parentId: ").append(toIndentedString(parentId)).append("\n");
     sb.append("    isCategory: ").append(toIndentedString(isCategory)).append("\n");
+    sb.append("    description: ").append(toIndentedString(description)).append("\n");
+    sb.append("    icon: ").append(toIndentedString(icon)).append("\n");
+    sb.append("    color: ").append(toIndentedString(color)).append("\n");
+    sb.append("    customIconSvg: ").append(toIndentedString(customIconSvg)).append("\n");
+    sb.append("    bannerUrl: ").append(toIndentedString(bannerUrl)).append("\n");
+    sb.append("    bannerFileId: ").append(toIndentedString(bannerFileId)).append("\n");
+    sb.append("    forumRequireTag: ").append(toIndentedString(forumRequireTag)).append("\n");
+    sb.append("    nsfw: ").append(toIndentedString(nsfw)).append("\n");
+    sb.append("    slowmodeSecs: ").append(toIndentedString(slowmodeSecs)).append("\n");
     sb.append("    unreachable: ").append(toIndentedString(unreachable)).append("\n");
+    sb.append("    accessible: ").append(toIndentedString(accessible)).append("\n");
+    sb.append("    banned: ").append(toIndentedString(banned)).append("\n");
+    sb.append("    shown: ").append(toIndentedString(shown)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -392,9 +764,69 @@ public class AllianceSharedChannel {
       joiner.add(String.format("%sis_category%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIsCategory()))));
     }
 
+    // add `description` to the URL query string
+    if (getDescription() != null) {
+      joiner.add(String.format("%sdescription%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getDescription()))));
+    }
+
+    // add `icon` to the URL query string
+    if (getIcon() != null) {
+      joiner.add(String.format("%sicon%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getIcon()))));
+    }
+
+    // add `color` to the URL query string
+    if (getColor() != null) {
+      joiner.add(String.format("%scolor%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getColor()))));
+    }
+
+    // add `custom_icon_svg` to the URL query string
+    if (getCustomIconSvg() != null) {
+      joiner.add(String.format("%scustom_icon_svg%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCustomIconSvg()))));
+    }
+
+    // add `banner_url` to the URL query string
+    if (getBannerUrl() != null) {
+      joiner.add(String.format("%sbanner_url%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getBannerUrl()))));
+    }
+
+    // add `banner_file_id` to the URL query string
+    if (getBannerFileId() != null) {
+      joiner.add(String.format("%sbanner_file_id%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getBannerFileId()))));
+    }
+
+    // add `forum_require_tag` to the URL query string
+    if (getForumRequireTag() != null) {
+      joiner.add(String.format("%sforum_require_tag%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getForumRequireTag()))));
+    }
+
+    // add `nsfw` to the URL query string
+    if (getNsfw() != null) {
+      joiner.add(String.format("%snsfw%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getNsfw()))));
+    }
+
+    // add `slowmode_secs` to the URL query string
+    if (getSlowmodeSecs() != null) {
+      joiner.add(String.format("%sslowmode_secs%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getSlowmodeSecs()))));
+    }
+
     // add `unreachable` to the URL query string
     if (getUnreachable() != null) {
       joiner.add(String.format("%sunreachable%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getUnreachable()))));
+    }
+
+    // add `accessible` to the URL query string
+    if (getAccessible() != null) {
+      joiner.add(String.format("%saccessible%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAccessible()))));
+    }
+
+    // add `banned` to the URL query string
+    if (getBanned() != null) {
+      joiner.add(String.format("%sbanned%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getBanned()))));
+    }
+
+    // add `shown` to the URL query string
+    if (getShown() != null) {
+      joiner.add(String.format("%sshown%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getShown()))));
     }
 
     return joiner.toString();

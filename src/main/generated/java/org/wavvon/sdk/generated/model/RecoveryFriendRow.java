@@ -27,19 +27,21 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.wavvon.sdk.generated.model.GuardianAcceptance;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
 import org.wavvon.sdk.generated.ApiClient;
 /**
- * RecoveryFriendRow
+ * &#x60;acceptance&#x60; is what the PUT asks for, so a device with no other copy can write the table back; absent on hubs before 0.13.
  */
 @JsonPropertyOrder({
   RecoveryFriendRow.JSON_PROPERTY_FRIEND_ID,
   RecoveryFriendRow.JSON_PROPERTY_SALT,
   RecoveryFriendRow.JSON_PROPERTY_COMMITMENT,
   RecoveryFriendRow.JSON_PROPERTY_FRIEND_HUBS,
-  RecoveryFriendRow.JSON_PROPERTY_ACCEPTED_AT
+  RecoveryFriendRow.JSON_PROPERTY_ACCEPTED_AT,
+  RecoveryFriendRow.JSON_PROPERTY_ACCEPTANCE
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class RecoveryFriendRow {
@@ -62,6 +64,10 @@ public class RecoveryFriendRow {
   public static final String JSON_PROPERTY_ACCEPTED_AT = "accepted_at";
   @jakarta.annotation.Nonnull
   private Long acceptedAt;
+
+  public static final String JSON_PROPERTY_ACCEPTANCE = "acceptance";
+  @jakarta.annotation.Nullable
+  private GuardianAcceptance acceptance;
 
   public RecoveryFriendRow() { 
   }
@@ -194,6 +200,30 @@ public class RecoveryFriendRow {
   }
 
 
+  public RecoveryFriendRow acceptance(@jakarta.annotation.Nullable GuardianAcceptance acceptance) {
+    this.acceptance = acceptance;
+    return this;
+  }
+
+  /**
+   * Get acceptance
+   * @return acceptance
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ACCEPTANCE)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public GuardianAcceptance getAcceptance() {
+    return acceptance;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ACCEPTANCE)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setAcceptance(@jakarta.annotation.Nullable GuardianAcceptance acceptance) {
+    this.acceptance = acceptance;
+  }
+
+
   /**
    * Return true if this RecoveryFriendRow object is equal to o.
    */
@@ -210,12 +240,13 @@ public class RecoveryFriendRow {
         Objects.equals(this.salt, recoveryFriendRow.salt) &&
         Objects.equals(this.commitment, recoveryFriendRow.commitment) &&
         Objects.equals(this.friendHubs, recoveryFriendRow.friendHubs) &&
-        Objects.equals(this.acceptedAt, recoveryFriendRow.acceptedAt);
+        Objects.equals(this.acceptedAt, recoveryFriendRow.acceptedAt) &&
+        Objects.equals(this.acceptance, recoveryFriendRow.acceptance);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(friendId, salt, commitment, friendHubs, acceptedAt);
+    return Objects.hash(friendId, salt, commitment, friendHubs, acceptedAt, acceptance);
   }
 
   @Override
@@ -227,6 +258,7 @@ public class RecoveryFriendRow {
     sb.append("    commitment: ").append(toIndentedString(commitment)).append("\n");
     sb.append("    friendHubs: ").append(toIndentedString(friendHubs)).append("\n");
     sb.append("    acceptedAt: ").append(toIndentedString(acceptedAt)).append("\n");
+    sb.append("    acceptance: ").append(toIndentedString(acceptance)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -301,6 +333,11 @@ public class RecoveryFriendRow {
     // add `accepted_at` to the URL query string
     if (getAcceptedAt() != null) {
       joiner.add(String.format("%saccepted_at%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getAcceptedAt()))));
+    }
+
+    // add `acceptance` to the URL query string
+    if (getAcceptance() != null) {
+      joiner.add(getAcceptance().toUrlQueryString(prefix + "acceptance" + suffix));
     }
 
     return joiner.toString();

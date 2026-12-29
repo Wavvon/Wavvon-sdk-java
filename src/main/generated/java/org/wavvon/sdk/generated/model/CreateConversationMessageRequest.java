@@ -227,7 +227,7 @@ public class CreateConversationMessageRequest {
   }
 
   /**
-   * With a v2 plaintext_signature: the id the client chose and signed. The hub adopts it. Required alongside a signature on a dms.plaintext.v2 hub.
+   * The id the client chose for a plaintext DM, covered by a v2 plaintext_signature and required alongside one. The hub adopts it, as it adopts the &#x60;message_id&#x60; of an encrypted_envelope: the same message sent again answers with what is stored, and an id used by someone else or in another conversation is 409 &#x60;id_taken&#x60;.
    * @return messageId
    */
   @jakarta.annotation.Nullable

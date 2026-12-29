@@ -48,7 +48,6 @@ import org.wavvon.sdk.generated.ApiClient;
   UpdateMeRequest.JSON_PROPERTY_FAVORITE_HUBS,
   UpdateMeRequest.JSON_PROPERTY_SHOW_HUBS,
   UpdateMeRequest.JSON_PROPERTY_HIDDEN_BADGES,
-  UpdateMeRequest.JSON_PROPERTY_FINDABLE_BY_ALLIES,
   UpdateMeRequest.JSON_PROPERTY_WIDGET_HIDDEN,
   UpdateMeRequest.JSON_PROPERTY_BIRTHDAY,
   UpdateMeRequest.JSON_PROPERTY_NAME_COLOR
@@ -102,10 +101,6 @@ public class UpdateMeRequest {
   public static final String JSON_PROPERTY_HIDDEN_BADGES = "hidden_badges";
   @jakarta.annotation.Nullable
   private List<String> hiddenBadges;
-
-  public static final String JSON_PROPERTY_FINDABLE_BY_ALLIES = "findable_by_allies";
-  @jakarta.annotation.Nullable
-  private Boolean findableByAllies;
 
   public static final String JSON_PROPERTY_WIDGET_HIDDEN = "widget_hidden";
   @jakarta.annotation.Nullable
@@ -426,30 +421,6 @@ public class UpdateMeRequest {
   }
 
 
-  public UpdateMeRequest findableByAllies(@jakarta.annotation.Nullable Boolean findableByAllies) {
-    this.findableByAllies = findableByAllies;
-    return this;
-  }
-
-  /**
-   * List me to members of allied hubs (see &#x60;GET /alliances/{alliance_id}/people&#x60;). Per hub, off by default; only takes effect while the alliance&#39;s own &#x60;people_visible&#x60; switch is on. Hubs advertising &#x60;alliance.people&#x60;.
-   * @return findableByAllies
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_FINDABLE_BY_ALLIES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Boolean getFindableByAllies() {
-    return findableByAllies;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_FINDABLE_BY_ALLIES)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setFindableByAllies(@jakarta.annotation.Nullable Boolean findableByAllies) {
-    this.findableByAllies = findableByAllies;
-  }
-
-
   public UpdateMeRequest widgetHidden(@jakarta.annotation.Nullable Boolean widgetHidden) {
     this.widgetHidden = widgetHidden;
     return this;
@@ -546,7 +517,6 @@ public class UpdateMeRequest {
         Objects.equals(this.favoriteHubs, updateMeRequest.favoriteHubs) &&
         Objects.equals(this.showHubs, updateMeRequest.showHubs) &&
         Objects.equals(this.hiddenBadges, updateMeRequest.hiddenBadges) &&
-        Objects.equals(this.findableByAllies, updateMeRequest.findableByAllies) &&
         Objects.equals(this.widgetHidden, updateMeRequest.widgetHidden) &&
         Objects.equals(this.birthday, updateMeRequest.birthday) &&
         Objects.equals(this.nameColor, updateMeRequest.nameColor);
@@ -554,7 +524,7 @@ public class UpdateMeRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(displayName, crestHubUrl, avatar, bio, pronouns, statusMessage, activities, accentColor, cover, favoriteHubs, showHubs, hiddenBadges, findableByAllies, widgetHidden, birthday, nameColor);
+    return Objects.hash(displayName, crestHubUrl, avatar, bio, pronouns, statusMessage, activities, accentColor, cover, favoriteHubs, showHubs, hiddenBadges, widgetHidden, birthday, nameColor);
   }
 
   @Override
@@ -573,7 +543,6 @@ public class UpdateMeRequest {
     sb.append("    favoriteHubs: ").append(toIndentedString(favoriteHubs)).append("\n");
     sb.append("    showHubs: ").append(toIndentedString(showHubs)).append("\n");
     sb.append("    hiddenBadges: ").append(toIndentedString(hiddenBadges)).append("\n");
-    sb.append("    findableByAllies: ").append(toIndentedString(findableByAllies)).append("\n");
     sb.append("    widgetHidden: ").append(toIndentedString(widgetHidden)).append("\n");
     sb.append("    birthday: ").append(toIndentedString(birthday)).append("\n");
     sb.append("    nameColor: ").append(toIndentedString(nameColor)).append("\n");
@@ -691,11 +660,6 @@ public class UpdateMeRequest {
             "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix),
             ApiClient.urlEncode(ApiClient.valueToString(getHiddenBadges().get(i)))));
       }
-    }
-
-    // add `findable_by_allies` to the URL query string
-    if (getFindableByAllies() != null) {
-      joiner.add(String.format("%sfindable_by_allies%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getFindableByAllies()))));
     }
 
     // add `widget_hidden` to the URL query string

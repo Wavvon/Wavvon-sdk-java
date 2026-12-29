@@ -19,29 +19,20 @@ import org.wavvon.sdk.generated.Configuration;
 import org.wavvon.sdk.generated.Pair;
 
 import org.wavvon.sdk.generated.model.Channel;
-import org.wavvon.sdk.generated.model.CreateAllianceChannelEventRequest;
 import org.wavvon.sdk.generated.model.CreateEventRequest;
 import org.wavvon.sdk.generated.model.CreateEventSquadRoomRequest;
-import org.wavvon.sdk.generated.model.CreateFederationEventRequest;
 import org.wavvon.sdk.generated.model.CreateSlotRequest;
 import org.wavvon.sdk.generated.model.Event;
 import org.wavvon.sdk.generated.model.EventDetail;
 import org.wavvon.sdk.generated.model.EventMoveAssignment;
 import org.wavvon.sdk.generated.model.EventRsvp;
 import org.wavvon.sdk.generated.model.EventSlot;
-import org.wavvon.sdk.generated.model.RsvpAllianceChannelEventRequest;
-import org.wavvon.sdk.generated.model.RsvpFederationEventRequest;
+import org.wavvon.sdk.generated.model.RsvpEventRequest;
 import org.wavvon.sdk.generated.model.SetEventRequest;
 import org.wavvon.sdk.generated.model.UpdateEventSlotRequest;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import org.apache.http.HttpEntity;
-import org.apache.http.NameValuePair;
-import org.apache.http.entity.mime.MultipartEntityBuilder;
-import org.apache.http.message.BasicNameValuePair;
-import org.apache.http.client.entity.UrlEncodedFormEntity;
 
 import java.io.InputStream;
 import java.io.ByteArrayInputStream;
@@ -100,109 +91,6 @@ public class EventsApi {
       body = "[no body]";
     }
     return operationId + " call failed with: " + statusCode + " - " + body;
-  }
-
-  /**
-   * Create an event in an alliance-shared channel
-   * Hub capability &#x60;alliance.events&#x60;. For a partner&#39;s channel, needs &#x60;events.create&#x60; for the visitor on that channel. The event is anchored on the path&#39;s channel and stays there: &#x60;hub_wide&#x60; and &#x60;propagate_to_children&#x60; are ignored.
-   * @param allianceId  (required)
-   * @param channelId  (required)
-   * @param createAllianceChannelEventRequest  (required)
-   * @return Event
-   * @throws ApiException if fails to make API call
-   */
-  public Event createAllianceChannelEvent(String allianceId, String channelId, CreateAllianceChannelEventRequest createAllianceChannelEventRequest) throws ApiException {
-    ApiResponse<Event> localVarResponse = createAllianceChannelEventWithHttpInfo(allianceId, channelId, createAllianceChannelEventRequest);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Create an event in an alliance-shared channel
-   * Hub capability &#x60;alliance.events&#x60;. For a partner&#39;s channel, needs &#x60;events.create&#x60; for the visitor on that channel. The event is anchored on the path&#39;s channel and stays there: &#x60;hub_wide&#x60; and &#x60;propagate_to_children&#x60; are ignored.
-   * @param allianceId  (required)
-   * @param channelId  (required)
-   * @param createAllianceChannelEventRequest  (required)
-   * @return ApiResponse&lt;Event&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Event> createAllianceChannelEventWithHttpInfo(String allianceId, String channelId, CreateAllianceChannelEventRequest createAllianceChannelEventRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = createAllianceChannelEventRequestBuilder(allianceId, channelId, createAllianceChannelEventRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("createAllianceChannelEvent", localVarResponse);
-        }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<Event>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        localVarResponse.body().close();
-
-        return new ApiResponse<Event>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Event>() {})
-        );
-      } finally {
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder createAllianceChannelEventRequestBuilder(String allianceId, String channelId, CreateAllianceChannelEventRequest createAllianceChannelEventRequest) throws ApiException {
-    // verify the required parameter 'allianceId' is set
-    if (allianceId == null) {
-      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling createAllianceChannelEvent");
-    }
-    // verify the required parameter 'channelId' is set
-    if (channelId == null) {
-      throw new ApiException(400, "Missing the required parameter 'channelId' when calling createAllianceChannelEvent");
-    }
-    // verify the required parameter 'createAllianceChannelEventRequest' is set
-    if (createAllianceChannelEventRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'createAllianceChannelEventRequest' when calling createAllianceChannelEvent");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/alliances/{alliance_id}/channels/{channel_id}/events"
-        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
-        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createAllianceChannelEventRequest);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
   }
 
   /**
@@ -487,120 +375,26 @@ public class EventsApi {
   }
 
   /**
-   * A peer hub creates an event in a shared channel for its member
-   * Requires &#x60;events.create&#x60; for the visitor on the channel. The event stays in the channel; its cards go out under the calling hub.
-   * @param channelId  (required)
-   * @param createFederationEventRequest  (required)
-   * @return Event
+   * Delete an event (creator or admin)
+   * 
+   * @param eventId  (required)
+   * @param channelId The channel it is in. Needed when an allied hub owns that channel (alliance-channels.md); ignored otherwise. (optional)
    * @throws ApiException if fails to make API call
    */
-  public Event createFederationEvent(String channelId, CreateFederationEventRequest createFederationEventRequest) throws ApiException {
-    ApiResponse<Event> localVarResponse = createFederationEventWithHttpInfo(channelId, createFederationEventRequest);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * A peer hub creates an event in a shared channel for its member
-   * Requires &#x60;events.create&#x60; for the visitor on the channel. The event stays in the channel; its cards go out under the calling hub.
-   * @param channelId  (required)
-   * @param createFederationEventRequest  (required)
-   * @return ApiResponse&lt;Event&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Event> createFederationEventWithHttpInfo(String channelId, CreateFederationEventRequest createFederationEventRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = createFederationEventRequestBuilder(channelId, createFederationEventRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("createFederationEvent", localVarResponse);
-        }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<Event>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        localVarResponse.body().close();
-
-        return new ApiResponse<Event>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<Event>() {})
-        );
-      } finally {
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder createFederationEventRequestBuilder(String channelId, CreateFederationEventRequest createFederationEventRequest) throws ApiException {
-    // verify the required parameter 'channelId' is set
-    if (channelId == null) {
-      throw new ApiException(400, "Missing the required parameter 'channelId' when calling createFederationEvent");
-    }
-    // verify the required parameter 'createFederationEventRequest' is set
-    if (createFederationEventRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'createFederationEventRequest' when calling createFederationEvent");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/federation/events/channels/{channel_id}"
-        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(createFederationEventRequest);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
+  public void deleteEvent(String eventId, String channelId) throws ApiException {
+    deleteEventWithHttpInfo(eventId, channelId);
   }
 
   /**
    * Delete an event (creator or admin)
    * 
    * @param eventId  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void deleteEvent(String eventId) throws ApiException {
-    deleteEventWithHttpInfo(eventId);
-  }
-
-  /**
-   * Delete an event (creator or admin)
-   * 
-   * @param eventId  (required)
+   * @param channelId The channel it is in. Needed when an allied hub owns that channel (alliance-channels.md); ignored otherwise. (optional)
    * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> deleteEventWithHttpInfo(String eventId) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = deleteEventRequestBuilder(eventId);
+  public ApiResponse<Void> deleteEventWithHttpInfo(String eventId, String channelId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteEventRequestBuilder(eventId, channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -633,7 +427,7 @@ public class EventsApi {
     }
   }
 
-  private HttpRequest.Builder deleteEventRequestBuilder(String eventId) throws ApiException {
+  private HttpRequest.Builder deleteEventRequestBuilder(String eventId, String channelId) throws ApiException {
     // verify the required parameter 'eventId' is set
     if (eventId == null) {
       throw new ApiException(400, "Missing the required parameter 'eventId' when calling deleteEvent");
@@ -644,7 +438,22 @@ public class EventsApi {
     String localVarPath = "/events/{event_id}"
         .replace("{event_id}", ApiClient.urlEncode(eventId.toString()));
 
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "channel_id";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("channel_id", channelId));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
 
     localVarRequestBuilder.header("Accept", "application/json");
 
@@ -745,11 +554,12 @@ public class EventsApi {
    * Get an event with RSVP counts
    * 
    * @param eventId  (required)
+   * @param channelId The channel it is in. Needed when an allied hub owns that channel (alliance-channels.md); ignored otherwise. (optional)
    * @return EventDetail
    * @throws ApiException if fails to make API call
    */
-  public EventDetail getEvent(String eventId) throws ApiException {
-    ApiResponse<EventDetail> localVarResponse = getEventWithHttpInfo(eventId);
+  public EventDetail getEvent(String eventId, String channelId) throws ApiException {
+    ApiResponse<EventDetail> localVarResponse = getEventWithHttpInfo(eventId, channelId);
     return localVarResponse.getData();
   }
 
@@ -757,11 +567,12 @@ public class EventsApi {
    * Get an event with RSVP counts
    * 
    * @param eventId  (required)
+   * @param channelId The channel it is in. Needed when an allied hub owns that channel (alliance-channels.md); ignored otherwise. (optional)
    * @return ApiResponse&lt;EventDetail&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<EventDetail> getEventWithHttpInfo(String eventId) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getEventRequestBuilder(eventId);
+  public ApiResponse<EventDetail> getEventWithHttpInfo(String eventId, String channelId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getEventRequestBuilder(eventId, channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -800,7 +611,7 @@ public class EventsApi {
     }
   }
 
-  private HttpRequest.Builder getEventRequestBuilder(String eventId) throws ApiException {
+  private HttpRequest.Builder getEventRequestBuilder(String eventId, String channelId) throws ApiException {
     // verify the required parameter 'eventId' is set
     if (eventId == null) {
       throw new ApiException(400, "Missing the required parameter 'eventId' when calling getEvent");
@@ -811,108 +622,11 @@ public class EventsApi {
     String localVarPath = "/events/{event_id}"
         .replace("{event_id}", ApiClient.urlEncode(eventId.toString()));
 
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * List the events of an alliance-shared channel
-   * Hub capability &#x60;alliance.events&#x60;. Events anchored on the channel or propagating to it from an ancestor; &#x60;my_rsvp&#x60; is the caller&#39;s own. Needs &#x60;messages.read&#x60; for the visitor on the channel.
-   * @param allianceId  (required)
-   * @param channelId  (required)
-   * @param upcoming  (optional)
-   * @param limit  (optional, default to 20)
-   * @return List&lt;EventDetail&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public List<EventDetail> listAllianceChannelEvents(String allianceId, String channelId, Boolean upcoming, Long limit) throws ApiException {
-    ApiResponse<List<EventDetail>> localVarResponse = listAllianceChannelEventsWithHttpInfo(allianceId, channelId, upcoming, limit);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * List the events of an alliance-shared channel
-   * Hub capability &#x60;alliance.events&#x60;. Events anchored on the channel or propagating to it from an ancestor; &#x60;my_rsvp&#x60; is the caller&#39;s own. Needs &#x60;messages.read&#x60; for the visitor on the channel.
-   * @param allianceId  (required)
-   * @param channelId  (required)
-   * @param upcoming  (optional)
-   * @param limit  (optional, default to 20)
-   * @return ApiResponse&lt;List&lt;EventDetail&gt;&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<List<EventDetail>> listAllianceChannelEventsWithHttpInfo(String allianceId, String channelId, Boolean upcoming, Long limit) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = listAllianceChannelEventsRequestBuilder(allianceId, channelId, upcoming, limit);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("listAllianceChannelEvents", localVarResponse);
-        }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<List<EventDetail>>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        String responseBody = new String(localVarResponse.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        localVarResponse.body().close();
-
-        return new ApiResponse<List<EventDetail>>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<List<EventDetail>>() {})
-        );
-      } finally {
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder listAllianceChannelEventsRequestBuilder(String allianceId, String channelId, Boolean upcoming, Long limit) throws ApiException {
-    // verify the required parameter 'allianceId' is set
-    if (allianceId == null) {
-      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling listAllianceChannelEvents");
-    }
-    // verify the required parameter 'channelId' is set
-    if (channelId == null) {
-      throw new ApiException(400, "Missing the required parameter 'channelId' when calling listAllianceChannelEvents");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/alliances/{alliance_id}/channels/{channel_id}/events"
-        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
-        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()));
-
     List<Pair> localVarQueryParams = new ArrayList<>();
     StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
     String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "upcoming";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("upcoming", upcoming));
-    localVarQueryParameterBaseName = "limit";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
+    localVarQueryParameterBaseName = "channel_id";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("channel_id", channelId));
 
     if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
       StringJoiner queryJoiner = new StringJoiner("&");
@@ -1025,11 +739,12 @@ public class EventsApi {
    * List individual RSVPs for an event
    * 
    * @param eventId  (required)
+   * @param channelId The channel it is in. Needed when an allied hub owns that channel (alliance-channels.md); ignored otherwise. (optional)
    * @return List&lt;EventRsvp&gt;
    * @throws ApiException if fails to make API call
    */
-  public List<EventRsvp> listEventRsvps(String eventId) throws ApiException {
-    ApiResponse<List<EventRsvp>> localVarResponse = listEventRsvpsWithHttpInfo(eventId);
+  public List<EventRsvp> listEventRsvps(String eventId, String channelId) throws ApiException {
+    ApiResponse<List<EventRsvp>> localVarResponse = listEventRsvpsWithHttpInfo(eventId, channelId);
     return localVarResponse.getData();
   }
 
@@ -1037,11 +752,12 @@ public class EventsApi {
    * List individual RSVPs for an event
    * 
    * @param eventId  (required)
+   * @param channelId The channel it is in. Needed when an allied hub owns that channel (alliance-channels.md); ignored otherwise. (optional)
    * @return ApiResponse&lt;List&lt;EventRsvp&gt;&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<List<EventRsvp>> listEventRsvpsWithHttpInfo(String eventId) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = listEventRsvpsRequestBuilder(eventId);
+  public ApiResponse<List<EventRsvp>> listEventRsvpsWithHttpInfo(String eventId, String channelId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = listEventRsvpsRequestBuilder(eventId, channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1080,7 +796,7 @@ public class EventsApi {
     }
   }
 
-  private HttpRequest.Builder listEventRsvpsRequestBuilder(String eventId) throws ApiException {
+  private HttpRequest.Builder listEventRsvpsRequestBuilder(String eventId, String channelId) throws ApiException {
     // verify the required parameter 'eventId' is set
     if (eventId == null) {
       throw new ApiException(400, "Missing the required parameter 'eventId' when calling listEventRsvps");
@@ -1091,7 +807,22 @@ public class EventsApi {
     String localVarPath = "/events/{event_id}/rsvps"
         .replace("{event_id}", ApiClient.urlEncode(eventId.toString()));
 
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "channel_id";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("channel_id", channelId));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
 
     localVarRequestBuilder.header("Accept", "application/json");
 
@@ -1208,128 +939,28 @@ public class EventsApi {
   }
 
   /**
-   * RSVP to an event of an alliance-shared channel
-   * Hub capability &#x60;alliance.events&#x60;. Upserts the caller&#39;s answer.
-   * @param allianceId  (required)
-   * @param channelId  (required)
+   * RSVP to an event (upserts the caller&#39;s status)
+   * 
    * @param eventId  (required)
-   * @param rsvpAllianceChannelEventRequest  (required)
+   * @param rsvpEventRequest  (required)
+   * @param channelId The channel it is in. Needed when an allied hub owns that channel (alliance-channels.md); ignored otherwise. (optional)
    * @throws ApiException if fails to make API call
    */
-  public void rsvpAllianceChannelEvent(String allianceId, String channelId, String eventId, RsvpAllianceChannelEventRequest rsvpAllianceChannelEventRequest) throws ApiException {
-    rsvpAllianceChannelEventWithHttpInfo(allianceId, channelId, eventId, rsvpAllianceChannelEventRequest);
-  }
-
-  /**
-   * RSVP to an event of an alliance-shared channel
-   * Hub capability &#x60;alliance.events&#x60;. Upserts the caller&#39;s answer.
-   * @param allianceId  (required)
-   * @param channelId  (required)
-   * @param eventId  (required)
-   * @param rsvpAllianceChannelEventRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> rsvpAllianceChannelEventWithHttpInfo(String allianceId, String channelId, String eventId, RsvpAllianceChannelEventRequest rsvpAllianceChannelEventRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = rsvpAllianceChannelEventRequestBuilder(allianceId, channelId, eventId, rsvpAllianceChannelEventRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("rsvpAllianceChannelEvent", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder rsvpAllianceChannelEventRequestBuilder(String allianceId, String channelId, String eventId, RsvpAllianceChannelEventRequest rsvpAllianceChannelEventRequest) throws ApiException {
-    // verify the required parameter 'allianceId' is set
-    if (allianceId == null) {
-      throw new ApiException(400, "Missing the required parameter 'allianceId' when calling rsvpAllianceChannelEvent");
-    }
-    // verify the required parameter 'channelId' is set
-    if (channelId == null) {
-      throw new ApiException(400, "Missing the required parameter 'channelId' when calling rsvpAllianceChannelEvent");
-    }
-    // verify the required parameter 'eventId' is set
-    if (eventId == null) {
-      throw new ApiException(400, "Missing the required parameter 'eventId' when calling rsvpAllianceChannelEvent");
-    }
-    // verify the required parameter 'rsvpAllianceChannelEventRequest' is set
-    if (rsvpAllianceChannelEventRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'rsvpAllianceChannelEventRequest' when calling rsvpAllianceChannelEvent");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/alliances/{alliance_id}/channels/{channel_id}/events/{event_id}/rsvp"
-        .replace("{alliance_id}", ApiClient.urlEncode(allianceId.toString()))
-        .replace("{channel_id}", ApiClient.urlEncode(channelId.toString()))
-        .replace("{event_id}", ApiClient.urlEncode(eventId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(rsvpAllianceChannelEventRequest);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
+  public void rsvpEvent(String eventId, RsvpEventRequest rsvpEventRequest, String channelId) throws ApiException {
+    rsvpEventWithHttpInfo(eventId, rsvpEventRequest, channelId);
   }
 
   /**
    * RSVP to an event (upserts the caller&#39;s status)
    * 
    * @param eventId  (required)
-   * @param rsvpAllianceChannelEventRequest  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void rsvpEvent(String eventId, RsvpAllianceChannelEventRequest rsvpAllianceChannelEventRequest) throws ApiException {
-    rsvpEventWithHttpInfo(eventId, rsvpAllianceChannelEventRequest);
-  }
-
-  /**
-   * RSVP to an event (upserts the caller&#39;s status)
-   * 
-   * @param eventId  (required)
-   * @param rsvpAllianceChannelEventRequest  (required)
+   * @param rsvpEventRequest  (required)
+   * @param channelId The channel it is in. Needed when an allied hub owns that channel (alliance-channels.md); ignored otherwise. (optional)
    * @return ApiResponse&lt;Void&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Void> rsvpEventWithHttpInfo(String eventId, RsvpAllianceChannelEventRequest rsvpAllianceChannelEventRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = rsvpEventRequestBuilder(eventId, rsvpAllianceChannelEventRequest);
+  public ApiResponse<Void> rsvpEventWithHttpInfo(String eventId, RsvpEventRequest rsvpEventRequest, String channelId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = rsvpEventRequestBuilder(eventId, rsvpEventRequest, channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1362,14 +993,14 @@ public class EventsApi {
     }
   }
 
-  private HttpRequest.Builder rsvpEventRequestBuilder(String eventId, RsvpAllianceChannelEventRequest rsvpAllianceChannelEventRequest) throws ApiException {
+  private HttpRequest.Builder rsvpEventRequestBuilder(String eventId, RsvpEventRequest rsvpEventRequest, String channelId) throws ApiException {
     // verify the required parameter 'eventId' is set
     if (eventId == null) {
       throw new ApiException(400, "Missing the required parameter 'eventId' when calling rsvpEvent");
     }
-    // verify the required parameter 'rsvpAllianceChannelEventRequest' is set
-    if (rsvpAllianceChannelEventRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'rsvpAllianceChannelEventRequest' when calling rsvpEvent");
+    // verify the required parameter 'rsvpEventRequest' is set
+    if (rsvpEventRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'rsvpEventRequest' when calling rsvpEvent");
     }
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
@@ -1377,101 +1008,28 @@ public class EventsApi {
     String localVarPath = "/events/{event_id}/rsvp"
         .replace("{event_id}", ApiClient.urlEncode(eventId.toString()));
 
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "channel_id";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("channel_id", channelId));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
 
     localVarRequestBuilder.header("Content-Type", "application/json");
     localVarRequestBuilder.header("Accept", "application/json");
 
     try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(rsvpAllianceChannelEventRequest);
-      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * A peer hub&#39;s member answers an event of a shared channel
-   * Requires &#x60;messages.read&#x60; for the visitor on the event&#39;s channel.
-   * @param eventId  (required)
-   * @param rsvpFederationEventRequest  (required)
-   * @throws ApiException if fails to make API call
-   */
-  public void rsvpFederationEvent(String eventId, RsvpFederationEventRequest rsvpFederationEventRequest) throws ApiException {
-    rsvpFederationEventWithHttpInfo(eventId, rsvpFederationEventRequest);
-  }
-
-  /**
-   * A peer hub&#39;s member answers an event of a shared channel
-   * Requires &#x60;messages.read&#x60; for the visitor on the event&#39;s channel.
-   * @param eventId  (required)
-   * @param rsvpFederationEventRequest  (required)
-   * @return ApiResponse&lt;Void&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<Void> rsvpFederationEventWithHttpInfo(String eventId, RsvpFederationEventRequest rsvpFederationEventRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = rsvpFederationEventRequestBuilder(eventId, rsvpFederationEventRequest);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("rsvpFederationEvent", localVarResponse);
-        }
-        return new ApiResponse<>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            null
-        );
-      } finally {
-        // Drain the InputStream
-        while (localVarResponse.body().read() != -1) {
-          // Ignore
-        }
-        localVarResponse.body().close();
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder rsvpFederationEventRequestBuilder(String eventId, RsvpFederationEventRequest rsvpFederationEventRequest) throws ApiException {
-    // verify the required parameter 'eventId' is set
-    if (eventId == null) {
-      throw new ApiException(400, "Missing the required parameter 'eventId' when calling rsvpFederationEvent");
-    }
-    // verify the required parameter 'rsvpFederationEventRequest' is set
-    if (rsvpFederationEventRequest == null) {
-      throw new ApiException(400, "Missing the required parameter 'rsvpFederationEventRequest' when calling rsvpFederationEvent");
-    }
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/federation/events/{event_id}/rsvp"
-        .replace("{event_id}", ApiClient.urlEncode(eventId.toString()));
-
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-
-    localVarRequestBuilder.header("Content-Type", "application/json");
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    try {
-      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(rsvpFederationEventRequest);
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(rsvpEventRequest);
       localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
     } catch (IOException e) {
       throw new ApiException(e);
@@ -1490,11 +1048,12 @@ public class EventsApi {
    * 
    * @param eventId  (required)
    * @param setEventRequest  (required)
+   * @param channelId The channel it is in. Needed when an allied hub owns that channel (alliance-channels.md); ignored otherwise. (optional)
    * @return Event
    * @throws ApiException if fails to make API call
    */
-  public Event setEvent(String eventId, SetEventRequest setEventRequest) throws ApiException {
-    ApiResponse<Event> localVarResponse = setEventWithHttpInfo(eventId, setEventRequest);
+  public Event setEvent(String eventId, SetEventRequest setEventRequest, String channelId) throws ApiException {
+    ApiResponse<Event> localVarResponse = setEventWithHttpInfo(eventId, setEventRequest, channelId);
     return localVarResponse.getData();
   }
 
@@ -1503,11 +1062,12 @@ public class EventsApi {
    * 
    * @param eventId  (required)
    * @param setEventRequest  (required)
+   * @param channelId The channel it is in. Needed when an allied hub owns that channel (alliance-channels.md); ignored otherwise. (optional)
    * @return ApiResponse&lt;Event&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<Event> setEventWithHttpInfo(String eventId, SetEventRequest setEventRequest) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = setEventRequestBuilder(eventId, setEventRequest);
+  public ApiResponse<Event> setEventWithHttpInfo(String eventId, SetEventRequest setEventRequest, String channelId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = setEventRequestBuilder(eventId, setEventRequest, channelId);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -1546,7 +1106,7 @@ public class EventsApi {
     }
   }
 
-  private HttpRequest.Builder setEventRequestBuilder(String eventId, SetEventRequest setEventRequest) throws ApiException {
+  private HttpRequest.Builder setEventRequestBuilder(String eventId, SetEventRequest setEventRequest, String channelId) throws ApiException {
     // verify the required parameter 'eventId' is set
     if (eventId == null) {
       throw new ApiException(400, "Missing the required parameter 'eventId' when calling setEvent");
@@ -1561,7 +1121,22 @@ public class EventsApi {
     String localVarPath = "/events/{event_id}"
         .replace("{event_id}", ApiClient.urlEncode(eventId.toString()));
 
-    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "channel_id";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("channel_id", channelId));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
 
     localVarRequestBuilder.header("Content-Type", "application/json");
     localVarRequestBuilder.header("Accept", "application/json");

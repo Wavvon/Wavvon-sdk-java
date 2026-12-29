@@ -48,6 +48,7 @@ import org.wavvon.sdk.generated.ApiClient;
   HubInfo.JSON_PROPERTY_DESCRIPTION,
   HubInfo.JSON_PROPERTY_ICON,
   HubInfo.JSON_PROPERTY_PUBLIC_KEY,
+  HubInfo.JSON_PROPERTY_NOW,
   HubInfo.JSON_PROPERTY_VERSION,
   HubInfo.JSON_PROPERTY_CAPABILITIES,
   HubInfo.JSON_PROPERTY_CANONICAL_URL,
@@ -95,6 +96,10 @@ public class HubInfo {
   public static final String JSON_PROPERTY_PUBLIC_KEY = "public_key";
   @jakarta.annotation.Nonnull
   private String publicKey;
+
+  public static final String JSON_PROPERTY_NOW = "now";
+  @jakarta.annotation.Nullable
+  private Long now;
 
   public static final String JSON_PROPERTY_VERSION = "version";
   @jakarta.annotation.Nonnull
@@ -308,6 +313,30 @@ public class HubInfo {
   @JsonInclude(value = JsonInclude.Include.ALWAYS)
   public void setPublicKey(@jakarta.annotation.Nonnull String publicKey) {
     this.publicKey = publicKey;
+  }
+
+
+  public HubInfo now(@jakarta.annotation.Nullable Long now) {
+    this.now = now;
+    return this;
+  }
+
+  /**
+   * This hub&#39;s clock, unix seconds. Sign with it, never with the device&#39;s own clock, wherever the hub compares the signed time with its own: a recovery request&#39;s &#x60;opened_at&#x60;, a signed plaintext DM&#39;s &#x60;created_at&#x60;, a pairing offer&#39;s &#x60;issued_at&#x60; and &#x60;expires_at&#x60;. Absent on hubs up to v0.12.0. 
+   * @return now
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_NOW)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public Long getNow() {
+    return now;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_NOW)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setNow(@jakarta.annotation.Nullable Long now) {
+    this.now = now;
   }
 
 
@@ -1071,6 +1100,7 @@ public class HubInfo {
         Objects.equals(this.description, hubInfo.description) &&
         Objects.equals(this.icon, hubInfo.icon) &&
         Objects.equals(this.publicKey, hubInfo.publicKey) &&
+        Objects.equals(this.now, hubInfo.now) &&
         Objects.equals(this.version, hubInfo.version) &&
         Objects.equals(this.capabilities, hubInfo.capabilities) &&
         Objects.equals(this.canonicalUrl, hubInfo.canonicalUrl) &&
@@ -1104,7 +1134,7 @@ public class HubInfo {
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, description, icon, publicKey, version, capabilities, canonicalUrl, landing, theme, languages, messageDisclosures, inviteOnly, minSecurityLevel, challengeMode, farmUrl, selfTags, selfTagEmoji, spokenLanguages, nsfw, badges, certRequirement, sfuUrl, emojiCount, rotation, lanMode, lanTls, lanFingerprint, createdAt, timezone, birthdaysEnabled, maxAttachmentBytes, maxUploadBytes, streamLimits);
+    return Objects.hash(name, description, icon, publicKey, now, version, capabilities, canonicalUrl, landing, theme, languages, messageDisclosures, inviteOnly, minSecurityLevel, challengeMode, farmUrl, selfTags, selfTagEmoji, spokenLanguages, nsfw, badges, certRequirement, sfuUrl, emojiCount, rotation, lanMode, lanTls, lanFingerprint, createdAt, timezone, birthdaysEnabled, maxAttachmentBytes, maxUploadBytes, streamLimits);
   }
 
   @Override
@@ -1115,6 +1145,7 @@ public class HubInfo {
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
     sb.append("    icon: ").append(toIndentedString(icon)).append("\n");
     sb.append("    publicKey: ").append(toIndentedString(publicKey)).append("\n");
+    sb.append("    now: ").append(toIndentedString(now)).append("\n");
     sb.append("    version: ").append(toIndentedString(version)).append("\n");
     sb.append("    capabilities: ").append(toIndentedString(capabilities)).append("\n");
     sb.append("    canonicalUrl: ").append(toIndentedString(canonicalUrl)).append("\n");
@@ -1209,6 +1240,11 @@ public class HubInfo {
     // add `public_key` to the URL query string
     if (getPublicKey() != null) {
       joiner.add(String.format("%spublic_key%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPublicKey()))));
+    }
+
+    // add `now` to the URL query string
+    if (getNow() != null) {
+      joiner.add(String.format("%snow%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getNow()))));
     }
 
     // add `version` to the URL query string

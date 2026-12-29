@@ -59,6 +59,7 @@ import org.wavvon.sdk.generated.ApiClient;
   Message.JSON_PROPERTY_GAME,
   Message.JSON_PROPERTY_COMPONENTS,
   Message.JSON_PROPERTY_MASQUERADE,
+  Message.JSON_PROPERTY_POLL_ID,
   Message.JSON_PROPERTY_STICKER
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
@@ -126,6 +127,10 @@ public class Message {
   public static final String JSON_PROPERTY_MASQUERADE = "masquerade";
   @jakarta.annotation.Nullable
   private Masquerade masquerade;
+
+  public static final String JSON_PROPERTY_POLL_ID = "poll_id";
+  @jakarta.annotation.Nullable
+  private String pollId;
 
   public static final String JSON_PROPERTY_STICKER = "sticker";
   @jakarta.annotation.Nullable
@@ -550,6 +555,30 @@ public class Message {
   }
 
 
+  public Message pollId(@jakarta.annotation.Nullable String pollId) {
+    this.pollId = pollId;
+    return this;
+  }
+
+  /**
+   * Omitted unless set. The poll this message is the card of.
+   * @return pollId
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_POLL_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String getPollId() {
+    return pollId;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_POLL_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setPollId(@jakarta.annotation.Nullable String pollId) {
+    this.pollId = pollId;
+  }
+
+
   public Message sticker(@jakarta.annotation.Nullable Sticker sticker) {
     this.sticker = sticker;
     return this;
@@ -602,12 +631,13 @@ public class Message {
         Objects.equals(this.game, message.game) &&
         Objects.equals(this.components, message.components) &&
         Objects.equals(this.masquerade, message.masquerade) &&
+        Objects.equals(this.pollId, message.pollId) &&
         Objects.equals(this.sticker, message.sticker);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, channelId, sender, senderName, content, createdAt, editedAt, attachments, reactions, replyTo, visibleToPubkey, replyCount, embeds, game, components, masquerade, sticker);
+    return Objects.hash(id, channelId, sender, senderName, content, createdAt, editedAt, attachments, reactions, replyTo, visibleToPubkey, replyCount, embeds, game, components, masquerade, pollId, sticker);
   }
 
   @Override
@@ -630,6 +660,7 @@ public class Message {
     sb.append("    game: ").append(toIndentedString(game)).append("\n");
     sb.append("    components: ").append(toIndentedString(components)).append("\n");
     sb.append("    masquerade: ").append(toIndentedString(masquerade)).append("\n");
+    sb.append("    pollId: ").append(toIndentedString(pollId)).append("\n");
     sb.append("    sticker: ").append(toIndentedString(sticker)).append("\n");
     sb.append("}");
     return sb.toString();
@@ -776,6 +807,11 @@ public class Message {
     // add `masquerade` to the URL query string
     if (getMasquerade() != null) {
       joiner.add(getMasquerade().toUrlQueryString(prefix + "masquerade" + suffix));
+    }
+
+    // add `poll_id` to the URL query string
+    if (getPollId() != null) {
+      joiner.add(String.format("%spoll_id%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPollId()))));
     }
 
     // add `sticker` to the URL query string

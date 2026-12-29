@@ -337,7 +337,7 @@ public class WornCrest {
   }
 
   /**
-   * This hub&#39;s cached copy, /crests/image/{hash}.
+   * The copy on the hub that answers: /crests/image/{hash}?from&#x3D;{key}, where the key is the hub that made the copy. Ask the address as it is.
    * @return imageUrl
    */
   @jakarta.annotation.Nullable

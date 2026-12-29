@@ -40,8 +40,7 @@ import org.wavvon.sdk.generated.ApiClient;
   AllianceDetail.JSON_PROPERTY_NAME,
   AllianceDetail.JSON_PROPERTY_CREATED_BY,
   AllianceDetail.JSON_PROPERTY_CREATED_AT,
-  AllianceDetail.JSON_PROPERTY_MEMBERS,
-  AllianceDetail.JSON_PROPERTY_PEOPLE_VISIBLE
+  AllianceDetail.JSON_PROPERTY_MEMBERS
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class AllianceDetail {
@@ -64,10 +63,6 @@ public class AllianceDetail {
   public static final String JSON_PROPERTY_MEMBERS = "members";
   @jakarta.annotation.Nonnull
   private List<AllianceMember> members = new ArrayList<>();
-
-  public static final String JSON_PROPERTY_PEOPLE_VISIBLE = "people_visible";
-  @jakarta.annotation.Nullable
-  private Boolean peopleVisible;
 
   public AllianceDetail() { 
   }
@@ -200,30 +195,6 @@ public class AllianceDetail {
   }
 
 
-  public AllianceDetail peopleVisible(@jakarta.annotation.Nullable Boolean peopleVisible) {
-    this.peopleVisible = peopleVisible;
-    return this;
-  }
-
-  /**
-   * Whether this hub shows its people to the alliance.
-   * @return peopleVisible
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(JSON_PROPERTY_PEOPLE_VISIBLE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Boolean getPeopleVisible() {
-    return peopleVisible;
-  }
-
-
-  @JsonProperty(JSON_PROPERTY_PEOPLE_VISIBLE)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setPeopleVisible(@jakarta.annotation.Nullable Boolean peopleVisible) {
-    this.peopleVisible = peopleVisible;
-  }
-
-
   /**
    * Return true if this AllianceDetail object is equal to o.
    */
@@ -240,13 +211,12 @@ public class AllianceDetail {
         Objects.equals(this.name, allianceDetail.name) &&
         Objects.equals(this.createdBy, allianceDetail.createdBy) &&
         Objects.equals(this.createdAt, allianceDetail.createdAt) &&
-        Objects.equals(this.members, allianceDetail.members) &&
-        Objects.equals(this.peopleVisible, allianceDetail.peopleVisible);
+        Objects.equals(this.members, allianceDetail.members);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, name, createdBy, createdAt, members, peopleVisible);
+    return Objects.hash(id, name, createdBy, createdAt, members);
   }
 
   @Override
@@ -258,7 +228,6 @@ public class AllianceDetail {
     sb.append("    createdBy: ").append(toIndentedString(createdBy)).append("\n");
     sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
     sb.append("    members: ").append(toIndentedString(members)).append("\n");
-    sb.append("    peopleVisible: ").append(toIndentedString(peopleVisible)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -334,11 +303,6 @@ public class AllianceDetail {
           "".equals(suffix) ? "" : String.format("%s%d%s", containerPrefix, i, containerSuffix))));
         }
       }
-    }
-
-    // add `people_visible` to the URL query string
-    if (getPeopleVisible() != null) {
-      joiner.add(String.format("%speople_visible%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getPeopleVisible()))));
     }
 
     return joiner.toString();

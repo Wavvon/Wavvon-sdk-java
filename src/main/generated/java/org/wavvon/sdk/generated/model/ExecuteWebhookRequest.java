@@ -25,6 +25,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.Arrays;
+import java.util.UUID;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
@@ -33,6 +34,7 @@ import org.wavvon.sdk.generated.ApiClient;
  * ExecuteWebhookRequest
  */
 @JsonPropertyOrder({
+  ExecuteWebhookRequest.JSON_PROPERTY_ID,
   ExecuteWebhookRequest.JSON_PROPERTY_CONTENT,
   ExecuteWebhookRequest.JSON_PROPERTY_USERNAME,
   ExecuteWebhookRequest.JSON_PROPERTY_AVATAR_URL,
@@ -40,6 +42,10 @@ import org.wavvon.sdk.generated.ApiClient;
 })
 @jakarta.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.12.0")
 public class ExecuteWebhookRequest {
+  public static final String JSON_PROPERTY_ID = "id";
+  @jakarta.annotation.Nullable
+  private UUID id;
+
   public static final String JSON_PROPERTY_CONTENT = "content";
   @jakarta.annotation.Nonnull
   private String content;
@@ -58,6 +64,30 @@ public class ExecuteWebhookRequest {
 
   public ExecuteWebhookRequest() { 
   }
+
+  public ExecuteWebhookRequest id(@jakarta.annotation.Nullable UUID id) {
+    this.id = id;
+    return this;
+  }
+
+  /**
+   * Made by the client and adopted by the hub, which makes one when it is absent. The same request sent again answers with what is stored; an id used by someone else or somewhere else is 409 &#x60;id_taken&#x60;.
+   * @return id
+   */
+  @jakarta.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public UUID getId() {
+    return id;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setId(@jakarta.annotation.Nullable UUID id) {
+    this.id = id;
+  }
+
 
   public ExecuteWebhookRequest content(@jakarta.annotation.Nonnull String content) {
     this.content = content;
@@ -167,7 +197,8 @@ public class ExecuteWebhookRequest {
       return false;
     }
     ExecuteWebhookRequest executeWebhookRequest = (ExecuteWebhookRequest) o;
-    return Objects.equals(this.content, executeWebhookRequest.content) &&
+    return Objects.equals(this.id, executeWebhookRequest.id) &&
+        Objects.equals(this.content, executeWebhookRequest.content) &&
         Objects.equals(this.username, executeWebhookRequest.username) &&
         Objects.equals(this.avatarUrl, executeWebhookRequest.avatarUrl) &&
         Objects.equals(this.embeds, executeWebhookRequest.embeds);
@@ -175,13 +206,14 @@ public class ExecuteWebhookRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(content, username, avatarUrl, embeds);
+    return Objects.hash(id, content, username, avatarUrl, embeds);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class ExecuteWebhookRequest {\n");
+    sb.append("    id: ").append(toIndentedString(id)).append("\n");
     sb.append("    content: ").append(toIndentedString(content)).append("\n");
     sb.append("    username: ").append(toIndentedString(username)).append("\n");
     sb.append("    avatarUrl: ").append(toIndentedString(avatarUrl)).append("\n");
@@ -232,6 +264,11 @@ public class ExecuteWebhookRequest {
     }
 
     StringJoiner joiner = new StringJoiner("&");
+
+    // add `id` to the URL query string
+    if (getId() != null) {
+      joiner.add(String.format("%sid%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getId()))));
+    }
 
     // add `content` to the URL query string
     if (getContent() != null) {
