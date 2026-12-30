@@ -89,8 +89,8 @@ public class InvitesApi {
   }
 
   /**
-   * Create an invite (manage_invites)
-   * With &#x60;bound_pubkey&#x60; set the invite admits that identity and nobody else, and &#x60;max_uses&#x60; is forced to 1 — a code that names its recipient and admits several people is a contradiction. On hubs advertising &#x60;invites.bound&#x60;; an older hub ignores the field and mints an ordinary bearer code, which is why a client must test for the string before offering it.  Redeeming a bound invite also **satisfies the admission challenge**: an admin naming one key is the human act the challenge asks about, so a client with nobody watching its screen can join a hub that has &#x60;challenge_mode&#x60; on. A bearer invite buys no such exemption.
+   * Create an invite (invites.create)
+   * On a hub without the capability &#x60;invites.permissions&#x60; this takes &#x60;invites.manage&#x60;.  With &#x60;bound_pubkey&#x60; set the invite admits that identity and nobody else, and &#x60;max_uses&#x60; is forced to 1 — a code that names its recipient and admits several people is a contradiction. On hubs advertising &#x60;invites.bound&#x60;; an older hub ignores the field and mints an ordinary bearer code, which is why a client must test for the string before offering it.  Redeeming a bound invite also **satisfies the admission challenge**: an admin naming one key is the human act the challenge asks about, so a client with nobody watching its screen can join a hub that has &#x60;challenge_mode&#x60; on. A bearer invite buys no such exemption.
    * @param createInviteRequest  (required)
    * @return Invite
    * @throws ApiException if fails to make API call
@@ -101,8 +101,8 @@ public class InvitesApi {
   }
 
   /**
-   * Create an invite (manage_invites)
-   * With &#x60;bound_pubkey&#x60; set the invite admits that identity and nobody else, and &#x60;max_uses&#x60; is forced to 1 — a code that names its recipient and admits several people is a contradiction. On hubs advertising &#x60;invites.bound&#x60;; an older hub ignores the field and mints an ordinary bearer code, which is why a client must test for the string before offering it.  Redeeming a bound invite also **satisfies the admission challenge**: an admin naming one key is the human act the challenge asks about, so a client with nobody watching its screen can join a hub that has &#x60;challenge_mode&#x60; on. A bearer invite buys no such exemption.
+   * Create an invite (invites.create)
+   * On a hub without the capability &#x60;invites.permissions&#x60; this takes &#x60;invites.manage&#x60;.  With &#x60;bound_pubkey&#x60; set the invite admits that identity and nobody else, and &#x60;max_uses&#x60; is forced to 1 — a code that names its recipient and admits several people is a contradiction. On hubs advertising &#x60;invites.bound&#x60;; an older hub ignores the field and mints an ordinary bearer code, which is why a client must test for the string before offering it.  Redeeming a bound invite also **satisfies the admission challenge**: an admin naming one key is the human act the challenge asks about, so a client with nobody watching its screen can join a hub that has &#x60;challenge_mode&#x60; on. A bearer invite buys no such exemption.
    * @param createInviteRequest  (required)
    * @return ApiResponse&lt;Invite&gt;
    * @throws ApiException if fails to make API call
@@ -267,7 +267,7 @@ public class InvitesApi {
   }
 
   /**
-   * Revoke an invite (manage_invites)
+   * Revoke an invite (invites.revoke, for one&#39;s own too)
    * 
    * @param code  (required)
    * @throws ApiException if fails to make API call
@@ -277,7 +277,7 @@ public class InvitesApi {
   }
 
   /**
-   * Revoke an invite (manage_invites)
+   * Revoke an invite (invites.revoke, for one&#39;s own too)
    * 
    * @param code  (required)
    * @return ApiResponse&lt;Void&gt;
@@ -657,8 +657,8 @@ public class InvitesApi {
   }
 
   /**
-   * List active invites (manage_invites)
-   * Newest first, and only the invites that can still admit someone — an expired or used-up one is returned only with &#x60;include_inactive&#x3D;true&#x60;. Paged only on hubs advertising &#x60;list.cursor.lists&#x60;.
+   * List active invites (invites.create or invites.revoke)
+   * With &#x60;invites.revoke&#x60; every invite; with &#x60;invites.create&#x60; alone only the caller&#39;s own (capability &#x60;invites.permissions&#x60;; an older hub asks for &#x60;invites.manage&#x60; and lists all). Newest first, and only the invites that can still admit someone — an expired or used-up one is returned only with &#x60;include_inactive&#x3D;true&#x60;. Paged only on hubs advertising &#x60;list.cursor.lists&#x60;.
    * @param includeInactive Include invites that are expired or have no uses left. (optional, default to false)
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;code&#x60; of the previous page&#39;s last row. (optional)
@@ -671,8 +671,8 @@ public class InvitesApi {
   }
 
   /**
-   * List active invites (manage_invites)
-   * Newest first, and only the invites that can still admit someone — an expired or used-up one is returned only with &#x60;include_inactive&#x3D;true&#x60;. Paged only on hubs advertising &#x60;list.cursor.lists&#x60;.
+   * List active invites (invites.create or invites.revoke)
+   * With &#x60;invites.revoke&#x60; every invite; with &#x60;invites.create&#x60; alone only the caller&#39;s own (capability &#x60;invites.permissions&#x60;; an older hub asks for &#x60;invites.manage&#x60; and lists all). Newest first, and only the invites that can still admit someone — an expired or used-up one is returned only with &#x60;include_inactive&#x3D;true&#x60;. Paged only on hubs advertising &#x60;list.cursor.lists&#x60;.
    * @param includeInactive Include invites that are expired or have no uses left. (optional, default to false)
    * @param limit Page size, clamped to 1..500. (optional, default to 100)
    * @param cursor Keyset cursor — the &#x60;code&#x60; of the previous page&#39;s last row. (optional)

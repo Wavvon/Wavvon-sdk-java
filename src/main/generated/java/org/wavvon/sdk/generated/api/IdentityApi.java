@@ -124,7 +124,7 @@ public class IdentityApi {
 
   /**
    * The master stops a recovery request
-   * Signed by the head&#39;s controller key: only the master cancels. Any home hub takes it and forwards it to the others, the running hub included. A cancel for a request this hub has not heard of yet is kept, so the request is born cancelled. **409** when the request is locked (every guardian proven): \&quot;This recovery used all your guardians and cannot be cancelled.\&quot; Also **409** for a request that starts from a policy replaced since, which needs every guardian.
+   * Signed by the head&#39;s controller key: only the master cancels. Any home hub takes it and forwards it to the others, the running hub included. A cancel for a request this hub has not heard of yet is kept, so the request is born cancelled. **409** when the request is locked (every guardian proven): \&quot;This recovery used all your guardians and cannot be cancelled.\&quot; Also **409** for a request that starts from a policy replaced since, which needs every guardian, unless that policy never locks.
    * @param pubkey  (required)
    * @param recoveryCancel  (required)
    * @return RecoveryCancelAnswer
@@ -137,7 +137,7 @@ public class IdentityApi {
 
   /**
    * The master stops a recovery request
-   * Signed by the head&#39;s controller key: only the master cancels. Any home hub takes it and forwards it to the others, the running hub included. A cancel for a request this hub has not heard of yet is kept, so the request is born cancelled. **409** when the request is locked (every guardian proven): \&quot;This recovery used all your guardians and cannot be cancelled.\&quot; Also **409** for a request that starts from a policy replaced since, which needs every guardian.
+   * Signed by the head&#39;s controller key: only the master cancels. Any home hub takes it and forwards it to the others, the running hub included. A cancel for a request this hub has not heard of yet is kept, so the request is born cancelled. **409** when the request is locked (every guardian proven): \&quot;This recovery used all your guardians and cannot be cancelled.\&quot; Also **409** for a request that starts from a policy replaced since, which needs every guardian, unless that policy never locks.
    * @param pubkey  (required)
    * @param recoveryCancel  (required)
    * @return ApiResponse&lt;RecoveryCancelAnswer&gt;
@@ -1003,6 +1003,89 @@ public class IdentityApi {
     } catch (IOException e) {
       throw new ApiException(e);
     }
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Take back an authenticator that no recovery policy names
+   * Master device only (capability &#x60;recovery.simple&#x60;). For a setup that was dropped after the code was confirmed. The other home hubs holding a copy are told. One already gone is a success.
+   * @param pubkey  (required)
+   * @param factorId  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void deleteRecoveryTotp(String pubkey, String factorId) throws ApiException {
+    deleteRecoveryTotpWithHttpInfo(pubkey, factorId);
+  }
+
+  /**
+   * Take back an authenticator that no recovery policy names
+   * Master device only (capability &#x60;recovery.simple&#x60;). For a setup that was dropped after the code was confirmed. The other home hubs holding a copy are told. One already gone is a success.
+   * @param pubkey  (required)
+   * @param factorId  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> deleteRecoveryTotpWithHttpInfo(String pubkey, String factorId) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = deleteRecoveryTotpRequestBuilder(pubkey, factorId);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("deleteRecoveryTotp", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder deleteRecoveryTotpRequestBuilder(String pubkey, String factorId) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling deleteRecoveryTotp");
+    }
+    // verify the required parameter 'factorId' is set
+    if (factorId == null) {
+      throw new ApiException(400, "Missing the required parameter 'factorId' when calling deleteRecoveryTotp");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/identity/{pubkey}/recovery/totp/{factor_id}"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()))
+        .replace("{factor_id}", ApiClient.urlEncode(factorId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("DELETE", HttpRequest.BodyPublishers.noBody());
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }
@@ -3513,7 +3596,7 @@ public class IdentityApi {
 
   /**
    * Store a controller-signed recovery policy
-   * Unauthenticated like every personal-axis write: the signature is the proof. The head of the control chain must carry the policy&#39;s hash (capability &#x60;recovery.anchored&#x60;), so a client first posts a transfer to a new controller key that carries it. A higher &#x60;sequence&#x60; replaces the stored policy; open requests go on against the policy they name and then need every guardian. **422** when the policy breaks the rules (fewer than 2 guardians, K outside 2..guardians, a wait under a day or over 90, or a single home hub able to reach K alone) or the chain does not carry it. **400** when the signature is not a live controller&#39;s. **409** when the home hubs are not the stored home hub list, the sequence does not exceed the stored one, or a locked request is running. **403** when this hub is not a home hub in the policy.
+   * Unauthenticated like every personal-axis write: the signature is the proof. The head of the control chain must carry the policy&#39;s hash (capability &#x60;recovery.anchored&#x60;), so a client first posts a transfer to a new controller key that carries it. A higher &#x60;sequence&#x60; replaces the stored policy; open requests go on against the policy they name and then need every guardian. **422** when the policy breaks the rules (no guardians, K outside 1..guardians, a wait under a day or over 90) or the chain does not carry it. A hub without the capability &#x60;recovery.simple&#x60; also answers it to fewer than 2 guardians, K &#x3D; 1 and a policy a single home hub could complete. **400** when the signature is not a live controller&#39;s. **409** when the home hubs are not the stored home hub list, the sequence does not exceed the stored one, or a locked request is running. **403** when this hub is not a home hub in the policy.
    * @param pubkey  (required)
    * @param recoveryPolicy  (required)
    * @throws ApiException if fails to make API call
@@ -3524,7 +3607,7 @@ public class IdentityApi {
 
   /**
    * Store a controller-signed recovery policy
-   * Unauthenticated like every personal-axis write: the signature is the proof. The head of the control chain must carry the policy&#39;s hash (capability &#x60;recovery.anchored&#x60;), so a client first posts a transfer to a new controller key that carries it. A higher &#x60;sequence&#x60; replaces the stored policy; open requests go on against the policy they name and then need every guardian. **422** when the policy breaks the rules (fewer than 2 guardians, K outside 2..guardians, a wait under a day or over 90, or a single home hub able to reach K alone) or the chain does not carry it. **400** when the signature is not a live controller&#39;s. **409** when the home hubs are not the stored home hub list, the sequence does not exceed the stored one, or a locked request is running. **403** when this hub is not a home hub in the policy.
+   * Unauthenticated like every personal-axis write: the signature is the proof. The head of the control chain must carry the policy&#39;s hash (capability &#x60;recovery.anchored&#x60;), so a client first posts a transfer to a new controller key that carries it. A higher &#x60;sequence&#x60; replaces the stored policy; open requests go on against the policy they name and then need every guardian. **422** when the policy breaks the rules (no guardians, K outside 1..guardians, a wait under a day or over 90) or the chain does not carry it. A hub without the capability &#x60;recovery.simple&#x60; also answers it to fewer than 2 guardians, K &#x3D; 1 and a policy a single home hub could complete. **400** when the signature is not a live controller&#39;s. **409** when the home hubs are not the stored home hub list, the sequence does not exceed the stored one, or a locked request is running. **403** when this hub is not a home hub in the policy.
    * @param pubkey  (required)
    * @param recoveryPolicy  (required)
    * @return ApiResponse&lt;Void&gt;
@@ -4381,7 +4464,7 @@ public class IdentityApi {
 
   /**
    * Prove one guardian factor of an open request
-   * Verified against the policy: a phrase signature, a WebAuthn assertion, a friend&#39;s approval, or a hub attestation (TOTP, admin) signed by the right hub. The hub forwards a new proof to the other home hubs. When every factor of the policy is proven the request is locked: no cancel, transfer or new policy until it completes or expires. **409** when the request is not open (cancelled, void, completed, expired) or its head or policy changed; **400** when the proof does not verify.
+   * Verified against the policy: a phrase signature, a WebAuthn assertion, a friend&#39;s approval, or a hub attestation (TOTP, admin) signed by the right hub. The hub forwards a new proof to the other home hubs. When every factor of the policy is proven the request is locked (unless there is only one, or a single home hub could prove them all): no cancel, transfer or new policy until it completes or expires. **409** when the request is not open (cancelled, void, completed, expired) or its head or policy changed; **400** when the proof does not verify.
    * @param pubkey  (required)
    * @param requestId  (required)
    * @param factorProof  (required)
@@ -4395,7 +4478,7 @@ public class IdentityApi {
 
   /**
    * Prove one guardian factor of an open request
-   * Verified against the policy: a phrase signature, a WebAuthn assertion, a friend&#39;s approval, or a hub attestation (TOTP, admin) signed by the right hub. The hub forwards a new proof to the other home hubs. When every factor of the policy is proven the request is locked: no cancel, transfer or new policy until it completes or expires. **409** when the request is not open (cancelled, void, completed, expired) or its head or policy changed; **400** when the proof does not verify.
+   * Verified against the policy: a phrase signature, a WebAuthn assertion, a friend&#39;s approval, or a hub attestation (TOTP, admin) signed by the right hub. The hub forwards a new proof to the other home hubs. When every factor of the policy is proven the request is locked (unless there is only one, or a single home hub could prove them all): no cancel, transfer or new policy until it completes or expires. **409** when the request is not open (cancelled, void, completed, expired) or its head or policy changed; **400** when the proof does not verify.
    * @param pubkey  (required)
    * @param requestId  (required)
    * @param factorProof  (required)

@@ -167,7 +167,7 @@ public class RecoveryPolicy {
 
   /**
    * Get threshold
-   * minimum: 2
+   * minimum: 1
    * @return threshold
    */
   @jakarta.annotation.Nonnull
