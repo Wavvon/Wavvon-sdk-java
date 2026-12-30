@@ -283,18 +283,26 @@ class ControlConformanceTest {
             p.signature());
     assertEquals(
         hex(v, "signing_bytes"), Bytes.toHex(RecoveryEvidence.policySigningBytes(reordered)));
-    RecoveryEvidence.Policy one =
-        new RecoveryEvidence.Policy(
-            p.identityId(),
-            p.controlSeq(),
-            p.sequence(),
-            1,
-            p.waitSeconds(),
-            p.homeHubs(),
-            p.factors(),
-            p.issuedAt(),
-            p.signature());
-    assertThrows(ControlChainException.class, () -> RecoveryEvidence.validatePolicy(one));
+  }
+
+  @Test
+  void recoveryPolicyRules() throws Exception {
+    JsonNode cases = vector("recovery_policy_rules").get("cases");
+    assertTrue(cases.size() > 0);
+    for (JsonNode c : cases) {
+      ObjectNode json = policy();
+      json.set("threshold", c.get("threshold"));
+      json.set("factors", c.get("factors"));
+      RecoveryEvidence.Policy p = as(json, RecoveryEvidence.Policy.class);
+      if (c.get("valid").asBoolean()) {
+        RecoveryEvidence.validatePolicy(p);
+      } else {
+        assertThrows(
+            ControlChainException.class,
+            () -> RecoveryEvidence.validatePolicy(p),
+            c.get("name").asText());
+      }
+    }
   }
 
   @Test

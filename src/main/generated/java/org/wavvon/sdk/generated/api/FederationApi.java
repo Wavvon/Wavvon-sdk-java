@@ -34,6 +34,7 @@ import org.wavvon.sdk.generated.model.CreateFederationFriendOpRequest;
 import org.wavvon.sdk.generated.model.DeleteAdminBanlistSourcesRequest;
 import org.wavvon.sdk.generated.model.DeleteFederationAllianceMemberRequest;
 import org.wavvon.sdk.generated.model.DirectorySignature;
+import org.wavvon.sdk.generated.model.DropRecoveryTotpRequest;
 import org.wavvon.sdk.generated.model.FactorProof;
 import org.wavvon.sdk.generated.model.FederatedBan;
 import org.wavvon.sdk.generated.model.GetFederationBanlist200Response;
@@ -1007,6 +1008,101 @@ public class FederationApi {
     localVarRequestBuilder.header("Accept", "application/json");
 
     localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * A home hub says the master took back an authenticator
+   * Hub-to-hub, with the same checks on the sender as the copy.
+   * @param pubkey  (required)
+   * @param factorId  (required)
+   * @param dropRecoveryTotpRequest  (required)
+   * @throws ApiException if fails to make API call
+   */
+  public void dropRecoveryTotp(String pubkey, String factorId, DropRecoveryTotpRequest dropRecoveryTotpRequest) throws ApiException {
+    dropRecoveryTotpWithHttpInfo(pubkey, factorId, dropRecoveryTotpRequest);
+  }
+
+  /**
+   * A home hub says the master took back an authenticator
+   * Hub-to-hub, with the same checks on the sender as the copy.
+   * @param pubkey  (required)
+   * @param factorId  (required)
+   * @param dropRecoveryTotpRequest  (required)
+   * @return ApiResponse&lt;Void&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<Void> dropRecoveryTotpWithHttpInfo(String pubkey, String factorId, DropRecoveryTotpRequest dropRecoveryTotpRequest) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = dropRecoveryTotpRequestBuilder(pubkey, factorId, dropRecoveryTotpRequest);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("dropRecoveryTotp", localVarResponse);
+        }
+        return new ApiResponse<>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            null
+        );
+      } finally {
+        // Drain the InputStream
+        while (localVarResponse.body().read() != -1) {
+          // Ignore
+        }
+        localVarResponse.body().close();
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder dropRecoveryTotpRequestBuilder(String pubkey, String factorId, DropRecoveryTotpRequest dropRecoveryTotpRequest) throws ApiException {
+    // verify the required parameter 'pubkey' is set
+    if (pubkey == null) {
+      throw new ApiException(400, "Missing the required parameter 'pubkey' when calling dropRecoveryTotp");
+    }
+    // verify the required parameter 'factorId' is set
+    if (factorId == null) {
+      throw new ApiException(400, "Missing the required parameter 'factorId' when calling dropRecoveryTotp");
+    }
+    // verify the required parameter 'dropRecoveryTotpRequest' is set
+    if (dropRecoveryTotpRequest == null) {
+      throw new ApiException(400, "Missing the required parameter 'dropRecoveryTotpRequest' when calling dropRecoveryTotp");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/federation/recovery-totp/{pubkey}/{factor_id}/drop"
+        .replace("{pubkey}", ApiClient.urlEncode(pubkey.toString()))
+        .replace("{factor_id}", ApiClient.urlEncode(factorId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Content-Type", "application/json");
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    try {
+      byte[] localVarPostBody = memberVarObjectMapper.writeValueAsBytes(dropRecoveryTotpRequest);
+      localVarRequestBuilder.method("POST", HttpRequest.BodyPublishers.ofByteArray(localVarPostBody));
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
     if (memberVarReadTimeout != null) {
       localVarRequestBuilder.timeout(memberVarReadTimeout);
     }

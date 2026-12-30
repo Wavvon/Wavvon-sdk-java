@@ -144,7 +144,7 @@ public class CreateInviteRequest {
   }
 
   /**
-   * Role granted to the joining member besides the everyone role. Must exist, and the creator must be able to grant every permission it carries. A role that amounts to a takeover caps the invite to one use and a short expiry.
+   * Role granted to the joining member besides the everyone role. Must exist, and the creator must hold &#x60;roles.manage&#x60; and be able to grant every permission it carries; the first is checked again when the invite is used. A role that amounts to a takeover caps the invite to one use and a short expiry.
    * @return grantRoleId
    */
   @jakarta.annotation.Nullable

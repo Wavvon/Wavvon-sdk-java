@@ -291,15 +291,15 @@ record RecoveryEvidence(
   }
 
   /**
-   * The rules every hub applies: at least two guardians, a threshold in 2..guardians, a wait of a
-   * day or more, well-formed guardian data, and no single home hub able to reach the threshold.
+   * The rules every hub applies: at least one guardian, a threshold in 1..guardians, a wait of a
+   * day or more and well-formed guardian data.
    */
   static void validatePolicy(Policy p) {
     List<Factor> factors = p.factors();
-    if (factors.size() < 2) throw new ControlChainException("a policy needs at least 2 guardians");
-    if (p.threshold() < 2 || p.threshold() > factors.size()) {
+    if (factors.isEmpty()) throw new ControlChainException("a policy needs at least 1 guardian");
+    if (p.threshold() < 1 || p.threshold() > factors.size()) {
       throw new ControlChainException(
-          "the threshold must be between 2 and the number of guardians");
+          "the threshold must be between 1 and the number of guardians");
     }
     if (Long.compareUnsigned(p.waitSeconds(), MIN_WAIT_SECONDS) < 0) {
       throw new ControlChainException("the waiting period is at least one day");
@@ -316,16 +316,6 @@ record RecoveryEvidence(
         throw new ControlChainException("factor ids must be distinct and non-empty");
       }
       validateFactor(f, hubs);
-    }
-    long totp = factors.stream().filter(f -> "totp".equals(f.kind())).count();
-    for (PolicyHub h : p.homeHubs()) {
-      long own =
-          factors.stream()
-              .filter(f -> "admin".equals(f.kind()) && h.hubPubkey().equals(f.adminHub()))
-              .count();
-      if (totp + own >= p.threshold()) {
-        throw new ControlChainException("home hub " + h.url() + " could reach the threshold alone");
-      }
     }
   }
 
